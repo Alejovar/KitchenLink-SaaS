@@ -3,7 +3,7 @@
 import {
   h, clear, icon, toast, modal, runBusy, menu, debounce, slugify, randomPassword, skeleton, empty, errorBox,
   downloadText, badge, planBadge, fmtDate, fmtDateTime, fmtRelative, fmtNum, fmtMoney, parseDate,
-  STATUS, BILLING, PLANS, FLAGS, ACTIONS,
+  STATUS, BILLING, PLANS, FLAGS, ACTIONS, applyCatalog, monthly, priceLabel, fmtMoney0,
 } from './ui.js';
 
 const KL = await window.KL.ready;
@@ -194,12 +194,15 @@ async function overview(view) {
   const revenue24 = activity.reduce((a, r) => a + Number(r.revenue_24h || 0), 0);
   const signups30 = (metrics.signups || []).reduce((a, r) => a + Number(r.n), 0);
   const pastDue = tenants.filter(t => ['past_due', 'unpaid'].includes(t.billing_status)).length;
+  applyCatalog(metrics.catalog);
+  const rev = metrics.revenue || { mrr: 0, arr: 0, paying_tenants: 0, by_plan: {} };
 
   const kpi = (label, value, ic, tone, foot) => h('div', { class: `card kpi tone-${tone}` },
     h('div', { class: 'kpi-top' }, h('span', {}, label), h('span', { class: 'kpi-icon' }, icon(ic, 16))),
     h('div', { class: 'kpi-value' }, value), h('div', { class: 'kpi-foot' }, foot));
 
   const kpis = h('div', { class: 'grid kpis' },
+    kpi('Ingreso mensual', fmtMoney0(rev.mrr), 'layers', 'violet', `${rev.estimated ? 'Estimado · ' : ''}${fmtNum(rev.paying_tenants)} de pago · sin IVA`),
     kpi('Clientes', fmtNum(live), 'building', 'accent', `${fmtNum(signups30)} altas en 30 días`),
     kpi('Activos', fmtNum(byStatus.ACTIVE || 0), 'check', 'ok', live ? `${Math.round((byStatus.ACTIVE || 0) * 100 / live)} % del total` : '—'),
     kpi('En gracia', fmtNum(byStatus.GRACE || 0), 'alert', 'warn', `${fmtNum(pastDue)} con pago vencido`),
@@ -218,11 +221,12 @@ async function overview(view) {
 
   // Distribución por plan
   const totalPlans = Object.values(byPlan).reduce((a, b) => a + b, 0) || 1;
-  const planCard = card('Clientes por plan', 'Excluye bajas', h('div', { class: 'card-body' },
+  const planCard = card('Clientes por plan', `Ingreso anualizado ${fmtMoney0(rev.arr)} (lista, sin IVA)`, h('div', { class: 'card-body' },
     Object.keys(PLANS).length ? h('div', { class: 'hbars' }, Object.keys(PLANS).map(p => h('div', { class: 'hbar-row' },
       planBadge(p),
       h('div', { class: 'hbar-track' }, h('div', { class: 'hbar-fill', style: { width: `${((byPlan[p] || 0) * 100) / totalPlans}%` } })),
-      h('span', { class: 'n' }, fmtNum(byPlan[p] || 0))))) : empty('Sin clientes')));
+      h('span', { class: 'n' }, fmtNum(byPlan[p] || 0)),
+      h('span', { class: 'm', title: 'Ingreso mensual del plan' }, fmtMoney0(rev.by_plan?.[p] || 0))))) : empty('Sin clientes')));
 
   // Distribución por estado (barra apilada)
   const tones = { ACTIVE: 'var(--ok)', GRACE: 'var(--warn)', SUSPENDED: 'var(--danger)', PROVISIONING: 'var(--info)', DELETING: 'var(--violet)' };
@@ -329,6 +333,7 @@ async function tenantsView(view) {
     rows.sort((a, b) => {
       let x = a[key], y = b[key];
       if (key === 'active_users') { x = Number(x); y = Number(y); }
+      else if (key === 'mrr') { x = monthly(a.plan, a.branches); y = monthly(b.plan, b.branches); }
       else if (key === 'created_at') { x = parseDate(x)?.getTime() || 0; y = parseDate(y)?.getTime() || 0; }
       else { x = String(x || '').toLowerCase(); y = String(y || '').toLowerCase(); }
       return x < y ? -dir : x > y ? dir : 0;
@@ -353,13 +358,15 @@ async function tenantsView(view) {
     };
     clear(body, h('div', { class: 'table-wrap' }, h('table', { class: 'data', id: 'tenantsTable' },
       h('thead', {}, h('tr', {}, th('Cliente', 'name'), th('Estado', 'status'), th('Plan', 'plan'), th('Facturación', 'billing_status'),
-        th('Usuarios', 'active_users', 'num'), th('Alta', 'created_at'), h('th', { class: 'num' }, h('span', { class: 'sr-only' }, 'Acciones')))),
+        th('Usuarios', 'active_users', 'num'), th('Mensualidad', 'mrr', 'num'), th('Alta', 'created_at'), h('th', { class: 'num' }, h('span', { class: 'sr-only' }, 'Acciones')))),
       h('tbody', {}, slice.map(t => h('tr', { class: 'clickable', dataset: { slug: t.slug }, onclick: () => (location.hash = `#/tenants/${t.tenant_id}`) },
         h('td', {}, h('div', { class: 'cell-main' }, logo(t), h('div', {}, h('strong', {}, t.name), h('span', {}, t.slug, t.owner_email ? ` · ${t.owner_email}` : '')))),
         h('td', {}, badge(STATUS, t.status)),
         h('td', {}, planBadge(t.plan)),
         h('td', {}, t.billing_status ? badge(BILLING, t.billing_status) : h('span', { class: 'muted' }, 'Sin suscripción')),
         h('td', { class: 'num' }, fmtNum(t.active_users)),
+        h('td', { class: 'num', title: `${fmtNum(t.branches)} sucursal(es) activas · sin IVA` },
+          ['ACTIVE', 'GRACE'].includes(t.status) ? fmtMoney0(monthly(t.plan, t.branches)) : h('span', { class: 'muted' }, '—')),
         h('td', { title: fmtDateTime(t.created_at) }, fmtDate(t.created_at)),
         h('td', { class: 'num' }, h('button', { class: 'icon-btn', 'aria-label': `Acciones de ${t.name}`, 'aria-haspopup': 'menu',
           onclick: e => { e.stopPropagation(); menu(e.currentTarget, tenantMenu(t)); } }, icon('more')))))))));
@@ -373,7 +380,8 @@ async function tenantsView(view) {
 
 function exportCsv() {
   const rows = state.tenants || [];
-  const cols = ['tenant_id', 'name', 'slug', 'status', 'plan', 'billing_status', 'active_users', 'owner_email', 'cell', 'created_at', 'suspended_at'];
+  const cols = ['tenant_id', 'name', 'slug', 'status', 'plan', 'billing_status', 'active_users', 'branches', 'monthly_mxn', 'owner_email', 'cell', 'created_at', 'suspended_at'];
+  rows.forEach(r => { r.monthly_mxn = ['ACTIVE', 'GRACE'].includes(r.status) ? monthly(r.plan, r.branches) : 0; });
   // Neutraliza fórmulas al abrir en Excel (CSV injection).
   const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   downloadText(`clientes-${new Date().toISOString().slice(0, 10)}.csv`, [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n'));
@@ -461,8 +469,9 @@ function planOption(key, p, checked, group, current) {
     h('input', { type: 'radio', name: group, value: key, checked }),
     current ? h('span', { class: 'current' }, 'Actual') : null,
     h('strong', {}, p.label),
+    h('span', { class: 'price' }, priceLabel(key), p.price?.per_branch_mxn ? h('small', {}, ' + IVA') : null),
     h('span', {}, `${q(p.users, 'usuario', 'usuarios', 'Usuarios ilimitados')} · ${q(p.tables, 'mesa', 'mesas', 'mesas ilimitadas')}`),
-    h('span', {}, `${q(p.branches, 'sucursal', 'sucursales', 'Sucursales ilimitadas')}${p.facial ? ' · Facial' : ''}${p.offline ? ' · Offline' : ''}`));
+    h('span', {}, `${p.branches > 1 ? 'Hasta ' : ''}${q(p.branches, 'sucursal', 'sucursales', 'Sucursales ilimitadas')}${p.facial ? ' · Facial' : ''}${p.offline ? ' · Offline' : ''}`));
 }
 
 function changePlanDialog(t, after) {
@@ -579,6 +588,7 @@ async function tenantDetail(view, id, tab = 'summary') {
   const t = data.tenant;
   const listRow = state.tenants?.find(x => x.tenant_id === id) || {};
   t.billing_status = data.subscription?.status || listRow.billing_status;
+  t.branches = listRow.branches ?? 1;
   setCrumbs('Plataforma', 'Clientes', t.name);
   const reload = () => tenantDetail(view, id, currentTab());
   const currentTab = () => (location.hash.split('/')[3] || 'summary');
@@ -632,6 +642,7 @@ function summaryTab(t, data) {
   const billing = card('Suscripción', 'Sincronizada con Stripe', h('div', { class: 'card-body' }, s ? h('dl', { class: 'props' },
     h('dt', {}, 'Estado'), h('dd', {}, badge(BILLING, s.status)),
     h('dt', {}, 'Plan facturado'), h('dd', {}, planBadge(s.plan)),
+    h('dt', {}, 'Mensualidad de lista'), h('dd', {}, `${fmtMoney0(monthly(t.plan, t.branches))} + IVA${PLANS[t.plan]?.price?.negotiable ? ' (desde; precio de contrato)' : ''}`),
     h('dt', {}, 'Fin del periodo'), h('dd', {}, fmtDate(s.current_period_end)),
     h('dt', {}, 'Gracia hasta'), h('dd', {}, s.grace_until ? fmtDateTime(s.grace_until) : '—'),
     h('dt', {}, 'Cliente en Stripe'), h('dd', {}, Number(s.has_stripe_customer) ? badge({ y: ['Vinculado', 'ok'] }, 'y') : badge({ n: ['Sin vincular', 'muted'] }, 'n')),
@@ -757,6 +768,7 @@ function route() {
 
 function start() {
   shell();
+  api('/tenants/metrics').then(m => applyCatalog(m.catalog)).catch(() => {});
   window.addEventListener('hashchange', route);
   route();
 }

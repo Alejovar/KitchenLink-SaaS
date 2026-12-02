@@ -159,6 +159,7 @@ pub async fn list(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (_, t) = admin(&r)?;
     let rows = PlatformQuery::new(&t,
         "SELECT t.tenant_id, t.slug, t.name, t.status, t.plan, t.cell, t.owner_email, t.created_at, t.suspended_at, \
+                (SELECT COUNT(*) FROM branches b WHERE b.tenant_id = t.tenant_id AND b.is_active = 1) AS branches, \
                 s.status AS billing_status, s.current_period_end, s.grace_until, \
                 (SELECT COUNT(*) FROM users u WHERE u.tenant_id = t.tenant_id AND u.status = 'ACTIVO') AS active_users \
          FROM tenants t LEFT JOIN subscriptions s ON s.tenant_id = t.tenant_id \
@@ -541,9 +542,37 @@ pub async fn metrics(s: Arc<AppState>, r: Req) -> Result<Reply> {
     )
     .fetch_json(s.db.pool())
     .await?;
-    Ok(Reply::ok(
-        json!({"tenants": by_status, "activity": sales, "signups": signups, "recent_actions": recent}),
-    ))
+    // Ingreso recurrente de lista (MXN sin IVA): clientes que facturan (activos y en gracia),
+    // por plan y sucursales activas. Cadena se cuenta a su precio "desde" (estimado).
+    let billable = PlatformQuery::new(&t,
+        "SELECT t.plan, (SELECT COUNT(*) FROM branches b WHERE b.tenant_id = t.tenant_id AND b.is_active = 1) AS branches \
+         FROM tenants t WHERE t.status IN ('ACTIVE', 'GRACE') AND t.tenant_id <> '00000000-0000-0000-0000-000000000000'")
+        .fetch_json(s.db.pool())
+        .await?;
+    let mut by_plan = serde_json::Map::new();
+    let (mut mrr, mut paying, mut estimated) = (0u64, 0u64, false);
+    for row in &billable {
+        let plan: Plan = row["plan"].as_str().unwrap_or("trial").parse()?;
+        let branches = row["branches"].as_u64().unwrap_or(1) as u32;
+        let amount = u64::from(plan.monthly_mxn(branches));
+        if amount > 0 {
+            paying += 1;
+            estimated |= plan.price().negotiable;
+        }
+        mrr += amount;
+        let e = by_plan.entry(plan.as_str()).or_insert(json!(0));
+        *e = json!(e.as_u64().unwrap_or(0) + amount);
+    }
+    let catalog: Vec<Value> = Plan::ALL
+        .iter()
+        .map(|p| json!({"plan": p.as_str(), "price": p.price(), "limits": p.limits()}))
+        .collect();
+    Ok(Reply::ok(json!({
+        "tenants": by_status, "activity": sales, "signups": signups, "recent_actions": recent,
+        "revenue": {"currency": "MXN", "tax_included": false, "mrr": mrr, "arr": mrr * 12,
+                    "paying_tenants": paying, "estimated": estimated, "by_plan": by_plan},
+        "catalog": catalog,
+    })))
 }
 
 // ───────────────────────── Pasos de los flujos (Step Functions) ─────────────────────────

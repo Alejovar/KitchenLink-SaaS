@@ -97,6 +97,47 @@ impl FromStr for Plan {
     }
 }
 
+/// Precio de lista mensual en MXN, antes de IVA (propuesta comercial, ADR-0018). Se cobra por
+/// sucursal activa: `min_branches` es el mínimo facturable y `max_branches` el tope del plan.
+/// `negotiable` = precio "desde" (Cadena se cotiza por contrato).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlanPrice {
+    pub per_branch_mxn: u32,
+    pub min_branches: u32,
+    pub max_branches: Option<u32>,
+    pub negotiable: bool,
+    /// Meses pagados en el plan anual (12 meses de servicio).
+    pub annual_months_paid: u32,
+}
+
+impl Plan {
+    pub const ALL: [Plan; 4] = [Plan::Trial, Plan::Starter, Plan::Pro, Plan::Enterprise];
+
+    pub fn price(self) -> PlanPrice {
+        let (per_branch_mxn, min_branches, max_branches, negotiable) = match self {
+            Plan::Trial => (0, 1, Some(1), false),
+            Plan::Starter => (699, 1, Some(1), false),
+            Plan::Pro => (1_499, 1, Some(3), false),
+            Plan::Enterprise => (1_199, 4, None, true),
+        };
+        PlanPrice {
+            per_branch_mxn,
+            min_branches,
+            max_branches,
+            negotiable,
+            annual_months_paid: 10,
+        }
+    }
+
+    /// Mensualidad de lista (MXN sin IVA) para un número de sucursales activas.
+    pub fn monthly_mxn(self, branches: u32) -> u32 {
+        let p = self.price();
+        let b = branches.max(p.min_branches);
+        let b = p.max_branches.map_or(b, |m| b.min(m));
+        p.per_branch_mxn * b
+    }
+}
+
 /// Recurso limitado por plan.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LimitedResource {
@@ -149,6 +190,26 @@ mod tests {
                 .check(LimitedResource::Users, 10_000)
                 .is_ok()
         );
+    }
+
+    #[test]
+    fn pricing_per_branch() {
+        assert_eq!(Plan::Trial.monthly_mxn(1), 0);
+        assert_eq!(Plan::Starter.monthly_mxn(3), 699, "Esencial: una sucursal");
+        assert_eq!(Plan::Pro.monthly_mxn(0), 1_499, "mínimo una sucursal");
+        assert_eq!(Plan::Pro.monthly_mxn(2), 2_998);
+        assert_eq!(Plan::Pro.monthly_mxn(9), 4_497, "tope de 3 sucursales");
+        assert_eq!(
+            Plan::Enterprise.monthly_mxn(1),
+            4_796,
+            "Cadena: mínimo 4 sucursales"
+        );
+        assert_eq!(Plan::Enterprise.monthly_mxn(10), 11_990);
+        // Precio por sucursal: el plan superior nunca cuesta menos con las mismas sucursales.
+        for b in 1..=3 {
+            assert!(Plan::Starter.monthly_mxn(b) <= Plan::Pro.monthly_mxn(b));
+            assert!(Plan::Pro.monthly_mxn(b) <= Plan::Enterprise.monthly_mxn(b));
+        }
     }
 
     #[test]

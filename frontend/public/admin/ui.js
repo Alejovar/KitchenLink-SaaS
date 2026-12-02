@@ -121,13 +121,41 @@ export const BILLING = {
   incomplete: ['Incompleta', 'warn'],
   incomplete_expired: ['Expirada', 'muted'],
 };
-// Espejo de crates/kl-core/src/plan.rs (solo para mostrar; el servidor es la fuente de verdad).
+// Catálogo de planes. Valores iniciales = crates/kl-core/src/plan.rs; al entrar se reemplazan con
+// el catálogo que devuelve el servidor (`catalog` en /v1/tenants/metrics), que es la fuente de verdad.
 export const PLANS = {
-  trial: { label: 'Trial', tables: 10, users: 5, branches: 1, exports: 1, facial: false, offline: false },
-  starter: { label: 'Starter', tables: 30, users: 15, branches: 1, exports: 4, facial: false, offline: false },
-  pro: { label: 'Pro', tables: 100, users: 60, branches: 3, exports: 30, facial: true, offline: true },
-  enterprise: { label: 'Enterprise', tables: null, users: null, branches: null, exports: null, facial: true, offline: true },
+  trial: { label: 'Prueba', tagline: '14 días gratis', tables: 10, users: 5, branches: 1, exports: 1, facial: false, offline: false, price: { per_branch_mxn: 0, min_branches: 1, max_branches: 1, negotiable: false } },
+  starter: { label: 'Esencial', tagline: 'Fondas, taquerías y cafeterías', tables: 30, users: 15, branches: 1, exports: 4, facial: false, offline: false, price: { per_branch_mxn: 699, min_branches: 1, max_branches: 1, negotiable: false } },
+  pro: { label: 'Pro', tagline: 'Restaurantes con servicio completo', tables: 100, users: 60, branches: 3, exports: 30, facial: true, offline: true, price: { per_branch_mxn: 1499, min_branches: 1, max_branches: 3, negotiable: false } },
+  enterprise: { label: 'Cadena', tagline: '4 sucursales o más · personalizado', tables: null, users: null, branches: null, exports: null, facial: true, offline: true, price: { per_branch_mxn: 1199, min_branches: 4, max_branches: null, negotiable: true } },
 };
+export function applyCatalog(catalog) {
+  for (const c of catalog || []) {
+    const p = PLANS[c.plan];
+    if (!p) continue;
+    p.price = c.price;
+    const l = c.limits || {};
+    Object.assign(p, { tables: l.max_active_tables ?? null, users: l.max_users ?? null, branches: l.max_branches ?? null,
+      exports: l.max_exports_per_month ?? null, facial: !!l.facial_attendance, offline: !!l.offline_agent });
+  }
+}
+// Mensualidad de lista (MXN sin IVA), igual que Plan::monthly_mxn.
+export function monthly(plan, branches) {
+  const pr = PLANS[plan]?.price;
+  if (!pr) return 0;
+  let b = Math.max(Number(branches) || 0, pr.min_branches);
+  if (pr.max_branches != null) b = Math.min(b, pr.max_branches);
+  return pr.per_branch_mxn * b;
+}
+export function priceLabel(plan) {
+  const pr = PLANS[plan]?.price;
+  if (!pr) return '';
+  if (!pr.per_branch_mxn) return 'Gratis';
+  const base = mf0.format(pr.per_branch_mxn);
+  return pr.negotiable ? `Desde ${base} por sucursal` : pr.max_branches === 1 ? `${base} al mes` : `${base} por sucursal`;
+}
+const mf0 = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+export const fmtMoney0 = v => mf0.format(Number(v) || 0);
 export const FLAGS = {
   facial_login: ['Acceso y checador facial', 'Inicio de sesión con rostro + PIN y registro de asistencia.'],
   offline_agent: ['Agente local offline', 'Permite operar sin internet con el agente de sucursal.'],

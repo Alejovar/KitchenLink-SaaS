@@ -9,12 +9,9 @@
     
     <link rel="stylesheet" href="/src/css/orders.css">
     <link rel="stylesheet" href="/src/css/modal_advanced_options.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha384-5e2ESR8Ycmos6g3gAKr1Jvwye8sW4U1u/cAKulfVJnkakCcMqhOudbtPnvJ+nbv7" crossorigin="anonymous">
 
-    <script>
-        window.isManagerMode = true;
-        window.currentUserRole = (JSON.parse(sessionStorage.getItem('kl-session') || 'null')?.user?.role_id) ?? 1;
-    </script>
+    <script src="/src/js/manager-dashboard-init.js"></script>
 </head>
 <body>
 

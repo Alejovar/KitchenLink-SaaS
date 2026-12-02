@@ -69,6 +69,10 @@ pub async fn save(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     let role =
         Role::from_legacy_id(role_id).ok_or_else(|| AppError::bad_request("Rol inválido."))?;
+    // El superadmin solo existe en el tenant de plataforma: un gerente no puede asignarlo.
+    if role == Role::SuperAdmin {
+        return Err(AppError::forbidden("Rol inválido."));
+    }
     let slug = s
         .directory
         .by_id(p.tenant_id)

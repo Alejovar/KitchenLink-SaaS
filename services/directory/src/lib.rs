@@ -1,9 +1,10 @@
 //! `kl-directory`: capa fina de enrutamiento de células.
 //!
 //! El navegador entra por `https://{slug}.{dominio}`; CloudFront sirve los estáticos y
-//! `/config.json` llega aquí. Se resuelve el tenant en el directorio (DynamoDB) y se devuelve la
-//! célula donde vive: `api-{cell}.{dominio}` y `ws-{cell}.{dominio}`. Mover un tenant de célula
-//! = copiar sus datos y cambiar `cell` en el directorio (runbook de células).
+//! `/config.json` llega aquí. Se resuelve el tenant en el directorio (DynamoDB) y se devuelve su
+//! célula. El API REST es del mismo origen (CloudFront enruta `/v1/*` y `/src/api/*`, sin CORS);
+//! el WebSocket va a `ws-{cell}.{dominio}`. Hoy la distribución apunta a UNA célula; con varias
+//! células, la selección de origen por tenant en CloudFront queda pendiente (runbook de células).
 
 use async_trait::async_trait;
 use kl_core::{AppError, Result};
@@ -65,7 +66,8 @@ pub async fn config(s: Arc<AppState>, r: Req) -> Result<Reply> {
         200,
         json!({
             "tenant_slug": e.slug,
-            "api_base": format!("https://api-{}.{}", e.cell, s.domain),
+            // Mismo origen: CloudFront enruta /v1/* y /src/api/* al API de la celda (sin CORS).
+            "api_base": "",
             "ws_url": format!("wss://ws-{}.{}", e.cell, s.domain),
             "cell": e.cell,
             "env": s.env,
@@ -132,7 +134,7 @@ mod tests {
             })
             .await;
         let v = resp.json();
-        assert_eq!(v["api_base"], "https://api-c2.kitchenlink.app");
+        assert_eq!(v["api_base"], "", "mismo origen (CloudFront → API)");
         assert_eq!(v["ws_url"], "wss://ws-c2.kitchenlink.app");
         assert_eq!(v["operational"], true);
         let missing = r

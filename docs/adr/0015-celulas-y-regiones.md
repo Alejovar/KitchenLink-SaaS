@@ -6,7 +6,7 @@ El crecimiento y la recuperación requieren ubicar tenants fuera de una célula 
 
 ## Decisión
 
-Directorio DynamoDB slug→célula; kl-directory devuelve /config.json con API/WS de la célula. Mover tenant con copia, validación y cambio atómico del directorio. Réplica Aurora Global, DynamoDB global y S3 bajo bandera.
+Directorio DynamoDB slug→célula; kl-directory devuelve /config.json con la célula y su WS; el API REST es del mismo origen (CloudFront → HTTP API, sin CORS). Con varias células, la selección de origen por tenant en CloudFront queda pendiente. Mover tenant con copia, validación y cambio atómico del directorio. Réplica Aurora Global, DynamoDB global y S3 bajo bandera.
 
 ## Alternativas descartadas
 

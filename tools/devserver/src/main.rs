@@ -228,6 +228,14 @@ async fn ws_session(
     writer.abort();
 }
 
+const DEV_CSP: &str = "default-src 'self'; \
+    script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; \
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; \
+    font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; \
+    img-src 'self' data: blob:; media-src 'self' blob: mediastream:; \
+    connect-src 'self' ws: https://cdn.jsdelivr.net; worker-src 'self' blob:; \
+    object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 async fn static_file(State(app): State<Arc<App>>, uri: Uri) -> Response {
     let mut rel = uri.path().trim_start_matches('/').to_string();
     if rel.is_empty() {
@@ -253,7 +261,19 @@ async fn static_file(State(app): State<Arc<App>>, uri: Uri) -> Response {
                 "jpg" | "jpeg" => "image/jpeg",
                 _ => "application/octet-stream",
             };
-            ([("content-type", ct)], bytes).into_response()
+            // Mismos encabezados de seguridad que la CloudFront de producción (modules/edge),
+            // para que las pruebas locales detecten si algo rompe la CSP.
+            (
+                [
+                    ("content-type", ct),
+                    ("content-security-policy", DEV_CSP),
+                    ("x-frame-options", "DENY"),
+                    ("x-content-type-options", "nosniff"),
+                    ("referrer-policy", "strict-origin-when-cross-origin"),
+                ],
+                bytes,
+            )
+                .into_response()
         }
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }

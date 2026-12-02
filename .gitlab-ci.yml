@@ -32,6 +32,15 @@ fmt_clippy:
     - cargo run -q -p kl-routes > /tmp/routes.json
     - diff -u infra/terraform/routes.generated.json /tmp/routes.json
 
+dependency_audit:
+  stage: lint
+  image: rust:1.94
+  script:
+    # Falla con vulnerabilidades conocidas (RustSec). Avisos "unmaintained"/"unsound" de
+    # dependencias internas del AWS SDK quedan como advertencia (ver docs/architecture/seguridad.md).
+    - cargo install cargo-audit --locked
+    - cargo audit --file Cargo.lock
+
 frontend_syntax:
   stage: lint
   image: node:22

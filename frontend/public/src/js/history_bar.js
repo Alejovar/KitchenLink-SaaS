@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /*******************************************************
 * /src/js/history_bar.js - VERSIÓN CON HORA CORREGIDA
 ********************************************************/
@@ -71,15 +72,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const sortedTimes = Object.keys(orderGroup.times).sort((a, b) => a - b);
 
         sortedTimes.forEach(time => {
-            itemsListHtml += `<div class="time-separator">--- Tiempo ${time} ---</div>`;
+            itemsListHtml += `<div class="time-separator">--- Tiempo ${esc(time)} ---</div>`;
             orderGroup.times[time].forEach(item => {
                 totalItems += item.quantity;
-                const modifierHtml = item.modifier_name ? `<span class="item-modifier">(${item.modifier_name})</span>` : '';
-                const notesHtml = item.special_notes ? `<span class="item-notes">(${item.special_notes})</span>` : '';
+                const modifierHtml = item.modifier_name ? `<span class="item-modifier">(${esc(item.modifier_name)})</span>` : '';
+                const notesHtml = item.special_notes ? `<span class="item-notes">(${esc(item.special_notes)})</span>` : '';
                 itemsListHtml += `
                     <div class="product-item status-listo">
-                        <span class="product-qty">${item.quantity}x</span>
-                        <span class="product-name">${item.product_name} ${modifierHtml} ${notesHtml}</span>
+                        <span class="product-qty">${esc(item.quantity)}x</span>
+                        <span class="product-name">${esc(item.product_name)} ${modifierHtml} ${notesHtml}</span>
                     </div>
                 `;
             });
@@ -87,15 +88,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <div class="card-header status-bg-listo">
-                <span class="table-info">Mesa ${orderGroup.table_number} (#${orderGroup.order_id})</span>
+                <span class="table-info">Mesa ${esc(orderGroup.table_number)} (#${esc(orderGroup.order_id)})</span>
             </div>
             <div class="card-meta">
-                <span>Mesero: <strong>${orderGroup.server_name}</strong></span>
-                <span>Entrada: <strong>${entryTime}</strong></span>
+                <span>Mesero: <strong>${esc(orderGroup.server_name)}</strong></span>
+                <span>Entrada: <strong>${esc(entryTime)}</strong></span>
             </div>
             <div class="card-body">${itemsListHtml}</div>
             <div class="card-footer">
-                <span class="item-status">COMPLETADO (${totalItems}/${totalItems})</span>
+                <span class="item-status">COMPLETADO (${esc(totalItems)}/${esc(totalItems)})</span>
             </div>
         `;
     }

@@ -6,7 +6,7 @@
     <title>Ordenando Mesa | KitchenLink</title>
       <link rel="icon" href="/src/images/logos/KitchenLink_logo.png" type="image/png" sizes="32x32">
     <link rel="stylesheet" href="/src/css/tpv.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha384-5e2ESR8Ycmos6g3gAKr1Jvwye8sW4U1u/cAKulfVJnkakCcMqhOudbtPnvJ+nbv7" crossorigin="anonymous">
 <link rel="manifest" href="/manifest.webmanifest"></head>
 <body>
 
@@ -15,7 +15,7 @@
             <h2 style="margin: 0;">Mesa Actual: #<span data-table-number></span></h2>
             <div id="liveClockContainer"></div>
 
-            <button onclick="registerABClick('B', window.KL.user?.role === 'manager' ? '/src/php/manager_dashboard.php' : '/src/php/orders.php')" style="background-color: #00ff80; color: white; padding: 10px 24px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4); display: flex; align-items: center; gap: 8px;" id="btn-back-tables">
+            <button style="background-color: #00ff80; color: white; padding: 10px 24px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4); display: flex; align-items: center; gap: 8px;" id="btn-back-tables">
                 <i class="fas fa-arrow-left"></i> Volver a Mesas
             </button>
         </header>
@@ -92,39 +92,6 @@
     <script src="/src/js/kl/bootstrap.js"></script><script src="/src/js/session_interceptor.js"></script>
     <script src="/src/js/tpv.js"></script><script src="/src/js/kl/order-page.js"></script> 
 
-    <script>
-        // Ocultar el Toast automáticamente después de 3.5 segundos
-        setTimeout(() => {
-            const toast = document.getElementById('ab-toast');
-            if(toast) {
-                toast.style.opacity = '0'; // Efecto de desvanecimiento
-                setTimeout(() => toast.remove(), 500); // Lo borra del HTML al terminar
-            }
-        }, 3500);
-
-        // Guardamos el tiempo exacto en que la interfaz terminó de cargar
-        const viewStartTime = Date.now();
-
-        function registerABClick(version, targetUrl) {
-            const clickTime = Date.now();
-            const elapsedSeconds = ((clickTime - viewStartTime) / 1000).toFixed(2);
-            
-            console.log(`[Métrica] Navegación: ${elapsedSeconds} segundos`);
-
-            let formData = new FormData();
-            formData.append('version', version);
-            formData.append('time', elapsedSeconds);
-
-            // Enviamos la data al archivo PHP para guardarlo (por si sigues recolectando métricas)
-            fetch('/test/save_metric.php', {
-                method: 'POST',
-                body: formData
-            }).then(() => {
-                window.location.href = targetUrl;
-            }).catch(() => {
-                window.location.href = targetUrl;
-            });
-        }
-    </script>
+    <script src="/src/js/order-interface-metrics.js"></script>
 <script src="/src/js/kl/page.js"></script></body>
 </html>

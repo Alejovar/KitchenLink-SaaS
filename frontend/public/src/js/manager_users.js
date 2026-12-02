@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /src/js/manager_users.js
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -81,16 +82,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 if(u.rol_name === 'jefe de cocina') roleClass = 'role-cocina';
 
                 tr.innerHTML = `
-                    <td>#${u.id}</td>
-                    <td><strong>${u.name}</strong></td>
-                    <td>${u.user}</td>
-                    <td><span class="role-badge ${roleClass}">${u.rol_name}</span></td>
+                    <td>#${esc(u.id)}</td>
+                    <td><strong>${esc(u.name)}</strong></td>
+                    <td>${esc(u.user)}</td>
+                    <td><span class="role-badge ${esc(roleClass)}">${esc(u.rol_name)}</span></td>
                     <td>${statusHtml}</td>
                     <td>${renderFaceCell(u)}</td>
                     <td>
-                        <button class="btn-icon edit" title="Editar" data-json='${JSON.stringify(u)}'><i class="fas fa-edit"></i></button>
-                        <button class="btn-icon toggle" title="${isActive ? 'Desactivar' : 'Activar'}" data-id="${u.id}" data-status="${u.status}">
-                            <i class="fas ${isActive ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
+                        <button class="btn-icon edit" title="Editar" data-json='${esc(JSON.stringify(u))}'><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon toggle" title="${esc(isActive ? 'Desactivar' : 'Activar')}" data-id="${esc(u.id)}" data-status="${esc(u.status)}">
+                            <i class="fas ${esc(isActive ? 'fa-toggle-on' : 'fa-toggle-off')}"></i>
                         </button>
                         ${renderFaceBtn(u)}
                     </td>
@@ -252,7 +253,7 @@ function renderFaceCell(user) {
     const hasFace = user.has_face == 1 || (user.face_descriptor && user.face_descriptor !== null);
     const cls  = hasFace ? 'yes' : 'no';
     const text = hasFace ? 'Registrado' : 'Sin rostro';
-    return `<span><span class="face-badge ${cls}"></span>${text}</span>`;
+    return `<span><span class="face-badge ${esc(cls)}"></span>${esc(text)}</span>`;
 }
 
 // ── FACIAL: Botón de cámara para registrar/actualizar rostro ──
@@ -262,10 +263,10 @@ function renderFaceBtn(user) {
     return `
         <button
             data-face-btn="1"
-            data-user-id="${user.id}"
-            data-user-name="${user.name.replace(/"/g, '&quot;')}"
-            data-has-face="${hasFace ? '1' : '0'}"
-            title="${title}"
+            data-user-id="${esc(user.id)}"
+            data-user-name="${esc(user.name)}"
+            data-has-face="${esc(hasFace ? '1' : '0')}"
+            title="${esc(title)}"
             style="background:none;border:1px solid #ccc;border-radius:6px;
                    padding:5px 9px;cursor:pointer;color:#7f00ff;font-size:13px;"
         >

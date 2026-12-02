@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /src/js/manager_reports.js
 // VERSIÓN FINAL COMPLETA CON LÓGICA DE REPORTES Y MANEJO DE ERRORES.
 
@@ -83,18 +84,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (result.success) {
                 return result.data;
             } else {
-                resultElement.innerHTML = `<p class="no-results" style="color:red;"><i class="fas fa-exclamation-circle"></i> Error de API: ${result.message || 'Error desconocido.'}</p>`;
+                resultElement.innerHTML = `<p class="no-results" style="color:red;"><i class="fas fa-exclamation-circle"></i> Error de API: ${esc(result.message || 'Error desconocido.')}</p>`;
                 return null;
             }
         } catch (error) {
             console.error('Fetch error:', error);
             
             // Muestra el texto que causó el error de JSON
-            let debugMessage = `Error de JSON/Red: ${error.message}`;
+            let debugMessage = `Error de JSON/Red: ${esc(error.message)}`;
             if (rawResponseText) {
                 debugMessage += `<br>El servidor respondió con (inicio): 
                     <strong style="color: black; background-color: #ffcdd2; padding: 5px; word-break: break-all;">
-                    ${rawResponseText.substring(0, 100)}...
+                    ${esc(rawResponseText.substring(0, 100))}...
                     </strong>`;
             }
 
@@ -136,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Limpiar el mensaje de carga o dejar que el reporte lo reemplace
                 serviceMetricsResults.innerHTML = '';
             } else {
-                serviceMetricsResults.innerHTML = `<p class="no-results" style="color:red;"><i class="fas fa-exclamation-circle"></i> Error al cargar meseros: ${result.message || 'No se encontraron meseros.'}</p>`;
+                serviceMetricsResults.innerHTML = `<p class="no-results" style="color:red;"><i class="fas fa-exclamation-circle"></i> Error al cargar meseros: ${esc(result.message || 'No se encontraron meseros.')}</p>`;
             }
         } catch (error) {
             console.error('Error loading servers:', error);
@@ -185,10 +186,10 @@ document.addEventListener('DOMContentLoaded', () => {
         data.forEach((item, index) => {
             const rowClass = index === 0 ? 'highlight-row' : '';
             const total = parseFloat(item.total_bruto).toFixed(2);
-            html += `<tr class="${rowClass}">
-                        <td>${item.product_name}</td>
-                        <td class="numeric">${item.total_quantity}</td>
-                        <td class="numeric">$${total}</td>
+            html += `<tr class="${esc(rowClass)}">
+                        <td>${esc(item.product_name)}</td>
+                        <td class="numeric">${esc(item.total_quantity)}</td>
+                        <td class="numeric">$${esc(total)}</td>
                     </tr>`;
         });
 
@@ -205,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let html = `
             <div style="margin-bottom: 20px; background-color: #ffebeb; padding: 15px; border-radius: 8px; border-left: 5px solid #e74c3c;">
-                <h4 style="margin: 0; color: #c0392b;">Pérdida Total por Cancelaciones: <span style="font-size: 1.5em; font-weight: bold;">$${totalLost.toFixed(2)}</span></h4>
+                <h4 style="margin: 0; color: #c0392b;">Pérdida Total por Cancelaciones: <span style="font-size: 1.5em; font-weight: bold;">$${esc(totalLost.toFixed(2))}</span></h4>
             </div>
             <table class="results-table-report">
                 <thead>
@@ -221,10 +222,10 @@ document.addEventListener('DOMContentLoaded', () => {
         data.forEach(item => {
             const revenue = parseFloat(item.lost_revenue).toFixed(2);
             html += `<tr>
-                        <td>${item.product_name}</td>
-                        <td>${item.cancellation_reason || 'Sin razón especificada'}</td>
-                        <td class="numeric">${item.total_canceled_qty}</td>
-                        <td class="numeric">$${revenue}</td>
+                        <td>${esc(item.product_name)}</td>
+                        <td>${esc(item.cancellation_reason || 'Sin razón especificada')}</td>
+                        <td class="numeric">${esc(item.total_canceled_qty)}</td>
+                        <td class="numeric">$${esc(revenue)}</td>
                     </tr>`;
         });
 
@@ -240,7 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         let html = `
             <div style="margin-bottom: 20px; background-color: #e8f5e9; padding: 15px; border-radius: 8px; border-left: 5px solid #4CAF50;">
-                <h4 style="margin: 0; color: #1b5e20;">Total de Personas Atendidas en el Período: <span style="font-size: 1.5em; font-weight: bold;">${totalServed}</span></h4>
+                <h4 style="margin: 0; color: #1b5e20;">Total de Personas Atendidas en el Período: <span style="font-size: 1.5em; font-weight: bold;">${esc(totalServed)}</span></h4>
             </div>
             <table class="results-table-report">
                 <thead>
@@ -255,9 +256,9 @@ document.addEventListener('DOMContentLoaded', () => {
         data.forEach(item => {
             const percentage = totalServed > 0 ? (item.served_people / totalServed * 100).toFixed(2) : 0;
             html += `<tr>
-                        <td>${item.server_name}</td>
-                        <td class="numeric">${item.served_people}</td>
-                        <td class="numeric">${percentage}%</td>
+                        <td>${esc(item.server_name)}</td>
+                        <td class="numeric">${esc(item.served_people)}</td>
+                        <td class="numeric">${esc(percentage)}%</td>
                     </tr>`;
         });
 
@@ -284,8 +285,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </thead>
                 <tbody>`;
         
-        html += `<tr class="highlight-row"><td>Tiempo Promedio de Ocupación por Mesa</td><td class="numeric">${data.avg_minutes_occupied} minutos</td></tr>`;
-        html += `<tr><td>Total de Mesas Cerradas (Muestra)</td><td class="numeric">${data.total_tables_closed}</td></tr>`;
+        html += `<tr class="highlight-row"><td>Tiempo Promedio de Ocupación por Mesa</td><td class="numeric">${esc(data.avg_minutes_occupied)} minutos</td></tr>`;
+        html += `<tr><td>Total de Mesas Cerradas (Muestra)</td><td class="numeric">${esc(data.total_tables_closed)}</td></tr>`;
 
         html += '</tbody></table>';
         return html;

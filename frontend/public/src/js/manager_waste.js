@@ -1,5 +1,7 @@
 // /src/js/manager_waste.js
 
+const esc = window.KL.esc;
+
 const API = '/src/api/manager/waste/waste_api.php';
 
 let selectedOrderId = null;
@@ -15,9 +17,7 @@ const REASON_LABELS = {
 // ── Utilidades ────────────────────────────────────────────────────────────────
 
 function escHtml(str) {
-    return String(str ?? '')
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    return esc(str);
 }
 
 function fmt(n) { return parseFloat(n ?? 0).toFixed(2); }
@@ -34,7 +34,7 @@ function showFeedback(id, type, msg) {
     const el = document.getElementById(id);
     if (!el) return;
     const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
-    el.innerHTML = `<div class="msg-${type}"><i class="fas fa-${icon}"></i> ${escHtml(msg)}</div>`;
+    el.innerHTML = `<div class="msg-${esc(type)}"><i class="fas fa-${esc(icon)}"></i> ${escHtml(msg)}</div>`;
     if (type === 'success') setTimeout(() => { el.innerHTML = ''; }, 6000);
 }
 
@@ -92,7 +92,7 @@ async function loadOpenOrders() {
         }
 
         grid.innerHTML = data.orders.map(o => `
-            <div class="order-card" data-order-id="${o.order_id}">
+            <div class="order-card" data-order-id="${esc(o.order_id)}">
                 <div class="table-num"><i class="fas fa-chair"></i> Mesa ${escHtml(o.table_number)}</div>
                 <div class="server-name"><i class="fas fa-user"></i> ${escHtml(o.server_name)}</div>
                 <div class="order-total">$${fmt(o.total)}</div>
@@ -140,7 +140,7 @@ async function selectOrder(orderId, cardEl) {
 
         listEl.innerHTML = data.items.map(item => `
             <div class="item-row">
-                <input type="checkbox" class="item-check" data-detail-id="${item.detail_id}">
+                <input type="checkbox" class="item-check" data-detail-id="${esc(item.detail_id)}">
                 <div class="item-name">
                     ${escHtml(item.product_name)}
                     ${item.modifier_name ? `<span class="item-modifier">+ ${escHtml(item.modifier_name)}</span>` : ''}
@@ -246,7 +246,7 @@ async function runReport() {
             <div class="summary-bar">
                 <div class="summary-item">
                     <span class="summary-label">Registros</span>
-                    <span class="summary-value">${data.count}</span>
+                    <span class="summary-value">${esc(data.count)}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Total unidades</span>
@@ -254,7 +254,7 @@ async function runReport() {
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Costo total mermas</span>
-                    <span class="summary-value danger">$${data.total_value}</span>
+                    <span class="summary-value danger">$${esc(data.total_value)}</span>
                 </div>
             </div>
         `;

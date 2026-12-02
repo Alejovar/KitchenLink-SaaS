@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // tpv.js - VERSIÓN FINAL ESTABLE Y CORREGIDA
 
 // Rutas a los endpoints PHP (AJAX)
@@ -330,7 +331,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (isTime) {
                 itemDiv.className = `order-time-separator ${isEditable ? 'time-pending' : 'time-sent'}`;
-                itemDiv.innerHTML = `<span>${item.name}</span>`;
+                itemDiv.innerHTML = `<span>${esc(item.name)}</span>`;
                 if (!isEditable) {
                     itemDiv.classList.add('time-permanent');
                 } else if (item.name.includes('Tiempo 1')) {
@@ -343,12 +344,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else {
                 itemDiv.className = `order-item ${isEditable ? '' : 'locked-item'}`;
                 itemDiv.dataset.index = index;
-                const commentHTML = item.comment ? `<span class="item-comment"><i class="fas fa-sticky-note"></i> ${item.comment}</span>` : '';
+                const commentHTML = item.comment ? `<span class="item-comment"><i class="fas fa-sticky-note"></i> ${esc(item.comment)}</span>` : '';
                 const displayQuantity = item.quantity && item.quantity > 1 ? `${item.quantity}x ` : '';
                 itemDiv.innerHTML = `
-                    <div class="item-details"><span class="item-name">${displayQuantity}${item.name}</span>${commentHTML}</div>
-                    <span class="item-price">$${item.price.toFixed(2)}</span>
-                    ${isEditable ? `<button class="btn-remove" data-index="${index}">&times;</button>` : '<span class="item-locked"><i class="fas fa-lock"></i></span>'}`;
+                    <div class="item-details"><span class="item-name">${displayQuantity}${esc(item.name)}</span>${commentHTML}</div>
+                    <span class="item-price">$${esc(item.price.toFixed(2))}</span>
+                    ${isEditable ? `<button class="btn-remove" data-index="${esc(index)}">&times;</button>` : '<span class="item-locked"><i class="fas fa-lock"></i></span>'}`;
             }
             orderItems.appendChild(itemDiv);
         });
@@ -501,7 +502,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             let stockBadge = '';
             // Si tiene conteo (no es NULL) y no está agotado
             if (product.stock_quantity !== null && !isAgotado) {
-                stockBadge = `<span class="tpv-stock-badge">Quedan: ${product.stock_quantity}</span>`;
+                stockBadge = `<span class="tpv-stock-badge">Quedan: ${esc(product.stock_quantity)}</span>`;
             }
             
             // 3. Etiqueta de Agotado (Visual)
@@ -509,9 +510,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             button.innerHTML = `
                 ${agotadoLabel}
-                <span class="product-name">${product.name}</span>
+                <span class="product-name">${esc(product.name)}</span>
                 ${stockBadge}
-                <span class="product-price">$${parseFloat(product.price).toFixed(2)}</span>
+                <span class="product-price">$${esc(parseFloat(product.price).toFixed(2))}</span>
             `;
             
             productGrid.appendChild(button);
@@ -554,7 +555,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 renderProducts(data.products);
                 startProductPolling(); // 💡 Reiniciar el polling después de cada carga exitosa
             } else {
-                productGrid.innerHTML = `<p class="error">Error: ${data.message}</p>`;
+                productGrid.innerHTML = `<p class="error">Error: ${esc(data.message)}</p>`;
             }
         } catch (error) {
             console.error('Error al obtener productos:', error);
@@ -576,7 +577,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 renderModifiers(data.modifiers);
             } else {
                 modifierGroupName.textContent = 'Error';
-                modifierOptions.innerHTML = `<p class="error">${data.message}</p>`;
+                modifierOptions.innerHTML = `<p class="error">${esc(data.message)}</p>`;
             }
         } catch (error) {
             console.error('Error al obtener modificadores:', error);
@@ -606,10 +607,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             const priceHtml = parseFloat(mod.modifier_price).toFixed(2) > 0 ? `(+$${parseFloat(mod.modifier_price).toFixed(2)})` : '';
             
             label.innerHTML = `
-                <input type="radio" name="modifier-choice" value="${mod.modifier_id}" data-price="${mod.modifier_price}" ${isDisabled ? 'disabled' : ''}>
-                <span class="modifier-name">${mod.modifier_name}</span>
-                <span class="modifier-price">${priceHtml}</span>
-                <span class="modifier-stock-info">${stockInfo}</span>
+                <input type="radio" name="modifier-choice" value="${esc(mod.modifier_id)}" data-price="${esc(mod.modifier_price)}" ${esc(isDisabled ? 'disabled' : '')}>
+                <span class="modifier-name">${esc(mod.modifier_name)}</span>
+                <span class="modifier-price">${esc(priceHtml)}</span>
+                <span class="modifier-stock-info">${esc(stockInfo)}</span>
                 ${isAgotado ? '<span class="agotado-label">AGOTADO</span>' : ''}
             `;
             modifierOptions.appendChild(label);
@@ -744,8 +745,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
             item.innerHTML = `
-                <span class="result-name">${product.name} ${agotadoLabel}</span>
-                <span class="result-price">$${product.price.toFixed(2)} ${stockInfo}</span>
+                <span class="result-name">${esc(product.name)} ${agotadoLabel}</span>
+                <span class="result-price">$${esc(product.price.toFixed(2))} ${esc(stockInfo)}</span>
             `;
             searchDropdown.appendChild(item);
         });

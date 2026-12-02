@@ -27,7 +27,13 @@ $kl_bridge_ctx = kl_bridge_prepare();
 if ($kl_bridge_ctx !== null) {
     // En alcance global, como lo hace el PHP: así `$conn` queda disponible para
     // check_session.php (que usa require_once del mismo archivo).
-    require_once ($_SERVER['DOCUMENT_ROOT'] ?? '') . '/src/php/db_connection.php';
+    // Ruta fija del PHP legado (KL_PHP_ROOT, por defecto el DOCUMENT_ROOT del servidor) y
+    // verificada con realpath: nunca se incluye un archivo fuera de esa raíz.
+    $kl_root = realpath(getenv('KL_PHP_ROOT') ?: ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+    $kl_db = $kl_root ? realpath($kl_root . '/src/php/db_connection.php') : false;
+    if ($kl_db !== false && strpos($kl_db, $kl_root . DIRECTORY_SEPARATOR) === 0) {
+        require_once $kl_db;
+    }
     if (isset($conn) && !$conn->connect_error) {
         kl_bridge_apply($kl_bridge_ctx, $conn);
     }
@@ -149,7 +155,7 @@ function kl_bridge_verify(string $jwt): ?array
 /** JWKS de Cognito con caché de 1 h en disco; se recarga ante un `kid` desconocido. */
 function kl_bridge_jwk_pem(string $issuer, string $kid): ?string
 {
-    $cache = sys_get_temp_dir() . '/kl_jwks_' . md5($issuer) . '.json';
+    $cache = sys_get_temp_dir() . '/kl_jwks_' . hash('sha256', $issuer) . '.json';
     for ($attempt = 0; $attempt < 2; $attempt++) {
         $fresh = is_file($cache) && filemtime($cache) > time() - 3600 && $attempt === 0;
         $raw = $fresh ? @file_get_contents($cache) : @file_get_contents(

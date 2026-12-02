@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // ProductsMover.js
 export class ProductsMover {
     constructor(advancedModalInstance) {
@@ -74,7 +75,7 @@ export class ProductsMover {
             const data = await res.json();
 
             if (!data.success) {
-                this.sourceProductsList.innerHTML = `<p class="error-msg">${data.message || 'Error al obtener datos.'}</p>`;
+                this.sourceProductsList.innerHTML = `<p class="error-msg">${esc(data.message || 'Error al obtener datos.')}</p>`;
                 return;
             }
 
@@ -126,23 +127,23 @@ export class ProductsMover {
 
         const listHtml = products.map(p => {
             const modifierHtml = p.modifier_name
-                ? `<small class="item-modifier">${p.modifier_name}</small>`
+                ? `<small class="item-modifier">${esc(p.modifier_name)}</small>`
                 : '';
 
             return `
                 <div class="product-item" 
-                     data-detail-id="${p.detail_id}" 
-                     data-quantity="${p.quantity}"
-                     title="Clic para mover ${p.product_name}">
+                     data-detail-id="${esc(p.detail_id)}"
+                     data-quantity="${esc(p.quantity)}"
+                     title="Clic para mover ${esc(p.product_name)}">
                     
-                    <span class="item-qty">${p.quantity}x</span>
+                    <span class="item-qty">${esc(p.quantity)}x</span>
                     
                     <div class="item-details">
-                        <span class="item-name">${p.product_name}</span>
+                        <span class="item-name">${esc(p.product_name)}</span>
                         ${modifierHtml}
                     </div>
 
-                    <span class="item-price">$${p.price_at_order.toFixed(2)}</span>
+                    <span class="item-price">$${esc(p.price_at_order.toFixed(2))}</span>
                     <i class="selection-icon fas fa-check-circle"></i>
                 </div>
             `;

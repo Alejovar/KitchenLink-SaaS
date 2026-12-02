@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /*******************************************************
 * /src/js/kitchen_logic.js - Versión con Modificadores
 ********************************************************/
@@ -133,21 +134,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const sortedTimes = Object.keys(orderGroup.times).sort((a, b) => a - b);
 
         sortedTimes.forEach(time => {
-            itemsListHtml += `<div class="time-separator">--- Tiempo ${time} ---</div>`;
+            itemsListHtml += `<div class="time-separator">--- Tiempo ${esc(time)} ---</div>`;
             orderGroup.times[time].forEach(item => {
                 totalItems++;
                 if (item.item_status === 'PENDIENTE') totalPending++;
                 if (item.item_status === 'EN_PREPARACION') totalPreparing++;
                 
                 // Lógica para mostrar el modificador y las notas
-                const modifierHtml = item.modifier_name ? `<span class="item-modifier">(${item.modifier_name})</span>` : '';
-                const notesHtml = item.special_notes ? `<span class="item-notes">(${item.special_notes})</span>` : '';
+                const modifierHtml = item.modifier_name ? `<span class="item-modifier">(${esc(item.modifier_name)})</span>` : '';
+                const notesHtml = item.special_notes ? `<span class="item-notes">(${esc(item.special_notes)})</span>` : '';
                 const itemStatusClass = item.item_status.toLowerCase().replace('_', '-');
                 
                 itemsListHtml += `
-                    <div class="product-item status-${itemStatusClass}" data-detail-id="${item.detail_id}" data-status="${item.item_status}">
-                        <span class="product-qty">${item.quantity}x</span>
-                        <span class="product-name">${item.product_name} ${modifierHtml} ${notesHtml}</span>
+                    <div class="product-item status-${esc(itemStatusClass)}" data-detail-id="${esc(item.detail_id)}" data-status="${esc(item.item_status)}">
+                        <span class="product-qty">${esc(item.quantity)}x</span>
+                        <span class="product-name">${esc(item.product_name)} ${modifierHtml} ${notesHtml}</span>
                         <span class="status-indicator"></span>
                     </div>
                 `;
@@ -157,21 +158,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalPendingWork = totalPending + totalPreparing;
         const consolidatedStatus = totalPreparing > 0 || (totalPending > 0 && totalItems > totalPending) ? 'EN_PREPARACION' : 'PENDIENTE';
         const statusClass = consolidatedStatus.toLowerCase().replace('_', '-');
-        const invalidWarn = isNaN(addedTimeMs) ? `<div class="invalid-time-warn">⚠️ Error de hora (${orderGroup.added_at})</div>` : '';
+        const invalidWarn = isNaN(addedTimeMs) ? `<div class="invalid-time-warn">⚠️ Error de hora (${esc(orderGroup.added_at)})</div>` : '';
 
         return `
             ${invalidWarn}
-            <div class="card-header status-bg-${statusClass}">
-                <span class="table-info">Mesa ${orderGroup.table_number} (#${orderGroup.order_id})</span>
-                <span class="time-ago">Hace ${timeDiffMinutes} min</span>
+            <div class="card-header status-bg-${esc(statusClass)}">
+                <span class="table-info">Mesa ${esc(orderGroup.table_number)} (#${esc(orderGroup.order_id)})</span>
+                <span class="time-ago">Hace ${esc(timeDiffMinutes)} min</span>
             </div>
             <div class="card-meta">
-                <span>Mesero: <strong>${orderGroup.server_name}</strong></span>
-                <span>Entrada: <strong>${entryTime}</strong></span>
+                <span>Mesero: <strong>${esc(orderGroup.server_name)}</strong></span>
+                <span>Entrada: <strong>${esc(entryTime)}</strong></span>
             </div>
             <div class="card-body">${itemsListHtml}</div>
             <div class="card-footer">
-                <span class="item-status">${consolidatedStatus.replace('_', ' ')} (${totalPendingWork}/${totalItems})</span>
+                <span class="item-status">${esc(consolidatedStatus.replace('_', ' '))} (${esc(totalPendingWork)}/${esc(totalItems)})</span>
             </div>
         `;
     }

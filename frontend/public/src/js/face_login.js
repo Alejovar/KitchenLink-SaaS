@@ -1,3 +1,4 @@
+const escFaceLogin = window.KL.esc;
 /** Login facial con descriptor enviado al servidor y PIN. */
 
 (function () {
@@ -47,7 +48,7 @@
   // HELPERS DE STATUS
   // ──────────────────────────────────────────────
   function setStatus(icon, text, cls = '') {
-    statusEl.innerHTML = `<i class="fas fa-${icon}"></i><span>${text}</span>`;
+    statusEl.innerHTML = `<i class="fas fa-${escFaceLogin(icon)}"></i><span>${escFaceLogin(text)}</span>`;
     statusEl.className = 'face-status ' + cls;
   }
 
@@ -137,6 +138,7 @@
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Rostro o PIN no reconocido');
       KL.auth.saveSession(data);
+      if (!/^\/(?!\/)/.test(data.redirect)) throw new Error('Destino de acceso inválido');
       location.href = data.redirect;
     } catch (error) { faceError.textContent = error.message; isAuthenticating = false; startScan(); }
   }

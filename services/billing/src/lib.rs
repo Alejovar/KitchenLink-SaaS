@@ -54,6 +54,10 @@ pub fn router(state: AppState) -> Router<AppState> {
 
 /// Verifica `Stripe-Signature: t=...,v1=...` (puede traer varios v1 durante rotación de secreto).
 pub fn verify_signature(header: &str, payload: &[u8], secret: &str, now: i64) -> Result<()> {
+    // Un HMAC con llave vacía es falsificable: nunca aceptar firmas sin secreto configurado.
+    if secret.is_empty() {
+        return Err(AppError::unauthorized("Firma inválida."));
+    }
     let mut ts = None;
     let mut sigs = vec![];
     for part in header.split(',') {
@@ -378,6 +382,15 @@ pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn empty_secret_never_verifies() {
+        let t = 1_700_000_000;
+        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(b"").unwrap();
+        mac.update(format!("{t}.{{}}").as_bytes());
+        let sig = hex::encode(mac.finalize().into_bytes());
+        assert!(verify_signature(&format!("t={t},v1={sig}"), b"{}", "", t).is_err());
+    }
 
     #[test]
     fn signature_valid_tampered_expired_and_rotation() {

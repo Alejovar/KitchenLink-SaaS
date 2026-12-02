@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /src/js/cashier.js
 
 // 💥 MODIFICACIÓN: Hacemos el listener principal ASÍNCRONO
@@ -31,7 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     } catch (error) {
         console.error("Error crítico verificando el turno:", error);
-        document.body.innerHTML = `<h1><i class="fas fa-exclamation-triangle"></i> Error fatal al verificar el estado del turno.</h1><p>${error.message}. Contacte al administrador.</p>`;
+        document.body.innerHTML = `<h1><i class="fas fa-exclamation-triangle"></i> Error fatal al verificar el estado del turno.</h1><p>${esc(error.message)}. Contacte al administrador.</p>`;
         return; // Detenemos la ejecución
     }
     
@@ -92,7 +93,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (result.success) {
                 renderOpenAccounts(result.data);
             } else {
-                openAccountsList.innerHTML = `<p class="error-message">${result.message || 'Error al cargar las cuentas.'}</p>`;
+                openAccountsList.innerHTML = `<p class="error-message">${esc(result.message || 'Error al cargar las cuentas.')}</p>`;
             }
         } catch (error) {
             console.error('Error al obtener cuentas abiertas:', error);
@@ -104,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         accountDetailsContent.innerHTML = '<p>Cargando detalles...</p>';
         discountAmount = 0;
         try {
-            const response = await fetch(`/src/api/cashier/get_account_details.php?order_id=${orderId}`);
+            const response = await fetch(`/src/api/cashier/get_account_details.php?order_id=${encodeURIComponent(orderId)}`);
             if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
             const result = await response.json();
             if (result.success) {
@@ -113,7 +114,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btnProcessPayment.disabled = false;
                 btnPrintTicket.disabled = false;
             } else {
-                accountDetailsContent.innerHTML = `<p class="error-message">${result.message || 'Error al cargar los detalles.'}</p>`;
+                accountDetailsContent.innerHTML = `<p class="error-message">${esc(result.message || 'Error al cargar los detalles.')}</p>`;
             }
         } catch (error) {
             console.error('Error al obtener detalles de la cuenta:', error);
@@ -142,10 +143,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             li.innerHTML = `
                 <div class="account-details-wrapper">
                     <div class="account-info">
-                        <strong>Mesa ${account.table_number}</strong>
-                        <span>Atendido por: ${account.server_name}</span>
+                        <strong>Mesa ${esc(account.table_number)}</strong>
+                        <span>Atendido por: ${esc(account.server_name)}</span>
                     </div>
-                    <div class="account-total">${formatCurrency(account.total_amount)}</div>
+                    <div class="account-total">${esc(formatCurrency(account.total_amount))}</div>
                 </div>
                 <div class="account-actions-box"></div> 
             `;
@@ -195,14 +196,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const itemsHtml = finalItemsToRender.map(item => {
             const itemTotal = item.quantity * item.price_at_order;
-            const modifierHtml = item.modifier_name ? ` <span class="modifier-text">(${item.modifier_name})</span>` : '';
+            const modifierHtml = item.modifier_name ? ` <span class="modifier-text">(${esc(item.modifier_name)})</span>` : '';
             const cancelledClass = item.was_cancelled ? 'cancelled' : '';
             
-            return `<div class="item-row ${cancelledClass}">
-                        <span class="item-qty">${item.quantity}</span>
-                        <span class="item-name">${item.product_name}${modifierHtml}</span>
-                        <span class="item-price">${formatCurrency(item.price_at_order)}</span>
-                        <span class="item-total">${formatCurrency(itemTotal)}</span>
+            return `<div class="item-row ${esc(cancelledClass)}">
+                        <span class="item-qty">${esc(item.quantity)}</span>
+                        <span class="item-name">${esc(item.product_name)}${modifierHtml}</span>
+                        <span class="item-price">${esc(formatCurrency(item.price_at_order))}</span>
+                        <span class="item-total">${esc(formatCurrency(itemTotal))}</span>
                     </div>`;
         }).join('');
 
@@ -215,20 +216,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         const removeDiscountButtonHtml = discountAmount > 0 ? `<button id="removeDiscountBtn" title="Quitar descuento">❌</button>` : '';
 
         const detailsHtml = `
-            <div class="account-header"><h4>Orden #${details.order_id} para Mesa ${details.table_number}</h4><p>Abierta a las: ${new Date(details.order_time).toLocaleTimeString()}</p></div>
+            <div class="account-header"><h4>Orden #${esc(details.order_id)} para Mesa ${esc(details.table_number)}</h4><p>Abierta a las: ${esc(new Date(details.order_time).toLocaleTimeString())}</p></div>
             <div class="order-items-list">${itemsHtml}</div>
             <div class="order-summary-totals">
-                <div class="total-row"><span>Subtotal:</span><span>${formatCurrency(subtotal)}</span></div>
+                <div class="total-row"><span>Subtotal:</span><span>${esc(formatCurrency(subtotal))}</span></div>
                 <div class="discount-section">
                     <input type="text" id="discountInput" placeholder="Ej: 10% o 50">
                     <button id="applyDiscountBtn">Aplicar Descuento</button>
                 </div>
                 <div class="total-row discount">
                     <span>Descuento:</span>
-                    <span>-${formatCurrency(discountAmount)} ${removeDiscountButtonHtml}</span>
+                    <span>-${esc(formatCurrency(discountAmount))} ${removeDiscountButtonHtml}</span>
                 </div>
-                <div class="total-row"><span>IVA (16%):</span><span>${formatCurrency(tax)}</span></div>
-                <div class="total-row grand-total"><span>Total a Pagar:</span><span>${formatCurrency(finalTotal)}</span></div>
+                <div class="total-row"><span>IVA (16%):</span><span>${esc(formatCurrency(tax))}</span></div>
+                <div class="total-row grand-total"><span>Total a Pagar:</span><span>${esc(formatCurrency(finalTotal))}</span></div>
             </div>`;
         accountDetailsContent.innerHTML = detailsHtml;
 
@@ -329,10 +330,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         paymentsMadeList.innerHTML = paymentsRegistered.map((p, index) => {
             return `<li>
-                        <span>${p.method}:</span>
+                        <span>${esc(p.method)}:</span>
                         <div>
-                            <strong>${formatCurrency(p.amount)}</strong>
-                            <button class="delete-payment-btn" data-index="${index}" title="Eliminar pago">X</button>
+                            <strong>${esc(formatCurrency(p.amount))}</strong>
+                            <button class="delete-payment-btn" data-index="${esc(index)}" title="Eliminar pago">X</button>
                         </div>
                     </li>`;
         }).join('');
@@ -415,7 +416,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const received = cashReceived; // Efectivo que el cliente dio
 
                 // Abrimos el recibo final con el ID de la venta y los parámetros necesarios
-                const receiptUrl = `/ticket.html?kind=final&sale_id=${saleId}&discount=${discountAmount}&cash_received=${received}&change=${cash_change}`;
+                const receiptUrl = `/ticket.html?kind=final&sale_id=${encodeURIComponent(saleId)}&discount=${encodeURIComponent(discountAmount)}&cash_received=${encodeURIComponent(received)}&change=${encodeURIComponent(cash_change)}`;
 
                 // Usamos un tamaño grande para asegurar la visibilidad de los botones de impresión
                 const printWindow = window.open(receiptUrl, '_blank', 'width=700,height=800,scrollbars=yes,resizable=yes');
@@ -488,7 +489,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         
         // 2. Abrir la ventana de impresión
-        const ticketUrl = `/ticket.html?kind=prebill&order_id=${selectedOrderId}&discount=${discountAmount}`;
+        const ticketUrl = `/ticket.html?kind=prebill&order_id=${encodeURIComponent(selectedOrderId)}&discount=${encodeURIComponent(discountAmount)}`;
 
         // Usamos un tamaño grande para asegurar la visibilidad de los botones de impresión
         const printWindow = window.open(ticketUrl, '_blank', 'width=700,height=800,scrollbars=yes,resizable=yes');

@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // ProductsCanceler.js
 export class ProductsCanceler {
     constructor(advancedModalInstance) {
@@ -74,7 +75,7 @@ export class ProductsCanceler {
             const data = await res.json();
 
             if (!data.success) {
-                this.productsList.innerHTML = `<p class="error-msg">${data.message || 'Error al obtener productos.'}</p>`;
+                this.productsList.innerHTML = `<p class="error-msg">${esc(data.message || 'Error al obtener productos.')}</p>`;
                 return;
             }
 
@@ -123,23 +124,23 @@ export class ProductsCanceler {
         const listHtml = products.map(p => {
             // NUEVO: Genera el HTML para el modificador solo si existe.
             const modifierHtml = p.modifier_name
-                ? `<small class="item-modifier">${p.modifier_name}</small>`
+                ? `<small class="item-modifier">${esc(p.modifier_name)}</small>`
                 : '';
 
             return `
                 <div class="product-item" 
-                     data-detail-id="${p.detail_id}" 
-                     data-quantity="${p.quantity}" 
-                     title="Clic para cancelar ${p.product_name}">
+                     data-detail-id="${esc(p.detail_id)}"
+                     data-quantity="${esc(p.quantity)}"
+                     title="Clic para cancelar ${esc(p.product_name)}">
                     
-                    <span class="item-qty">${p.quantity}x</span>
+                    <span class="item-qty">${esc(p.quantity)}x</span>
                     
                     <div class="item-details">
-                        <span class="item-name">${p.product_name}</span>
+                        <span class="item-name">${esc(p.product_name)}</span>
                         ${modifierHtml}
                     </div>
 
-                    <span class="item-price">$${p.price_at_order.toFixed(2)}</span>
+                    <span class="item-price">$${esc(p.price_at_order.toFixed(2))}</span>
                     <i class="selection-icon fas fa-check-circle"></i>
                 </div>
             `;

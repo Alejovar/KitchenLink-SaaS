@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /**
  * manager_checador.js
  * Lógica del módulo de asistencia para el Gerente.
@@ -60,7 +61,7 @@
       updateSummary(allRecords);
     } catch (e) {
       document.getElementById('attendanceTableBody').innerHTML =
-        `<tr><td colspan="8" class="no-records" style="color:#e74c3c;">Error: ${e.message}</td></tr>`;
+        `<tr><td colspan="8" class="no-records" style="color:#e74c3c;">Error: ${esc(e.message)}</td></tr>`;
     }
   }
 
@@ -83,14 +84,14 @@
 
       return `
         <tr>
-          <td>${i + 1}</td>
+          <td>${esc(i + 1)}</td>
           <td><strong>${escapeHtml(r.user_name)}</strong><br>
               <small style="color:#aaa;">${escapeHtml(r.username)}</small></td>
           <td>${escapeHtml(r.rol_name || '—')}</td>
-          <td><span class="badge-type ${tipoCls}">${r.type}</span></td>
-          <td>${fecha}</td>
-          <td>${hora}</td>
-          <td><span class="badge-method">${r.method}</span></td>
+          <td><span class="badge-type ${esc(tipoCls)}">${esc(r.type)}</span></td>
+          <td>${esc(fecha)}</td>
+          <td>${esc(hora)}</td>
+          <td><span class="badge-method">${esc(r.method)}</span></td>
           <td>${comment}</td>
         </tr>`;
     }).join('');

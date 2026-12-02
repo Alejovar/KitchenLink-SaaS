@@ -52,16 +52,16 @@ tracing-subscriber = { version = "0.3", features = ["json", "env-filter", "fmt"]
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "mysql", "chrono", "uuid", "rust_decimal", "json", "macros"] }
 
 # AWS SDK
-aws-config = { version = "1", features = ["behavior-version-latest"] }
-aws-sdk-dynamodb = "1"
-aws-sdk-apigatewaymanagement = "1"
-aws-sdk-secretsmanager = "1"
-aws-sdk-sqs = "1"
-aws-sdk-eventbridge = "1"
-aws-sdk-s3 = "1"
-aws-sdk-cognitoidentityprovider = "1"
-aws-sdk-kms = "1"
-aws-sdk-sfn = "1"
+aws-config = { version = "1", default-features = false, features = ["behavior-version-latest", "rt-tokio", "default-https-client", "credentials-process", "sso"] }
+aws-sdk-dynamodb = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-apigatewaymanagement = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-secretsmanager = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-sqs = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-eventbridge = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-s3 = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-cognitoidentityprovider = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-kms = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-sfn = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
 
 # Auth
 jsonwebtoken = { version = "12", default-features = false, features = ["use_pem", "rust_crypto"] }

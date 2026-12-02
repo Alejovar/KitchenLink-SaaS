@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // AUN NO FUNCIONAL, ES EL JS PARA LA INTERFAZ PRINCIPAL DE LOS MESEROS, DISPONIBLE EN UN FUTURO CERCANO
 document.addEventListener('DOMContentLoaded', () => {
     // Get references to DOM elements
@@ -39,8 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tableCard.classList.add('table-card');
         tableCard.innerHTML = `
             <i class="fa-solid fa-user-group"></i>
-            <span class="table-number">${tableNumber}</span>
-            <span class="table-people">${numPeople} personas</span> 
+            <span class="table-number">${esc(tableNumber)}</span>
+            <span class="table-people">${esc(numPeople)} personas</span>
         `;
         // Store table number as a data attribute for easy access (e.g., for removal)
         tableCard.dataset.tableNumber = tableNumber;

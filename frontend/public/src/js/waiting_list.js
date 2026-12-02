@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /**
  * Este script gestiona la lógica de la página de "Lista de Espera" para la aplicación KitchenLink.
  * Se encarga de cargar clientes, agregarlos, sentarlos en mesas disponibles y cancelarlos.
@@ -225,15 +226,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Obtiene la primera letra del nombre para usarla como avatar.
         const avatarLetter = client.customer_name.charAt(0).toUpperCase(); 
         // Crea el HTML para el teléfono solo si el cliente proporcionó uno.
-        const phoneHtml = client.customer_phone ? `<div class="details phone"><i class="fas fa-phone-alt"></i> ${client.customer_phone}</div>` : '';
+        const phoneHtml = client.customer_phone ? `<div class="details phone"><i class="fas fa-phone-alt"></i> ${esc(client.customer_phone)}</div>` : '';
         
         // Define la estructura interna de la tarjeta usando un template string.
         card.innerHTML = `
             <div class="client-info">
-                <div class="client-avatar">${avatarLetter}</div>
+                <div class="client-avatar">${esc(avatarLetter)}</div>
                 <div class="client-details">
-                    <div class="name">${client.customer_name}</div>
-                    <div class="details"><i class="fas fa-users"></i> Mesa para ${client.number_of_people}</div>
+                    <div class="name">${esc(client.customer_name)}</div>
+                    <div class="details"><i class="fas fa-users"></i> Mesa para ${esc(client.number_of_people)}</div>
                     ${phoneHtml}
                 </div>
             </div>

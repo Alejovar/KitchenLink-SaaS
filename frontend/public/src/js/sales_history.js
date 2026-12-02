@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 let currentShiftReport = null; // Global para guardar datos del turno
 let manualCashTotal = 0; // 💡 Esta variable debe estar aquí, en el scope global
 
@@ -61,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Error al inicializar la página:', error);
-            loader.innerHTML = `<i class="fas fa-times-circle"></i> Error al verificar el turno. ${error.message}`;
+            loader.innerHTML = `<i class="fas fa-times-circle"></i> Error al verificar el turno. ${esc(error.message)}`;
             loader.style.color = 'red';
         }
     }
@@ -139,11 +140,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (result.success && result.data.length > 0) {
                 renderTicketResults(result.data);
             } else {
-                ticketResultsBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">${result.message}</td></tr>`;
+                ticketResultsBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">${esc(result.message)}</td></tr>`;
             }
         } catch (error) {
             console.error('Error al buscar tickets:', error);
-            ticketResultsBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: red;">Error: ${error.message}</td></tr>`;
+            ticketResultsBody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: red;">Error: ${esc(error.message)}</td></tr>`;
         } finally {
             btnSearchTickets.disabled = false;
             btnSearchTickets.innerHTML = '<i class="fas fa-search"></i> Buscar';
@@ -156,13 +157,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const tr = document.createElement('tr');
             const paymentDate = new Date(ticket.payment_time).toLocaleString('es-MX');
             tr.innerHTML = `
-                <td>${ticket.sale_id}</td>
-                <td>${paymentDate}</td>
-                <td>${ticket.table_number}</td>
-                <td>${ticket.server_name}</td>
-                <td>${ticket.cashier_name || 'N/A'}</td>
-                <td>${formatCurrency(ticket.grand_total)}</td>
-                <td><i class="fas fa-print btn-reprint" title="Reimprimir Ticket" data-sale-id="${ticket.sale_id}"></i></td>
+                <td>${esc(ticket.sale_id)}</td>
+                <td>${esc(paymentDate)}</td>
+                <td>${esc(ticket.table_number)}</td>
+                <td>${esc(ticket.server_name)}</td>
+                <td>${esc(ticket.cashier_name || 'N/A')}</td>
+                <td>${esc(formatCurrency(ticket.grand_total))}</td>
+                <td><i class="fas fa-print btn-reprint" title="Reimprimir Ticket" data-sale-id="${esc(ticket.sale_id)}"></i></td>
             `;
             tr.querySelector('.btn-reprint').addEventListener('click', reprintTicket);
             ticketResultsBody.appendChild(tr);
@@ -171,7 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function reprintTicket(event) {
         const saleId = event.target.dataset.saleId;
         if (!saleId) return;
-        const receiptUrl = `/ticket.html?kind=final&sale_id=${saleId}&discount=0&cash_received=0&change=0`;
+        const receiptUrl = `/ticket.html?kind=final&sale_id=${encodeURIComponent(saleId)}&discount=0&cash_received=0&change=0`;
         const printWindow = window.open(receiptUrl, '_blank', 'width=700,height=800,scrollbars=yes,resizable=yes');
         if (printWindow) printWindow.focus();
         else window.appAlert("El navegador bloqueó la ventana emergente. Por favor, habilite las ventanas emergentes.");
@@ -352,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGenerateServerReport.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
 
         try {
-            const response = await fetch(`/src/api/cashier/history_reports/get_server_report.php?server_id=${serverId}&deduction_rate=${deductionRate}`);
+            const response = await fetch(`/src/api/cashier/history_reports/get_server_report.php?server_id=${encodeURIComponent(serverId)}&deduction_rate=${deductionRate}`);
             const result = await response.json();
 
             if (result.success) {

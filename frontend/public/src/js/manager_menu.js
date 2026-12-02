@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /src/js/manager_menu.js
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -111,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const div = document.createElement('div');
             div.className = `category-item-row ${activeCategoryId == cat.category_id ? 'active' : ''}`;
             div.dataset.id = cat.category_id;
-            div.innerHTML = `<span>${cat.category_name}</span>
+            div.innerHTML = `<span>${esc(cat.category_name)}</span>
                              <div class="cat-actions"><button class="btn-cat-edit"><i class="fas fa-pen"></i></button></div>`;
             div.addEventListener('click', (e) => {
                 if (e.target.closest('.btn-cat-edit')) { openCategoryModal(cat); return; }
@@ -160,26 +161,26 @@ document.addEventListener('DOMContentLoaded', () => {
             if (prod.stock_quantity !== null) {
                 const qty = parseInt(prod.stock_quantity);
                 const colorClass = qty > 5 ? 'stock-ok' : (qty > 0 ? 'stock-low' : 'stock-out');
-                stockBadge = `<span class="stock-badge ${colorClass}">Stock: ${qty}</span>`;
+                stockBadge = `<span class="stock-badge ${esc(colorClass)}">Stock: ${esc(qty)}</span>`;
             }
 
             const card = document.createElement('div');
             card.className = `product-card ${isActive ? '' : 'inactive'}`;
             card.innerHTML = `
                 <div class="prod-header">
-                    <div class="prod-name">${prod.name}</div>
+                    <div class="prod-name">${esc(prod.name)}</div>
                     ${stockBadge}
                 </div>
-                <div class="prod-price">$${parseFloat(prod.price).toFixed(2)}</div>
+                <div class="prod-price">$${esc(parseFloat(prod.price).toFixed(2))}</div>
                 <div class="prod-details">
-                    ${prod.modifier_group_name ? `<i class="fas fa-layer-group"></i> ${prod.modifier_group_name}` : ''}
+                    ${prod.modifier_group_name ? `<i class="fas fa-layer-group"></i> ${esc(prod.modifier_group_name)}` : ''}
                 </div>
                 <div class="prod-footer">
                     <label class="switch">
-                        <input type="checkbox" class="toggle-prod-status" data-id="${prod.product_id}" ${isActive ? 'checked' : ''}>
+                        <input type="checkbox" class="toggle-prod-status" data-id="${esc(prod.product_id)}" ${esc(isActive ? 'checked' : '')}>
                         <span class="slider"></span>
                     </label>
-                    <button class="btn-icon edit btn-edit-prod" data-prod-id="${prod.product_id}"><i class="fas fa-pen"></i></button>
+                    <button class="btn-icon edit btn-edit-prod" data-prod-id="${esc(prod.product_id)}"><i class="fas fa-pen"></i></button>
                 </div>
             `;
 
@@ -239,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 data.groups.forEach(g => {
                     const div = document.createElement('div');
                     div.className = `mod-list-item ${activeModGroupId == g.group_id ? 'active' : ''}`;
-                    div.innerHTML = `<span>${g.group_name}</span><div class="mod-item-actions"><button class="btn-icon edit btn-edit-group"><i class="fas fa-pen"></i></button></div>`;
+                    div.innerHTML = `<span>${esc(g.group_name)}</span><div class="mod-item-actions"><button class="btn-icon edit btn-edit-group"><i class="fas fa-pen"></i></button></div>`;
                     div.addEventListener('click', (e) => {
                         if (e.target.closest('.btn-edit-group')) { openGroupForm(g); return; }
                         selectModGroup(g.group_id, g.group_name);
@@ -272,13 +273,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     const div = document.createElement('div');
                     div.className = 'option-item';
                     div.innerHTML = `
-                        <div class="option-info ${isActive ? '' : 'inactive'}" style="${isActive ? '' : 'opacity:0.5'}">
-                            <span class="option-name">${mod.modifier_name}</span>
-                            <span class="option-price">+$${parseFloat(mod.modifier_price).toFixed(2)} ${stockText}</span>
+                        <div class="option-info ${esc(isActive ? '' : 'inactive')}" style="${esc(isActive ? '' : 'opacity:0.5')}">
+                            <span class="option-name">${esc(mod.modifier_name)}</span>
+                            <span class="option-price">+$${esc(parseFloat(mod.modifier_price).toFixed(2))} ${esc(stockText)}</span>
                         </div>
                         <div class="option-controls">
                             <label class="switch">
-                                <input type="checkbox" class="toggle-mod-status" data-id="${mod.modifier_id}" ${isActive ? 'checked' : ''}>
+                                <input type="checkbox" class="toggle-mod-status" data-id="${esc(mod.modifier_id)}" ${esc(isActive ? 'checked' : '')}>
                                 <span class="slider"></span>
                             </label>
                             <button class="btn-icon edit btn-edit-mod"><i class="fas fa-pen"></i></button>

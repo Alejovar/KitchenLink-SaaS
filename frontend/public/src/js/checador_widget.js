@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /**
  * checador_widget.js
  * Módulo de checador de asistencia que se inyecta en el panel izquierdo del login.
@@ -122,7 +123,7 @@
   // ── UTILIDADES ────────────────────────────────
   function setStatus(el, icon, text, cls = '') {
     if (!el) return;
-    el.innerHTML = `<i class="fas fa-${icon}"></i><span>${text}</span>`;
+    el.innerHTML = `<i class="fas fa-${esc(icon)}"></i><span>${esc(text)}</span>`;
     el.className = 'face-status ' + cls;
   }
 
@@ -408,10 +409,10 @@
         // store the full record on the row for the detail modal
         const recAttr = encodeURIComponent(JSON.stringify(r));
         return `
-          <div class="historial-row" data-record="${recAttr}">
-            <span class="${cls}">${r.type}</span>
+          <div class="historial-row" data-record="${esc(recAttr)}">
+            <span class="${cls}">${esc(r.type)}</span>
             <span>${dt.fecha} ${dt.hora}</span>
-            <span class="badge-method">${r.method}</span>
+            <span class="badge-method">${esc(r.method)}</span>
           </div>`;
       }).join('');
 
@@ -466,10 +467,10 @@
     const cls = record.type === 'ENTRADA' ? 'badge-entrada' : 'badge-salida';
     const recAttr = encodeURIComponent(JSON.stringify(record));
     const rowHtml = `
-      <div class="historial-row" data-record="${recAttr}">
-        <span class="${cls}">${record.type || '-'}</span>
+      <div class="historial-row" data-record="${esc(recAttr)}">
+        <span class="${cls}">${esc(record.type || '-')}</span>
         <span>${dt.fecha} ${dt.hora}</span>
-        <span class="badge-method">${record.method || '-'}</span>
+        <span class="badge-method">${esc(record.method || '-')}</span>
       </div>`;
 
     const firstRow = el.querySelector('.historial-row');

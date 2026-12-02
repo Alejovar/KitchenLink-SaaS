@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 /**
  * Este script gestiona la página de Reservaciones de KitchenLink.
  * Se encarga de la creación, visualización y ahora la edición de reservaciones.
@@ -125,8 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 tableBox.className = `table-box ${table.status}`;
                 tableBox.dataset.tableId = table.id; 
                 tableBox.innerHTML = `
-                    <div class="table-name">${table.table_name}</div>
-                    <span class="table-status-text">${table.status}</span>
+                    <div class="table-name">${esc(table.table_name)}</div>
+                    <span class="table-status-text">${esc(table.status)}</span>
                 `;
                 tableGrid.appendChild(tableBox);
             });
@@ -198,30 +199,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     card.innerHTML = `
                         <div class="card-header">
-                            <span class="customer-name">${res.customer_name}</span>
-                            <span class="reservation-time">${displayTime}</span>
+                            <span class="customer-name">${esc(res.customer_name)}</span>
+                            <span class="reservation-time">${esc(displayTime)}</span>
                             <button class="details-toggle"><i class="fas fa-chevron-down"></i></button>
                         </div>
-                        <div class="card-status status-${res.status}">${res.status.toUpperCase()}</div>
+                        <div class="card-status status-${esc(res.status)}">${esc(res.status.toUpperCase())}</div>
                         <div class="reservation-details" style="display: none;">
-                            <p><strong>Teléfono:</strong> ${res.customer_phone}</p>
-                            <p><strong>Personas:</strong> ${res.number_of_people}</p>
-                            <p><strong>Mesas:</strong> ${res.table_names}</p>
-                            ${res.special_requests ? `<p><strong>Solicitudes:</strong> ${res.special_requests}</p>` : ''}
+                            <p><strong>Teléfono:</strong> ${esc(res.customer_phone)}</p>
+                            <p><strong>Personas:</strong> ${esc(res.number_of_people)}</p>
+                            <p><strong>Mesas:</strong> ${esc(res.table_names)}</p>
+                            ${res.special_requests ? `<p><strong>Solicitudes:</strong> ${esc(res.special_requests)}</p>` : ''}
                         </div>
                         
                         ${res.status === 'reservada' ? `
                            <div class="card-actions-edit">
-                                <button class="btn btn-icon btn-primary btn-edit-reservation" title="Editar reservación" data-reservation-id="${res.id}">
+                                <button class="btn btn-icon btn-primary btn-edit-reservation" title="Editar reservación" data-reservation-id="${esc(res.id)}">
                                     <i class="fas fa-pencil-alt"></i>
                                 </button>
                             </div>
                             
                             <div class="card-actions">
-                                <button class="btn btn-icon btn-success btn-confirm" title="Confirmar llegada" data-reservation-id="${res.id}">
+                                <button class="btn btn-icon btn-success btn-confirm" title="Confirmar llegada" data-reservation-id="${esc(res.id)}">
                                     <i class="fas fa-check"></i>
                                 </button>
-                                <button class="btn btn-icon btn-danger btn-cancel" title="Cancelar reservación" data-reservation-id="${res.id}">
+                                <button class="btn btn-icon btn-danger btn-cancel" title="Cancelar reservación" data-reservation-id="${esc(res.id)}">
                                     <i class="fas fa-times"></i>
                                 </button>
                             </div>
@@ -234,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Error al cargar reservaciones:', error);
-            reservationsList.innerHTML = `<p class="text-center text-danger">Error al cargar datos. Mensaje: ${error.message}</p>`;
+            reservationsList.innerHTML = `<p class="text-center text-danger">Error al cargar datos. Mensaje: ${esc(error.message)}</p>`;
         }
     }
 

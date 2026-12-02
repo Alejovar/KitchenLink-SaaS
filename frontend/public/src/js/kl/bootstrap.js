@@ -1,6 +1,13 @@
 (function () {
+  // Disponible sin esperar a KL.ready: los scripts clásicos pueden renderizar
+  // durante DOMContentLoaded mientras se cargan los módulos.
+  const esc = v => String(v ?? '').replace(/[&<>"'`]/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+  })[c]);
   const callbacks = [];
   const KL = window.KL = {
+    esc,
+    escAttr: esc,
     user: JSON.parse(sessionStorage.getItem('kl-session') || 'null')?.user || null,
     ready: null,
     onRealtime(events, refetch, interval = 5000) {
@@ -20,7 +27,8 @@
     return KL.ready.then(() => (window.fetch === provisional ? nativeFetch : window.fetch)(input, init));
   };
   window.fetch = provisional;
-  KL.ready = Promise.all([import('/src/js/kl/config.js'), import('/src/js/kl/auth.js'), import('/src/js/kl/api.js'), import('/src/js/kl/realtime.js'), import('/src/js/kl/tickets.js')]).then(([config, auth, api, realtime, tickets]) => {
+  KL.ready = Promise.all([import('/src/js/kl/config.js'), import('/src/js/kl/auth.js'), import('/src/js/kl/api.js'), import('/src/js/kl/realtime.js'), import('/src/js/kl/tickets.js'), import('/src/js/kl/escape.js')]).then(([config, auth, api, realtime, tickets, escape]) => {
+    KL.esc = escape.esc; KL.escAttr = escape.escAttr;
     KL.config = config.config; KL.auth = auth; KL.realtime = realtime; KL.tickets = tickets;
     api.installApi();
     KL.subscribe = (events, refetch, interval) => {

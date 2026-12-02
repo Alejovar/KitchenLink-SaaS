@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /js/orders.js - VERSIÓN MAESTRA FINAL
 
 import { ModalAdvancedOptions } from './ModalAdvancedOptions.js';
@@ -131,16 +132,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                         if (nombreMostrar.length > 15) {
                             nombreMostrar = nombreMostrar.substring(0, 15) + '...';
                         }
-                        serverLabel = `<div class="server-tag">${nombreMostrar}</div>`;
+                        serverLabel = `<div class="server-tag">${esc(nombreMostrar)}</div>`;
                     }
 
                     // HTML DE LA TARJETA
                     tableButton.innerHTML = `
-                        <span class="table-number">${table.table_number}</span>
+                        <span class="table-number">${esc(table.table_number)}</span>
                         ${serverLabel}
                         <div class="table-info">
-                            <div class="timer"><i class="fas fa-clock"></i><span>${table.minutes_occupied} min</span></div>
-                            <div class="client-count"><i class="fas fa-users"></i><span>${table.client_count}</span></div>
+                            <div class="timer"><i class="fas fa-clock"></i><span>${esc(table.minutes_occupied)} min</span></div>
+                            <div class="client-count"><i class="fas fa-users"></i><span>${esc(table.client_count)}</span></div>
                         </div>`;
                     
                     tableButton.addEventListener('click', () => handleTableClick(tableButton));
@@ -258,7 +259,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (result.success) {
                 // 2. ÉXITO: Entramos
-                window.location.href = `order_interface.php?table=${tableNumber}`;
+                window.location.href = `order_interface.php?table=${encodeURIComponent(tableNumber)}`;
             } else {
                 // 3. ERROR: Mesa ocupada
                 window.appAlert("⚠️ ACCESO DENEGADO\n" + result.message);

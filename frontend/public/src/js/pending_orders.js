@@ -1,3 +1,4 @@
+const esc = window.KL.esc;
 // /js/pending_orders.js - VERSIÓN FINAL CON TABLA DE DETALLES Y MODIFICADORES
 
 // 💡 CAMBIO: La función principal ahora es 'async'
@@ -107,7 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         statusClass = 'in-progress'; statusText = 'PENDIENTE';
                     }
                 }
-                return `<div class="status-item status-${statusClass}"><span class="area-name">${areaName}:</span><span class="status-text">${statusText}</span><span class="status-counts">(${ready}/${totalActive})</span></div>`;
+                return `<div class="status-item status-${esc(statusClass)}"><span class="area-name">${esc(areaName)}:</span><span class="status-text">${esc(statusText)}</span><span class="status-counts">(${esc(ready)}/${esc(totalActive)})</span></div>`;
             };
 
             const kitchenStatus = getStatusHtml(order.kitchen_ready, order.total_kitchen_active, 'Cocina');
@@ -115,12 +116,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             orderCard.innerHTML = `
                 <div class="order-card-header">
-                    <h2>Mesa ${order.table_number} (#${order.order_id})</h2>
-                    <span class="time-ago">Hace ${timeDiffMinutes} min</span>
+                    <h2>Mesa ${esc(order.table_number)} (#${esc(order.order_id)})</h2>
+                    <span class="time-ago">Hace ${esc(timeDiffMinutes)} min</span>
                 </div>
                 <div class="order-card-body">
                     <div class="area-statuses">${kitchenStatus}${barStatus}</div>
-                    <button class="btn-detail primary-btn" data-order-id="${order.order_id}" data-table-number="${order.table_number}" data-batch-id="${order.batch_id}" data-batch-time="${order.batch_timestamp}">Ver Detalle</button>
+                    <button class="btn-detail primary-btn" data-order-id="${esc(order.order_id)}" data-table-number="${esc(order.table_number)}" data-batch-id="${esc(order.batch_id)}" data-batch-time="${esc(order.batch_timestamp)}">Ver Detalle</button>
                 </div>`;
             ordersGrid.appendChild(orderCard);
         });
@@ -172,7 +173,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     detailFooter.appendChild(completeButton);
                 }
             } else {
-                detailItemsList.innerHTML = `<p class="error-msg">Error: ${data.message || 'Fallo de API.'}</p>`;
+                detailItemsList.innerHTML = `<p class="error-msg">Error: ${esc(data.message || 'Fallo de API.')}</p>`;
             }
         } catch (error) {
             console.error('Error al obtener detalles:', error);
@@ -211,20 +212,20 @@ document.addEventListener('DOMContentLoaded', async () => {
             const statusClass = item.item_status === 'LISTO' ? 'ready' : (item.item_status === 'EN_PREPARACION' ? 'preparing' : 'pending');
             const areaClass = item.preparation_area === 'BARRA' ? 'bar' : 'kitchen';
             
-            const modifierHtml = item.modifier_name ? `<span class="detail-modifier">(${item.modifier_name})</span>` : '';
-            const notesHtml = item.special_notes ? `<span class="detail-notes">(${item.special_notes})</span>` : '';
+            const modifierHtml = item.modifier_name ? `<span class="detail-modifier">(${esc(item.modifier_name)})</span>` : '';
+            const notesHtml = item.special_notes ? `<span class="detail-notes">(${esc(item.special_notes)})</span>` : '';
             
             return `
                 <tr>
-                    <td class="item-qty">${item.quantity}x</td>
+                    <td class="item-qty">${esc(item.quantity)}x</td>
                     <td class="item-name">
-                        ${item.product_name}
+                        ${esc(item.product_name)}
                         ${modifierHtml}
                         ${notesHtml}
                     </td>
-                    <td class="item-time">T${item.service_time}</td>
-                    <td><span class="item-status status-area status-${areaClass}">${item.preparation_area}</span></td>
-                    <td><span class="item-status status-state status-${statusClass}">${item.item_status.replace('_', ' ')}</span></td>
+                    <td class="item-time">T${esc(item.service_time)}</td>
+                    <td><span class="item-status status-area status-${esc(areaClass)}">${esc(item.preparation_area)}</span></td>
+                    <td><span class="item-status status-state status-${esc(statusClass)}">${esc(item.item_status.replace('_', ' '))}</span></td>
                 </tr>
             `;
         }).join('');

@@ -128,10 +128,28 @@ resource "aws_apigatewayv2_route" "legacy" {
   route_key = "$default"
   target    = "integrations/${aws_apigatewayv2_integration.legacy[0].id}"
 }
+# Logs de acceso con formato EXPLÍCITO: sin query string ni encabezados (el WebSocket lleva el
+# token en ?token=, y Authorization nunca debe llegar a los logs). Solo ids, ruta y métricas.
+resource "aws_cloudwatch_log_group" "api_access" {
+  for_each          = toset(["http", "ws"])
+  name              = "/kl/${var.prefix}-${var.cell}/apigw-${each.key}"
+  retention_in_days = 30
+  tags              = var.tags
+}
+
 resource "aws_apigatewayv2_stage" "http" {
   api_id      = aws_apigatewayv2_api.http.id
   name        = "$default"
   auto_deploy = true
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access["http"].arn
+    format = jsonencode({
+      requestId = "$context.requestId", routeKey = "$context.routeKey", status = "$context.status",
+      latencyMs = "$context.responseLatency", integrationMs = "$context.integrationLatency",
+      tenantId  = "$context.authorizer.tenant_id", userId = "$context.authorizer.user_id",
+      authError = "$context.authorizer.error", time = "$context.requestTimeEpoch"
+    })
+  }
   default_route_settings {
     throttling_rate_limit  = var.http_rate_limit
     throttling_burst_limit = var.http_burst_limit
@@ -193,7 +211,15 @@ resource "aws_apigatewayv2_stage" "ws" {
   api_id      = aws_apigatewayv2_api.ws.id
   name        = "live"
   auto_deploy = true
-  tags        = var.tags
+  access_log_settings {
+    destination_arn = aws_cloudwatch_log_group.api_access["ws"].arn
+    format = jsonencode({
+      requestId    = "$context.requestId", routeKey = "$context.routeKey", status = "$context.status",
+      connectionId = "$context.connectionId", eventType = "$context.eventType",
+      tenantId     = "$context.authorizer.tenant_id", time = "$context.requestTimeEpoch"
+    })
+  }
+  tags = var.tags
 }
 resource "aws_lambda_permission" "ws" {
   statement_id  = "WebSocketRoutes"
@@ -368,6 +394,79 @@ resource "aws_acm_certificate_validation" "ws" {
   validation_record_fqdns = [aws_route53_record.validation_ws[0].fqdn]
 }
 
+# Políticas administradas de AWS (por nombre, no por id copiado a mano).
+data "aws_cloudfront_cache_policy" "disabled" {
+  name = "Managed-CachingDisabled"
+}
+data "aws_cloudfront_origin_request_policy" "all_viewer_except_host" {
+  name = "Managed-AllViewerExceptHostHeader"
+}
+
+# El directorio resuelve el tenant por subdominio. CloudFront no reenvía el Host del visitante
+# al API, así que esta función lo copia a x-forwarded-host (sobrescribiendo cualquier valor que
+# mande el cliente, para que no se pueda suplantar).
+resource "aws_cloudfront_function" "forwarded_host" {
+  name    = "${var.prefix}-${var.cell}-fwd-host"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = <<-JS
+    function handler(event) {
+      var r = event.request;
+      r.headers['x-forwarded-host'] = { value: r.headers.host ? r.headers.host.value : '' };
+      return r;
+    }
+  JS
+}
+
+# Encabezados de seguridad del frontend. CSP sin 'unsafe-inline' en scripts: los scripts y
+# manejadores en línea se movieron a archivos (ver frontend/). Los estilos en línea se toleran.
+resource "aws_cloudfront_response_headers_policy" "security" {
+  name = "${var.prefix}-${var.cell}-security-headers"
+  security_headers_config {
+    content_security_policy {
+      override = true
+      content_security_policy = join("; ", [
+        "default-src 'self'",
+        "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
+        "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:",
+        "img-src 'self' data: blob:",
+        "media-src 'self' blob: mediastream:",
+        "connect-src 'self' ${var.domain == "" ? "wss:" : "wss://*.${var.domain}"} https://cdn.jsdelivr.net",
+        "worker-src 'self' blob:",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+      ])
+    }
+    strict_transport_security {
+      override                   = true
+      access_control_max_age_sec = 31536000
+      include_subdomains         = true
+      preload                    = false
+    }
+    frame_options {
+      override     = true
+      frame_option = "DENY"
+    }
+    content_type_options {
+      override = true
+    }
+    referrer_policy {
+      override        = true
+      referrer_policy = "strict-origin-when-cross-origin"
+    }
+  }
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      override = true
+      value    = "camera=(self), microphone=(), geolocation=()"
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "frontend" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -389,27 +488,31 @@ resource "aws_cloudfront_distribution" "frontend" {
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
-  ordered_cache_behavior {
-    path_pattern           = "config.json"
-    target_origin_id       = "directory-api"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    forwarded_values {
-      query_string = false
-      cookies {
-        forward = "none"
+  # Mismo origen para el API: /config.json, /v1/*, /src/api/* y el sondeo de notificaciones van
+  # al HTTP API sin caché y con Authorization. Así no hace falta CORS (la PWA usa api_base "").
+  dynamic "ordered_cache_behavior" {
+    for_each = ["config.json", "v1/*", "src/api/*", "src/php/ajax_check_notifications.php"]
+    content {
+      path_pattern             = ordered_cache_behavior.value
+      target_origin_id         = "directory-api"
+      viewer_protocol_policy   = "redirect-to-https"
+      allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods           = ["GET", "HEAD"]
+      cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      compress                 = true
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.forwarded_host.arn
       }
     }
-    min_ttl     = 0
-    default_ttl = 0
-    max_ttl     = 0
   }
   default_cache_behavior {
-    target_origin_id       = "frontend"
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD", "OPTIONS"]
-    cached_methods         = ["GET", "HEAD"]
+    target_origin_id           = "frontend"
+    viewer_protocol_policy     = "redirect-to-https"
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+    allowed_methods            = ["GET", "HEAD", "OPTIONS"]
+    cached_methods             = ["GET", "HEAD"]
     forwarded_values {
       query_string = false
       cookies {

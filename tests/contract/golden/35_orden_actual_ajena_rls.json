@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "order_id": 95,
+    "total": 293,
+    "times": [
+      {
+        "service_time": 1,
+        "items": [
+          {
+            "id": 116,
+            "name": "Nativos",
+            "price": 219,
+            "comment": "",
+            "modifier_id": null,
+            "batch_timestamp": "2026-12-01 08:09:08"
+          },
+          {
+            "id": 152,
+            "name": "Olla Mestiza",
+            "price": 74,
+            "comment": "",
+            "modifier_id": null,
+            "batch_timestamp": "2026-12-01 08:09:08"
+          }
+        ]
+      }
+    ]
+  }
+}

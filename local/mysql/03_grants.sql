@@ -1,0 +1,44 @@
+-- Privilegios de la aplicación (mismo modelo que en AWS, ver docs/runbooks/migracion-esquema.md):
+-- la app NO puede modificar ni borrar la auditoría ni alterar el esquema.
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.* TO 'kl_app'@'%';
+REVOKE UPDATE, DELETE ON KitchenLink.* FROM 'kl_app'@'%';
+-- MySQL no permite revocar a nivel tabla lo concedido a nivel BD; por eso se concede por tabla:
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.attendance_records TO 'kl_app'@'%';
+GRANT SELECT, INSERT ON KitchenLink.audit_log TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE ON KitchenLink.audit_chain_heads TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.bar_production_history TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.billing_events TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.biometric_consents TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.branches TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.cash_shifts TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.event_outbox TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.face_templates TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.feature_flags TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.idempotency_keys TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.kitchen_production_history TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.login_attempts TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.menu_categories TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.modifier_groups TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.modifiers TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.order_details TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.orders TO 'kl_app'@'%';
+GRANT SELECT, INSERT ON KitchenLink.platform_audit_log TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.products TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.report_jobs TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.reservation_tables TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.reservations TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.reservations_history TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.restaurant_tables TO 'kl_app'@'%';
+GRANT SELECT ON KitchenLink.roles TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.sales_history TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.sales_history_details TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.subscriptions TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.tables TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.tenant_keys TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.tenants TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.usage_counters TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.users TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.waiting_list TO 'kl_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON KitchenLink.waiting_list_history TO 'kl_app'@'%';
+FLUSH PRIVILEGES;

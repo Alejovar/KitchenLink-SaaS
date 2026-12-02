@@ -1,0 +1,30 @@
+[package]
+name = "kl-cashier"
+description = "Caja: cuentas abiertas, precuenta, cobro, tickets, turnos y reportes de caja"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-cashier"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+kl-events.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+lambda_http.workspace = true
+
+[dev-dependencies]
+rust_decimal_macros.workspace = true
+kl-orders = { path = "../orders" }

@@ -1,0 +1,29 @@
+[package]
+name = "kl-db"
+description = "Acceso a datos con tenant obligatorio, bloqueo optimista, idempotencia y auditoría"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+default = ["aws"]
+aws = ["dep:aws-config", "dep:aws-sdk-secretsmanager"]
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tokio.workspace = true
+aws-config = { workspace = true, optional = true }
+aws-sdk-secretsmanager = { workspace = true, optional = true }
+
+[dev-dependencies]
+uuid.workspace = true

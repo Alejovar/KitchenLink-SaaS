@@ -1,0 +1,35 @@
+[package]
+name = "kl-billing"
+description = "Facturación SaaS con Stripe: webhooks idempotentes con firma, suscripciones, periodos de gracia, checkout y portal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-billing"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-ddb.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+kl-tenants = { path = "../tenants" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hex.workspace = true
+reqwest.workspace = true
+lambda_runtime.workspace = true
+aws-config.workspace = true
+aws-sdk-secretsmanager.workspace = true
+
+[dev-dependencies]
+aws-sdk-dynamodb.workspace = true

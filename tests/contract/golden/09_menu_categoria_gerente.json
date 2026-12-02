@@ -1,0 +1,80 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "products": [
+      {
+        "product_id": 155,
+        "name": "Americano",
+        "price": "87.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": 5,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 154,
+        "name": "Americano Mosere",
+        "price": "71.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 151,
+        "name": "Capuccino cabrito",
+        "price": "124.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 156,
+        "name": "Chocomilk",
+        "price": "124.00",
+        "modifier_group_id": 2,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 150,
+        "name": "El conta",
+        "price": "119.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 152,
+        "name": "Olla Mestiza",
+        "price": "74.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 153,
+        "name": "Tierra Mestiza",
+        "price": "77.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      },
+      {
+        "product_id": 149,
+        "name": "Tollimare",
+        "price": "118.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "BARRA"
+      }
+    ]
+  }
+}

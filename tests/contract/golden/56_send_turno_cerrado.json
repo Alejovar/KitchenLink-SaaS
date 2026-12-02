@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "success": false,
+    "message": "Error: ACCIÓN BLOQUEADA: El turno de caja está cerrado."
+  }
+}

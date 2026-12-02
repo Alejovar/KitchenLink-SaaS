@@ -1,0 +1,13 @@
+# Superposición para probar el puente contra el PHP legado local (local/legacy-php).
+# Uso: docker compose -f local/legacy-php/docker-compose.yml -f legacy-bridge/docker-compose.bridge.yml up -d
+# El PHP original sigue montado en solo lectura; el puente se monta aparte.
+services:
+  php:
+    environment:
+      KL_ENV: local
+      KL_BRIDGE_MODE: local
+      KL_PILOT_TENANT_ID: aaaaaaaa-0000-4000-8000-000000000001
+      KL_LOCAL_JWT_SECRET: ${KL_LOCAL_JWT_SECRET:?define KL_LOCAL_JWT_SECRET}
+    volumes:
+      - ../../legacy-bridge/kl_bridge.php:/opt/kl-bridge/kl_bridge.php:ro
+      - ../../legacy-bridge/zz-kl-bridge.ini:/usr/local/etc/php/conf.d/zz-kl-bridge.ini:ro

@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "data": [
+      {
+        "order_id": 95,
+        "table_number": 10,
+        "server_name": "Mario Mesero",
+        "order_time": "2026-12-01 08:09:08",
+        "total_amount": "293.00",
+        "pre_bill_status": "ACTIVE"
+      }
+    ]
+  }
+}

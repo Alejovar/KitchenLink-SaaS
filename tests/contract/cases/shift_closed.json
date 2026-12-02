@@ -1,0 +1,17 @@
+[
+  {
+    "id": "56_send_turno_cerrado",
+    "wave": 4,
+    "fixture": "shift-closed",
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/api/orders/tpv/send_order.php",
+    "target_path": "/v1/orders/send",
+    "query": {},
+    "body": {"table_number": 10, "times": [{"service_time": 1, "items": [{"id": 116, "quantity": 1}]}]},
+    "setup": "Base aislada: UPDATE cash_shifts SET status='CLOSED', end_time=UTC_TIMESTAMP() WHERE status='OPEN'; gerente sí puede iniciar sesión con caja cerrada.",
+    "normalize": {"ignore_paths": [], "types_only_paths": []},
+    "expected_differences": {"reason": "PHP responde HTTP 200 para errores capturados; Rust v1 usa 4xx y código", "status": true, "body": true},
+    "idempotency": true
+  }
+]

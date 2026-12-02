@@ -1,0 +1,762 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+/* --- Variables de Color --- */
+:root {
+    --color-primary: #5a2dfc;       /* Púrpura principal */
+    --color-active-bg: #ece7ff;     /* Fondo activo burbuja */
+    --color-background: #f4f7f6;    /* Fondo general */
+    --color-text-dark: #2c3e50;     /* Color de encabezado */
+    --color-text-menu: #333;        /* Texto de menú inactivo */
+    --color-text-light: #6c757d;    
+    --color-alert: #c62828;         /* Rojo de salida/alerta */
+    --color-gray-soft: #f1f3f4;     /* Fondo suave para el botón de logout */
+}
+
+/* ------------------- Reset y Base ------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    background: var(--color-background);
+}
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* ------------------- Sidebar (ASIDE) y Navegación ------------------- */
+.sidebar { 
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff; 
+    height: 100vh;
+    padding: 20px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #e0e0e0;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--color-text-dark);
+}
+
+.sidebar div:first-child ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 12px 0;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: var(--color-text-menu);
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.sidebar ul li a i {
+    margin-right: 10px;
+}
+
+.sidebar ul li a.active {
+    background: var(--color-active-bg);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+
+/* ------------------- Sección de Usuario y Logout ------------------- */
+.user-info { display: flex; align-items: center; justify-content: space-between; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+.user-details { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.user-avatar { font-size: 1.6rem; color: var(--color-primary); flex-shrink: 0; }
+.user-text-container { overflow: hidden; }
+.user-name-text { font-weight: 600; font-size: 0.85rem; color: var(--color-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.session-status-text { font-size: 0.72rem; color: var(--color-text-light); }
+.logout-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--color-gray-soft); color: var(--color-alert); text-decoration: none; font-size: 1rem; transition: background 0.2s; flex-shrink: 0; }
+.logout-btn:hover { background: #fde8e8; }
+
+
+
+/* ------------------- Contenido Principal (MAIN) ------------------- */
+.content {
+  flex-grow: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h1 {
+  margin: 0 0 20px 0;
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.table-status-container { 
+    background: #fff;
+    padding: 25px; 
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px; 
+}
+
+/* --- Mesas, FAB, Footer (Estilos funcionales) --- */
+
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    padding-bottom: 120px;
+}
+
+.table-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+}
+
+.table-card span {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin-top: 5px;
+}
+
+.table-card i {
+    font-size: 1.5rem;
+    color: var(--color-text-light);
+}
+
+.table-card.active {
+    background-color: var(--color-active-bg);
+    color: var(--color-primary);
+}
+
+.fab {
+    position: fixed;
+    bottom: 30px;
+    left: 255px; 
+    background-color: var(--color-primary);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.footer-actions {
+    position: fixed;
+    bottom: 0;
+    left: 220px; 
+    right: 0;
+    padding: 15px 30px;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end; 
+    align-items: center;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.control-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    background: #1a73e8; 
+    color: #fff;
+    border: none;
+    padding: 12px 20px; 
+    border-radius: 8px;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.primary-btn {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.secondary-btn {
+    background-color: #e9ecef;
+    color: var(--color-text-dark);
+}
+
+.alert-btn {
+    background-color: var(--color-alert);
+    color: #fff;
+}
+
+/* --- Estilos para el Fondo Desenfoque (Efecto Gaussiano) --- */
+
+/* Clase que aplicaremos al contenedor principal (<main class="content">) con JavaScript */
+.content.blurred {
+    filter: blur(4px); /* Aplica el desenfoque al contenido */
+    transition: filter 0.3s ease-out;
+    pointer-events: none; /* Deshabilita los clics en el fondo desenfocado */
+}
+
+/* ------------------- Modal Overlay and Content ------------------- */
+/* --- Correcciones de Estructura y Estilos --- */
+
+/* ------------------- Modal Overlay and Content ------------------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4); 
+    
+    display: none !important; /* <--- CRÍTICO: FUERZA LA OCULTACIÓN AL INICIO */
+    justify-content: center;
+    align-items: center;
+    z-index: 200; 
+}
+
+/* Esta regla se mantiene igual, ya que es la que el JS añade para mostrarlo */
+.modal-overlay.visible {
+    display: flex !important; /* Muestra el modal */
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); 
+    width: 90%;
+    max-width: 350px; 
+    animation: fadeIn 0.2s ease-out; 
+}
+
+.modal-content h2 {
+    /* CRÍTICO: El h2 se separa del primer form-group */
+    margin-bottom: 25px; /* Más margen para separarlo del primer campo */
+    font-size: 1.6rem; /* Un poco más grande para el título principal */
+    font-weight: 700;
+    color: var(--color-text-dark);
+    text-align: center; /* Centramos el título */
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--color-text-menu);
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px; /* Más padding para los inputs */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1.1rem; 
+    text-align: center;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.control-buttonsmodal {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btnmodal {
+    background: #1a73e8; 
+    color: #fff;
+    border: none;
+    padding: 12px 20px; 
+    border-radius: 8px;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.primary-btnmodal {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.secondary-btnmodal {
+    background-color: #e9ecef;
+    color: var(--color-text-dark);
+}
+
+/* Estilo 'Seleccionada' */
+.table-card.selected {
+    /* CRÍTICO: Borde y sombra para visibilidad */
+    border: 4px solid var(--color-primary); /* Borde de tu color principal (morado) */
+    box-shadow: 0 0 15px rgba(90, 45, 252, 0.7); /* Sombra brillante alrededor */
+    
+    /* Efecto sutil para que sobresalga */
+    transform: scale(1.03); 
+    transition: all 0.2s ease-in-out;
+}
+
+/* --- NUEVOS ESTILOS PARA LA INFORMACIÓN DE LA MESA --- */
+
+.table-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Alinear número arriba, info abajo */
+    align-items: center;
+    padding: 20px 10px;
+    height: 110px; /* Aumentar un poco la altura */
+    transition: transform 0.2s, box-shadow 0.2s;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.table-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(90, 45, 252, 0.2);
+}
+
+.table-btn.selected {
+    border-color: #5a2dfc;
+    box-shadow: 0 0 0 3px rgba(90, 45, 252, 0.3);
+    transform: translateY(-3px);
+}
+
+.table-btn .table-number {
+    font-size: 2.5rem; 
+    font-weight: 700;
+    line-height: 1;
+    color: #343a40;
+}
+
+.table-info {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #495057;
+    opacity: 0.9;
+}
+
+.timer, .client-count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.timer i { color: #007bff; }
+.client-count i { color: #28a745; }
+
+.no-tables-msg, .error-msg {
+    color: #6c757d;
+    grid-column: 1 / -1; 
+    text-align: center;
+    font-size: 1.1rem;
+    padding: 40px 20px;
+}
+
+.error-msg {
+    color: #dc3545;
+}
+
+/* --- NUEVOS ESTILOS PARA LA BARRA DE RELOJ ESTILO UBUNTU --- */
+
+#liveClockContainer {
+    background-color: #2c3e50; /* Un color oscuro y moderno, similar al de la captura */
+    color: #ecf0f1; /* Un blanco suave para el texto */
+    padding: 10px 0;
+    border-radius: 8px;
+    margin-bottom: 25px; /* Espacio entre la barra y el título "Gestión de Mesas" */
+    text-align: center;
+    font-family: 'Roboto Mono', monospace; /* Fuente digital y limpia */
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 1px; /* Un poco de espacio entre letras */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Pequeño ajuste para que el título principal no quede tan pegado */
+.content h1 {
+    margin-top: 0;
+}
+
+/* --- Estilos para la Tarjeta de Producción --- */
+.production-card {
+    /* ... otros estilos de tarjeta ... */
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.table-info {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+}
+
+.time-ago {
+    font-size: 0.9rem;
+    color: var(--color-alert); /* Resalta el tiempo transcurrido */
+    font-weight: 600;
+}
+
+/* 🟢 NUEVOS ESTILOS PARA METADATOS */
+.card-meta {
+    display: flex;
+    justify-content: space-between; /* Distribuye el mesero y la hora */
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1f3f4; /* Línea separadora suave */
+}
+
+.card-meta strong {
+    color: var(--color-text-dark);
+    font-weight: 600;
+}
+
+.card-body {
+    margin-bottom: 15px;
+}
+
+.product-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #343a40;
+}
+
+.item-notes {
+    font-size: 0.9rem;
+    color: #6c757d;
+    font-style: italic;
+    margin-top: 5px;
+    display: block;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* ... otros estilos de botones y estados ... */
+
+/* --- NUEVA ESTRUCTURA DE CUADRÍCULA PARA LAS ÓRDENES --- */
+.production-grid {
+    display: grid;
+    /* Muestra 3 columnas, ajustando dinámicamente el tamaño de la tarjeta */
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+    gap: 20px; /* Espacio entre tarjetas */
+    margin-top: 15px;
+}
+.production-areas {
+    /* Asegura que el contenedor de áreas se extienda */
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* --- Estilo de Tarjeta de Producción (Comanda) --- */
+.production-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Sombra suave */
+    transition: transform 0.2s;
+    /* Ajusta la altura mínima para que las tarjetas se vean uniformes */
+    min-height: 200px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.production-card.status-ready {
+    /* Fondo verde pálido para órdenes listas */
+    background-color: #e6ffed; 
+    border-left: 5px solid #28a745;
+}
+
+.production-card.status-pending {
+    /* Fondo amarillo suave o borde amarillo para órdenes pendientes */
+    border-left: 5px solid #ffc107; 
+}
+
+/* --- Encabezado y Metadatos (Mesa, Tiempo, Mesero) --- */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #ddd; /* Línea de puntos */
+    margin-bottom: 10px;
+}
+
+.table-info {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-primary); /* Mesa destacada en púrpura */
+}
+
+.time-ago {
+    font-size: 1rem;
+    color: var(--color-alert); /* Rojo para el tiempo de espera */
+    font-weight: 600;
+}
+
+/* Contenedor de la información de entrada (Mesero/Hora) */
+.card-meta {
+    display: flex;
+    flex-direction: column; /* Apilamos Mesero y Hora */
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    margin-bottom: 15px;
+}
+
+.card-meta strong {
+    color: var(--color-text-dark);
+    font-weight: 500;
+}
+
+/* --- Cuerpo del Producto y Notas --- */
+.card-body {
+    flex-grow: 1; /* Permite que el cuerpo crezca */
+}
+
+.product-name {
+    font-size: 1.3rem;
+    font-weight: 700; /* Nombre del producto en negritas fuertes */
+    color: var(--color-text-dark);
+    margin: 5px 0;
+}
+
+.item-notes {
+    font-size: 0.95rem;
+    color: #007bff; /* Azul para notas especiales */
+    font-style: italic;
+    margin-top: 5px;
+}
+
+/* --- Pie de Tarjeta (Estado y Botón) --- */
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-gray-soft);
+}
+
+.item-status {
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+.status-text-pending {
+    color: #ffc107;
+    border: 1px solid #ffc107;
+}
+.status-text-preparing {
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+.status-text-ready {
+    color: #28a745;
+    border: 1px solid #28a745;
+}
+
+.btn-action {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* Estilos de botones por estado */
+.btn-pending {
+    background-color: #ffc107;
+    color: var(--color-text-dark);
+}
+.btn-preparing {
+    background-color: #007bff;
+    color: #fff;
+}
+.btn-ready {
+    background-color: #28a745;
+    color: #fff;
+}
+
+/* Estilo para el ítem tachado (marcado como "Listo") */
+.product-name {
+    cursor: pointer; /* Indica que es clickable */
+    transition: all 0.2s ease-in-out;
+    padding: 5px 0; /* Añade un poco de padding para que sea más fácil de clicar */
+}
+
+.product-name.item-done {
+    text-decoration: line-through; /* Tacha el texto */
+    color: #999; /* Hace el texto más gris */
+    opacity: 0.7;
+}
+
+/* Oculta los estados PENDIENTE/EN_PREPARACION cuando está tachado para una visualización limpia */
+.product-name.item-done .status-item-mini {
+    display: none;
+}
+
+/* Estilo para los separadores de tiempo dentro de las tarjetas */
+.time-separator {
+    font-weight: bold;
+    color: #888;
+    text-align: center;
+    padding: 10px 0;
+    margin-top: 10px;
+    border-top: 1px dashed #ddd;
+    font-size: 14px;
+}
+
+.time-separator:first-child {
+    margin-top: 0;
+    border-top: none;
+}
+
+/* ============================================= */
+/* == ESTILOS PARA INTERACCIÓN DE PRODUCTOS == */
+/* ============================================= */
+
+/* Hace que los items que no están listos parezcan clickeables */
+.product-item.status-pendiente,
+.product-item.status-en-preparacion {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+/* Efecto hover para feedback visual */
+.product-item.status-pendiente:hover,
+.product-item.status-en-preparacion:hover {
+    background-color: #f4f4f4;
+}
+
+/* Estilo para items EN PREPARACIÓN */
+.product-item.status-en-preparacion .product-name {
+    font-weight: bold;
+    color: #b08c00; /* Un tono dorado/amarillo */
+}
+
+/* ✅ EFECTO DE TACHADO: Se aplica cuando el item está LISTO */
+.product-item.status-listo .product-name {
+    text-decoration: line-through;
+    color: #888;
+    opacity: 0.7;
+}
+
+/* Indicador de estado visual (el círculo de color) */
+.status-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-left: auto; /* Lo empuja a la derecha */
+}
+
+.product-item.status-pendiente .status-indicator {
+    background-color: #dc3545; /* Rojo */
+}
+
+.product-item.status-en-preparacion .status-indicator {
+    background-color: #ffc107; /* Amarillo */
+}
+
+.product-item.status-listo .status-indicator {
+    background-color: #28a745; /* Verde */
+}
+
+/* Ajustes al layout del product-item para alinear todo */
+.product-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+}
+.product-item:last-child {
+    border-bottom: none;
+}
+.product-name {
+    flex-grow: 1; /* Hace que el nombre ocupe el espacio disponible */
+}
+
+/* Estilo para el modificador del producto en la comanda */
+.item-modifier {
+    color: #8A2BE2; /* Un color morado para que destaque */
+    font-weight: 500;
+    margin-left: 5px;
+}
+
+/* Ajuste para que las notas no se peguen al modificador */
+.item-notes {
+    margin-left: 5px;
+    /* 1. Permite que el elemento se encoja si es necesario (Flexbox) */
+    min-width: 0; 
+    flex-shrink: 1; 
+
+    /* 2. Corta el texto de forma inteligente */
+    overflow-wrap: anywhere; 
+}

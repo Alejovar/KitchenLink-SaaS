@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "success": false,
+    "message": "Error al establecer el estado de solicitud: Missing order ID."
+  }
+}

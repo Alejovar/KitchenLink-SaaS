@@ -1,0 +1,765 @@
+/* =============================================================================
+   login_facial.css — Estilos para reconocimiento facial en login y checador
+   KitchenLink | Paleta: #7f00ff / #9129d6 / Montserrat
+   ============================================================================= */
+
+/* ------------------------------------------------------------------
+   BOTÓN TOGGLE: ir al checador / volver al login
+   ------------------------------------------------------------------ */
+.btn-toggle-checador {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 25px;
+  padding: 10px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: background 0.25s, transform 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-toggle-checador:hover {
+  background-color: rgba(255, 255, 255, 0.32);
+  transform: scale(1.03);
+}
+
+.toggle-panel {
+  padding-bottom: 86px;
+}
+
+.toggle-panel h1 {
+  font-size: clamp(2.2rem, 3.4vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.toggle-panel .btn-toggle-checador {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 0;
+}
+
+.toggle-panel .btn-toggle-checador:hover {
+  transform: translateX(-50%) scale(1.03);
+}
+
+.toggle-logo {
+  max-width: 74%;
+  margin: 16px 0 10px;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22));
+}
+
+.toggle-panel p {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 8px 0 4px;
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------------
+   ÁREA DE RECONOCIMIENTO FACIAL (login)
+   ------------------------------------------------------------------ */
+.face-login-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.face-video-wrapper {
+  position: relative;
+  width: min(100%, 340px);
+  height: 255px;
+  margin: 0 auto;
+  align-self: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #121826;
+  box-shadow: 0 10px 28px rgba(36, 19, 78, 0.2);
+  border: 1px solid rgba(127, 0, 255, 0.45);
+}
+
+#faceLoginVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* efecto espejo */
+  display: block;
+}
+
+#faceLoginCanvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+.face-status {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 11px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  backdrop-filter: blur(4px);
+}
+
+.face-status.detected  { background: rgba(39, 174, 96, 0.75); }
+.face-status.error     { background: rgba(192, 57, 43, 0.75); }
+.face-status.matched   { background: rgba(39, 174, 96, 0.85); font-weight: 700; }
+.face-status.scanning  { background: rgba(127, 0, 255, 0.65); }
+
+.face-hint {
+  font-size: 11px;
+  color: #666;
+  text-align: center;
+  margin: 0;
+}
+
+.btn-switch-mode {
+  background: none;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 7px 16px;
+  font-size: 12px;
+  color: #555;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+.btn-switch-mode:hover { background: #f3f3f3; }
+
+/* Pulso mientras escanea */
+@keyframes facePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(127,0,255,0.45); }
+  50%       { box-shadow: 0 0 0 10px rgba(127,0,255,0); }
+}
+.face-video-wrapper.scanning { animation: facePulse 1.4s infinite; }
+.face-video-wrapper.success  {
+  border-color: #27ae60;
+  box-shadow: 0 0 0 4px rgba(39,174,96,0.35);
+}
+
+/* ------------------------------------------------------------------
+   CHECADOR WIDGET (panel izquierdo animado)
+   ------------------------------------------------------------------ */
+#checadorSection {
+  padding: 20px 30px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.checador-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+}
+
+.checador-card {
+  width: min(560px, 100%);
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid #e9e3f5;
+  box-shadow: 0 20px 40px rgba(30, 12, 74, 0.08);
+  padding: 18px 20px 20px;
+}
+
+.checador-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.checador-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checador-title i {
+  color: #7f00ff;
+}
+
+.checador-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.checador-subtitle {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+/* Vídeo del checador */
+.checador-video-wrapper {
+  position: relative;
+  width: min(100%, 400px);
+  height: 300px;
+  margin: 0 auto;
+  align-self: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #121826;
+  box-shadow: 0 10px 28px rgba(36, 19, 78, 0.22);
+  border: 1px solid rgba(127, 0, 255, 0.45);
+}
+
+#checadorVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+#checadorCanvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+/* Botones ENTRADA / SALIDA */
+.checador-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.btn-entrada, .btn-salida {
+  flex: 1;
+  padding: 11px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: opacity 0.2s, transform 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.btn-entrada { background: linear-gradient(135deg, #7f00ff, #9b4dff); color: #fff; }
+.btn-salida  { background: #1f2937; color: #fff; }
+.btn-entrada:hover, .btn-salida:hover { opacity: 0.88; transform: scale(1.02); }
+
+/* Modo manual checador */
+.checador-manual {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checador-manual input {
+  background: #eee;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+}
+
+/* Área de comentario */
+.checador-comment-area {
+  width: 100%;
+  max-width: 100%;
+}
+
+.checador-comment-area textarea {
+  width: 100%;
+  height: 58px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-family: 'Montserrat', sans-serif;
+  resize: none;
+  outline: none;
+  color: #444;
+}
+
+.checador-comment-label {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 4px;
+  display: block;
+}
+
+/* Switch facial/manual en checador */
+.checador-mode-switch {
+  font-size: 12px;
+  color: #7f00ff;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 6px 0 0;
+  text-decoration: underline;
+  width: 100%;
+  text-align: center;
+}
+
+/* Mensaje de resultado */
+.checador-result {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: none;
+  width: 100%;
+}
+.checador-result.success { background: #e8f8f0; color: #1a7a45; display: block; }
+.checador-result.error   { background: #fdecea; color: #c0392b; display: block; }
+
+.checador-ticket-btn {
+  background: #1f2937;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px auto 6px;
+  justify-content: center;
+}
+
+.checador-ticket-btn:hover {
+  opacity: 0.9;
+}
+
+/* Historial de usuario */
+.checador-historial {
+  width: 100%;
+  max-height: 140px;
+  overflow-y: auto;
+  font-size: 11.5px;
+}
+
+.historial-row { padding: 6px 4px; border-bottom: 1px solid #f0f0f0; display:flex; gap:8px; align-items:center; }
+.historial-row:hover { background: #fbf9ff; }
+
+.checador-historial p {
+  font-size: 11px;
+  color: #9aa0a6;
+  text-align: center;
+  margin: 0;
+}
+
+.checador-history {
+  width: 100%;
+  background: #faf9fd;
+  border: 1px solid #eee6fb;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.checador-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+}
+
+.checador-history-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.checador-history-actions input[type="date"] {
+  font-size: 11px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+
+.checador-history-actions button {
+  font-size: 11px;
+  background: #7f00ff;
+  color: #fff;
+  border: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.comentary-btn {
+  background: transparent;
+  border: none;
+  color: #7f00ff;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.comentary-btn i {
+  font-size: 8px;
+}
+
+.comentary-btn:hover {
+  color: #5b21b6;
+}
+
+.attendance-ticket-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 20, 0.62);
+  z-index: 4000;
+  padding: 18px;
+}
+
+.attendance-ticket-modal.active {
+  display: flex;
+}
+
+.attendance-ticket-shell {
+  width: min(92vw, 520px);
+  max-height: 92vh;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.attendance-ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid #eee;
+}
+
+.attendance-ticket-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #1f2937;
+}
+
+.attendance-ticket-header button {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #666;
+}
+
+.attendance-ticket-body {
+  padding: 18px;
+  overflow: auto;
+}
+
+.attendance-ticket-card {
+  border: 1px dashed #cfd4dc;
+  border-radius: 14px;
+  padding: 18px 16px;
+  background: linear-gradient(180deg, #fff, #fafafa);
+}
+
+.attendance-ticket-brand {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.attendance-ticket-brand h4 {
+  margin: 0 0 3px;
+  font-size: 1.2rem;
+  color: #111827;
+}
+
+.attendance-ticket-brand span {
+  font-size: 11px;
+  color: #6b7280;
+  letter-spacing: 0.12em;
+}
+
+.attendance-ticket-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.attendance-ticket-row strong {
+  color: #6b7280;
+  font-weight: 700;
+}
+
+.total-row-note {
+  padding-bottom: 2px;
+}
+
+.ticket-comment-text {
+  width: 100%;
+  margin: 0 0 2px;
+  color: #4c1d95;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.attendance-ticket-comment {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f4ff;
+  color: #4c1d95;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ticket-container {
+  width: 100%;
+}
+
+.ticket-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.ticket-header h1 {
+  font-size: 1.45rem;
+  color: #111827;
+  margin: 0 0 4px;
+}
+
+.ticket-header p {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #6b7280;
+  margin: 0;
+}
+
+.ticket-summary-payments {
+  border: 1px dashed #cfd4dc;
+  border-radius: 14px;
+  padding: 16px 14px;
+  background: linear-gradient(180deg, #fff, #fafafa);
+}
+
+.summary-separator,
+.summary-separator-bold {
+  text-align: center;
+  font-size: 11px;
+  color: #8b93a1;
+  margin: 8px 0 12px;
+  letter-spacing: 0.12em;
+}
+
+.summary-separator-bold {
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.total-row span:last-child {
+  text-align: right;
+  word-break: break-word;
+}
+
+.ticket-footer {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.attendance-ticket-actions {
+  padding: 14px 18px 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid #eee;
+  background: #fff;
+}
+
+.attendance-ticket-actions button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attendance-ticket-actions .print-btn {
+  background: #7f00ff;
+  color: #fff;
+}
+
+.attendance-ticket-actions .close-btn {
+  background: #f3f4f6;
+  color: #1f2937;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  .attendance-ticket-modal, .attendance-ticket-modal * { visibility: visible !important; }
+  .attendance-ticket-modal { position: fixed; inset: 0; background: #fff; padding: 0; }
+  .attendance-ticket-shell { width: 100%; max-height: none; box-shadow: none; border-radius: 0; }
+  .attendance-ticket-header, .attendance-ticket-actions { display: none !important; }
+  .attendance-ticket-body { padding: 0; }
+}
+
+/* Evita que el panel izquierdo desborde el contenedor */
+#leftPanel {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#leftPanel.checador-open {
+  align-items: flex-start;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+#loginSection,
+#checadorSection {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#loginSection form {
+  text-align: center;
+}
+
+.historial-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #f0f0f0;
+  color: #444;
+}
+
+.historial-row .badge-entrada { color: #27ae60; font-weight: 700; }
+.historial-row .badge-salida  { color: #e74c3c; font-weight: 700; }
+
+/* ------------------------------------------------------------------
+   MÓDULO GERENTE: Checador de empleados (manager_checador.php)
+   ------------------------------------------------------------------ */
+.mgr-attendance-filter {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+
+.mgr-attendance-filter select,
+.mgr-attendance-filter input[type="date"] {
+  padding: 9px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.mgr-attendance-filter button {
+  background: #5a2dfc;
+  color: #fff;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.attendance-table th {
+  background: #ece7ff;
+  color: #5a2dfc;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.attendance-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #333;
+}
+
+.attendance-table tr:hover td { background: #fafafa; }
+
+.badge-type {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-type.entrada { background: #e8f8f0; color: #1a7a45; }
+.badge-type.salida  { background: #fdecea; color: #c0392b; }
+.badge-method       { font-size: 11px; color: #999; }

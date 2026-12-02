@@ -1,0 +1,42 @@
+[package]
+name = "kl-tenants"
+description = "Ciclo de vida del tenant (alta, suspensión, baja, exportación), planes, uso, feature flags y superadministración"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-tenants"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-ddb.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+kl-events.workspace = true
+kl-reports = { path = "../reports" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+uuid.workspace = true
+async-trait.workspace = true
+lambda_runtime.workspace = true
+aws-config.workspace = true
+aws-sdk-sfn.workspace = true
+aws-sdk-s3.workspace = true
+aws-sdk-cognitoidentityprovider.workspace = true
+bcrypt = "0.17"
+
+[dev-dependencies]
+sqlx.workspace = true
+aws-sdk-dynamodb.workspace = true
+kl-auth = { path = "../auth" }
+kl-jwt.workspace = true

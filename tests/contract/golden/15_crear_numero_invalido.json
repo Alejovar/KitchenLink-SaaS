@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "success": false,
+    "message": "Número de mesa inválido."
+  }
+}

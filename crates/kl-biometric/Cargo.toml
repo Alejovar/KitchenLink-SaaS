@@ -1,0 +1,23 @@
+[package]
+name = "kl-biometric"
+description = "Plantillas faciales: validación, comparación (distancia euclidiana) y cifrado AES-256-GCM"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+kl-core.workspace = true
+aes-gcm = "0.10"
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+kl-db.workspace = true
+async-trait.workspace = true
+aws-config.workspace = true
+aws-sdk-kms.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tokio.workspace = true
+tracing.workspace = true

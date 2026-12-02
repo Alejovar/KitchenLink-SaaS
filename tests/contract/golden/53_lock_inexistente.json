@@ -1,0 +1,7 @@
+{
+  "status": 500,
+  "body": {
+    "success": false,
+    "message": "Error: Mesa no encontrada."
+  }
+}

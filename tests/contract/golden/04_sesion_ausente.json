@@ -1,0 +1,6 @@
+{
+  "status": 200,
+  "body": {
+    "_non_json": "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Sesión Bloqueada | KitchenLink</title>\n      <link rel=\"icon\" href=\"/src/images/logos/KitchenLink_logo.png\" type=\"image/png\" sizes=\"32x32\">\n\t  <link rel=\"manifest\" href=\"/manifest.json\">\n    \n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        :root {\n            --primary"
+  }
+}

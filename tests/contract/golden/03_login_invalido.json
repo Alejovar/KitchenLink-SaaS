@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "success": false,
+    "message": "Usuario no existente"
+  }
+}

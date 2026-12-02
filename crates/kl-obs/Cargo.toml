@@ -1,0 +1,13 @@
+[package]
+name = "kl-obs"
+description = "Logs estructurados (JSON), métricas CloudWatch EMF con etiqueta de tenant"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true

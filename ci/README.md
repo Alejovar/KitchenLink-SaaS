@@ -1,0 +1,9 @@
+# CI de GitLab
+
+El pipeline instala dependencias de construcción en el runner, inicia MySQL 8 y DynamoDB Local para pruebas, compara contratos con el oro comprometido y empaqueta los 17 binarios Lambda. `ci/init_local.sh` carga esquema, semilla, grants y tablas DynamoDB. `ci/assume_role.sh` canjea el ID token OIDC de GitLab por credenciales temporales; los roles se obtienen de `terraform output gitlab_role_arns` en dev tras habilitar `enable_ci_oidc`.
+
+Configurar variables protegidas `AWS_ROLE_ARN_DEV`, `AWS_ROLE_ARN_STAGING`, `AWS_ROLE_ARN_PROD`, `TF_STATE_BUCKET` y las `TF_VAR_*` requeridas (por ejemplo, `availability_zones`, `monthly_budget_usd`, `notification_email`). Proteger los entornos de GitLab según la política de promoción: los tres roles OIDC de `infra/terraform/envs/dev/main.tf` confían en `main`. Crear bootstrap y Budget `kl-<env>-monthly` de forma controlada antes de permitir plan/apply; el pipeline comprueba la existencia del Budget.
+
+`infra/terraform/modules/compute/main.tf` publica versiones y dirige las integraciones al alias `live`. `rollback_dev` y `rollback_prod` de `.gitlab-ci.yml` mueven ese alias con `ROLLBACK_FUNCTION=kl-<servicio>` y `ROLLBACK_VERSION` opcional; si se omite, eligen la versión publicada anterior. No descargan ni suben un ZIP. El siguiente despliegue vuelve a fijar `live` en su versión publicada.
+
+**Discrepancia pendiente:** `plan_staging` y `deploy_staging` de `.gitlab-ci.yml` exigen la rama `staging`, pero el rol OIDC de staging confía solo en `main`; esos jobs no podrán asumir ese rol tal como están. Revisar también IAM de creación por etiquetas. El roundtrip legado requiere runner protegido con Docker y montaje de solo lectura del repo PHP; no corre en el runner estándar. Ver `docs/runbooks/despliegue.md` y `docs/runbooks/rollback.md`.

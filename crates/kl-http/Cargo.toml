@@ -1,0 +1,19 @@
+[package]
+name = "kl-http"
+description = "Router HTTP para Lambda: rutas /v1 y alias legados PHP, sobre {success,message}, Principal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-obs.workspace = true
+lambda_http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

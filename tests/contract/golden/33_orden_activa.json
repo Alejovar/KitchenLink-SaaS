@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "order_id": 95,
+    "server_time": "2026-12-01 02:09:08"
+  }
+}

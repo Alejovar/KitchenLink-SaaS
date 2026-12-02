@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "orders_summary": [
+      {
+        "order_id": 95,
+        "table_number": 10,
+        "batch_timestamp": "2026-12-01 08:09:08",
+        "batch_id": 791,
+        "total_kitchen_active": "1",
+        "total_bar_active": "1",
+        "kitchen_ready": "1",
+        "bar_ready": "1"
+      }
+    ],
+    "server_time": "2026-12-01 08:09:08"
+  }
+}

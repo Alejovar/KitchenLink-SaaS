@@ -1,0 +1,38 @@
+[package]
+name = "kl-devserver"
+description = "Servidor de desarrollo local: todos los servicios en un puerto, authorizer real, hub WebSocket y frontend estático"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-ddb.workspace = true
+kl-events.workspace = true
+kl-http.workspace = true
+kl-jwt.workspace = true
+kl-obs.workspace = true
+kl-biometric.workspace = true
+kl-authorizer = { path = "../../services/authorizer" }
+kl-auth = { path = "../../services/auth" }
+kl-orders = { path = "../../services/orders" }
+kl-kitchen = { path = "../../services/kitchen" }
+kl-cashier = { path = "../../services/cashier" }
+kl-realtime = { path = "../../services/realtime" }
+kl-inventory = { path = "../../services/inventory" }
+kl-reservations = { path = "../../services/reservations" }
+kl-attendance = { path = "../../services/attendance" }
+kl-reports = { path = "../../services/reports" }
+kl-tenants = { path = "../../services/tenants" }
+kl-billing = { path = "../../services/billing" }
+reqwest.workspace = true
+axum = { version = "0.8.8", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+futures-util = "0.3"
+serde_json.workspace = true
+async-trait.workspace = true
+tracing.workspace = true
+aws-sdk-dynamodb.workspace = true

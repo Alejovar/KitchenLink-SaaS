@@ -1,0 +1,392 @@
+/* /KitchenLink/src/css/pending_orders.css */
+
+/* --- FUENTES Y VARIABLES --- */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500&display=swap');
+
+:root {
+    --color-primary: #5a2dfc;
+    --color-active-bg: #ece7ff;
+    --color-background: #f4f7f6;
+    --color-text-dark: #2c3e50;
+    --color-text-menu: #333;
+    --color-text-light: #6c757d;
+    --color-alert: #c62828;
+    --color-gray-soft: #f1f3f4;
+    --color-secondary: #007bff;
+    --color-accent-purple: #8A2BE2; /* Color para modificadores */
+}
+
+/* --- RESET Y BASE --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    background: var(--color-background);
+}
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* --- SIDEBAR (COPIA LITERAL + USUARIO + LOGOUT) --- */
+.sidebar { 
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff; 
+    height: 100vh;
+    padding: 20px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #e0e0e0;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--color-text-dark);
+}
+
+.sidebar div:first-child ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 12px 0;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: var(--color-text-menu);
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.sidebar ul li a i {
+    margin-right: 10px;
+}
+
+.sidebar ul li a.active {
+    background: var(--color-active-bg);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+/* ------------------- Sección de Usuario y Logout ------------------- */
+.user-info { display: flex; align-items: center; justify-content: space-between; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+.user-details { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.user-avatar { font-size: 1.6rem; color: var(--color-primary); flex-shrink: 0; }
+.user-text-container { overflow: hidden; }
+.user-name-text { font-weight: 600; font-size: 0.85rem; color: var(--color-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.session-status-text { font-size: 0.72rem; color: var(--color-text-light); }
+.logout-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--color-gray-soft); color: var(--color-alert); text-decoration: none; font-size: 1rem; transition: background 0.2s; flex-shrink: 0; }
+.logout-btn:hover { background: #fde8e8; }
+
+/* --- CONTENIDO PRINCIPAL --- */
+.content {
+  flex-grow: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h1 {
+  margin: 0 0 20px 0;
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+#liveClockContainer {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+    padding: 10px 0;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    text-align: center;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* --- TARJETAS DE ÓRDENES PENDIENTES --- */
+.orders-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.order-card {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    padding: 15px;
+    transition: transform 0.2s;
+    border-left: 5px solid #ccc; /* Default */
+    display: flex;
+    flex-direction: column;
+}
+
+.order-card:hover { transform: translateY(-5px); }
+
+.order-card.status-pending-work {
+    border-left-color: #ff9800; /* Naranja/Amarillo: En trabajo */
+}
+.order-card.status-ready-collect {
+    border-left-color: #4caf50; /* Verde: Listo para recoger */
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3); /* Resaltar */
+}
+
+.order-card-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: baseline; 
+    border-bottom: 1px solid #eee; 
+    padding-bottom: 8px; 
+    margin-bottom: 10px; 
+}
+
+.order-card-header h2 { 
+    font-size: 1.2rem; 
+    color: #333; 
+    margin: 0;
+}
+
+.order-card-header .time-ago { 
+    font-size: 0.85rem; 
+    color: #999; 
+}
+
+.area-statuses {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    padding: 3px 0;
+}
+
+.status-item .status-text {
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.status-item.status-ready .status-text {
+    background-color: #e8f5e9;
+    color: #4caf50;
+}
+.status-item.status-in-progress .status-text {
+    background-color: #fff3e0;
+    color: #ff9800;
+}
+.status-item.status-completed .status-text {
+    background-color: #f5f5f5;
+    color: #616161;
+}
+
+.no-orders { 
+    text-align: center; 
+    font-size: 1.2rem; 
+    color: #777; 
+    padding: 3rem; 
+    grid-column: 1 / -1; 
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.btn-detail {
+    margin-top: 15px;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #7f00ff;
+    background-color: #fff;
+    color: #7f00ff;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-detail:hover {
+    background-color: #f7e6ff;
+}
+
+/* --- PANEL LATERAL DE DETALLES --- */
+.details-panel {
+    position: fixed;
+    top: 0;
+    right: -450px; /* Un poco más ancho para la tabla */
+    width: 450px;
+    height: 100%;
+    background-color: #ffffff;
+    box-shadow: -4px 0 15px rgba(0,0,0,0.2);
+    transition: right 0.3s ease;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
+
+.details-panel.active {
+    right: 0;
+}
+
+.details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+}
+
+.close-panel {
+    font-size: 1.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.details-content {
+    padding: 1rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.details-content p {
+    margin: 0.5rem 0;
+}
+
+.details-footer {
+    padding: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.complete-btn {
+    width: 100%;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #28a745; /* Verde éxito */
+    color: white;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.complete-btn:hover:not(:disabled) {
+    background-color: #218838;
+}
+.complete-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+.complete-btn:disabled {
+    background-color: #aaa;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.status-item.status-none {
+    opacity: 0.5;
+}
+
+.status-item.status-none .status-text {
+    color: #6c757d;
+}
+
+/* =================================================================== */
+/* == ✅ NUEVOS ESTILOS PARA LA TABLA DE DETALLES (AÑADIR O REEMPLAZAR) == */
+/* =================================================================== */
+
+#detailItemsList {
+    width: 100%;
+    border-collapse: collapse; /* Une los bordes de las celdas */
+    margin-top: 20px;
+}
+
+#detailItemsList thead {
+    background-color: #f8f9fa; /* Un fondo sutil para el encabezado */
+}
+
+#detailItemsList th,
+#detailItemsList td {
+    padding: 12px 10px; /* Espaciado interno */
+    text-align: left;
+    border-bottom: 1px solid #e9ecef; /* Línea separadora suave */
+}
+
+#detailItemsList th {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--color-text-light);
+}
+
+#detailItemsList .item-qty,
+#detailItemsList .item-time {
+    text-align: center;
+    font-weight: bold;
+}
+
+#detailItemsList .item-name {
+    font-weight: 500;
+}
+
+.detail-modifier,
+.detail-notes {
+    display: block; /* Para que aparezcan en una línea nueva */
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.detail-modifier {
+    color: var(--color-accent-purple); /* Color morado para destacar */
+    font-weight: 500;
+}
+
+.detail-notes {
+    color: var(--color-text-light); /* Un gris suave */
+    font-style: italic;
+}
+
+/* "Píldoras" de estado y área dentro de la tabla */
+.item-status {
+    text-align: center;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+}
+
+.status-state.status-ready { background-color: #d4edda; color: #155724; }
+.status-state.status-preparing { background-color: #fff3cd; color: #856404; }
+.status-state.status-pending { background-color: #f8d7da; color: #721c24; }
+
+.status-area.status-kitchen { background-color: #e2e3e5; color: #383d41; }
+.status-area.status-bar { background-color: #cce5ff; color: #004085; }

@@ -1,0 +1,926 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+/* --- Variables de Color --- */
+:root {
+    --color-primary: #5a2dfc;
+    --color-active-bg: #ece7ff;
+    --color-background: #f4f7f6;
+    --color-text-dark: #2c3e50;
+    --color-text-menu: #333;
+    --color-text-light: #6c757d;
+    --color-alert: #c62828;
+    --color-gray-soft: #f1f3f4;
+}
+
+/* ------------------- Base y Contenedor Principal ------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+body {
+    display: flex;
+    background: var(--color-background);
+    height: 100vh;
+    overflow: hidden; /* Evita el scroll en el body */
+}
+
+.main-container {
+    display: flex;
+    width: 100%;
+}
+
+/* ------------------- Sidebar y Navegación ------------------- */
+.sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #e0e0e0;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--color-text-dark);
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    margin: 12px 0;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: var(--color-text-menu);
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.sidebar ul li a i {
+    margin-right: 10px;
+}
+
+.sidebar ul li a.active {
+    background: var(--color-active-bg);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+/* ------------------- Sección de Usuario y Logout ------------------- */
+.user-info { display: flex; align-items: center; justify-content: space-between; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+.user-details { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.user-avatar { font-size: 1.6rem; color: var(--color-primary); flex-shrink: 0; }
+.user-text-container { overflow: hidden; }
+.user-name-text { font-weight: 600; font-size: 0.85rem; color: var(--color-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.session-status-text { font-size: 0.72rem; color: var(--color-text-light); }
+.logout-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--color-gray-soft); color: var(--color-alert); text-decoration: none; font-size: 1rem; transition: background 0.2s; flex-shrink: 0; }
+.logout-btn:hover { background: #fde8e8; }
+
+/* ------------------- Contenido Principal y Footer ------------------- */
+.content {
+  flex-grow: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h1, h3 {
+  margin: 0 0 20px 0;
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.footer-actions {
+    position: fixed;
+    bottom: 0;
+    left: 220px;
+    right: 0;
+    padding: 15px 30px;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.control-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    min-width: 100px;
+    cursor: pointer;
+}
+
+.action-btn.primary-btn {
+    background-color: var(--color-primary);
+}
+
+.action-btn:disabled {
+    background-color: #a5b1c2;
+    cursor: not-allowed;
+}
+
+/* ------------------- Estructura de Caja ------------------- */
+/* /KitchenLink/src/css/cashier.css */
+
+#liveClockContainer {
+    background-color: #2c3e50; /* Un color oscuro y moderno, similar al de la captura */
+    color: #ecf0f1; /* Un blanco suave para el texto */
+    padding: 10px 0;
+    border-radius: 8px;
+    margin-bottom: 25px; /* Espacio entre la barra y el título "Gestión de Mesas" */
+    text-align: center;
+    font-family: 'Roboto Mono', monospace; /* Fuente digital y limpia */
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 1px; /* Un poco de espacio entre letras */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.cashier-container {
+    display: flex;
+    gap: 20px;
+    height: calc(100vh - 200px);
+}
+
+.account-list, .account-details {
+    flex: 1;
+    background-color: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    overflow-y: auto;
+}
+
+.account-details {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.placeholder-text {
+    margin: auto;
+    color: #95a5a6;
+    font-size: 1.2em;
+    text-align: center;
+}
+
+.account-list ul {
+    list-style: none;
+    padding: 0;
+}
+
+/* --- Reglas de CSS Críticas para el Botón (cashier.css) --- */
+
+.account-item {
+    /* 1. Mantenemos el flexbox original */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    /* 💥 CRÍTICO: Necesario para que el botón se posicione en relación a este elemento */
+    position: relative; 
+    
+    /* 2. RESERVAMOS ESPACIO para el botón (170px de padding derecho) */
+    padding: 15px; 
+    padding-right: 170px; 
+    
+    margin-bottom: 10px;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+/* Contenedor Flex para la info y el total (para que se vean alineados) */
+.account-details-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+
+/* 💥 Contenedor que alberga el botón y lo posiciona en el espacio reservado */
+.account-actions-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 170px; /* El mismo ancho que el padding-right */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 10px; 
+}
+
+/* Estilo del botón de cancelar */
+.cancel-prebill-btn {
+    background-color: #dc3545; 
+    color: white;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    cursor: pointer;
+    z-index: 20; 
+}
+
+.account-item:hover {
+    background-color: #e9ecef;
+}
+.account-item.selected {
+    background-color: #d1ecf1;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+.account-info {
+    display: flex;
+    flex-direction: column;
+}
+.account-info span {
+    font-size: 0.85em;
+    color: #6c757d;
+}
+.account-total {
+    font-size: 1.4em;
+    font-weight: bold;
+}
+
+/* --- Detalle de Cuenta (Columna Derecha) --- */
+.order-items-list {
+    max-height: 400px;
+    overflow-y: auto;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 10px 0;
+}
+.item-row {
+    display: grid;
+    grid-template-columns: 0.5fr 3fr 1fr 1fr;
+    gap: 10px;
+    padding: 8px 5px;
+}
+.item-row.cancelled {
+    text-decoration: line-through;
+    color: #999;
+}
+.item-qty, .item-price, .item-total {
+    text-align: right;
+}
+.modifier-text {
+    font-size: 0.9em;
+    color: #555;
+}
+.order-summary-totals {
+    margin-top: auto;
+    padding-top: 15px;
+}
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    font-size: 1.1em;
+}
+.total-row.grand-total {
+    font-size: 1.8em;
+    font-weight: bold;
+    border-top: 2px solid #333;
+    margin-top: 10px;
+    padding-top: 10px;
+}
+
+/* ------------------- Estilos del Modal de Pago ------------------- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+}
+.modal-content {
+    background-color: #fefefe;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 800px;
+    position: relative;
+}
+.close-button {
+    color: #aaa;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.close-button:hover, .close-button:focus {
+    color: black;
+}
+.payment-summary {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.8em;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+.amount-prominent {
+    font-weight: bold;
+    color: #2c3e50;
+}
+.amount-prominent.remaining {
+    color: #e74c3c;
+}
+.payment-interface {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+.payment-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    margin-bottom: 15px;
+}
+.payment-methods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.method-btn {
+    padding: 15px;
+    font-size: 1em;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.method-btn:hover {
+    background-color: #f0f0f0;
+    border-color: #007bff;
+}
+#paymentsMadeList {
+    list-style-type: none;
+    padding: 0;
+    margin-top: 10px;
+    font-size: 1.1em;
+}
+#paymentsMadeList li {
+    background-color: #f2f2f2;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-footer {
+    text-align: right;
+    margin-top: 30px;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+}
+.modal-footer .primary-btn:disabled {
+    background-color: #a5b1c2;
+    cursor: not-allowed;
+}
+
+.delete-payment-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-left: 10px;
+}
+.delete-payment-btn:hover {
+    background-color: #c0392b;
+}
+
+.tip-indicator {
+    font-size: 0.8em;
+    color: #27ae60;
+    margin-left: 8px;
+    font-weight: normal;
+}
+
+#totalTipSection {
+    padding-top: 5px;
+    border-top: 1px dashed #ddd;
+}
+
+.amount-prominent.tip-total {
+    color: #27ae60;
+    font-size: 1.1em;
+}
+/* /KitchenLink/src/css/cashier.css */
+
+/* --- ESTILOS PARA LA SECCIÓN DE DESCUENTO --- */
+.discount-section {
+    display: flex;
+    justify-content: flex-end; /* Alinear a la derecha */
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+}
+
+.discount-section input {
+    width: 120px;
+    text-align: right;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+.discount-section button {
+    padding: 8px 12px;
+    font-size: 0.9em;
+    border-radius: 6px;
+    border: none;
+    background-color: #5a2dfc;
+    color: white;
+    cursor: pointer;
+}
+
+.total-row.discount span:last-child {
+    color: #e74c3c; /* Rojo para el monto del descuento */
+    font-weight: bold;
+}
+
+/* /KitchenLink/src/css/cashier.css */
+
+/* --- ESTILO PARA EL BOTÓN DE QUITAR DESCUENTO --- */
+#removeDiscountBtn {
+    background: none;
+    border: none;
+    color: #e74c3c; /* Rojo */
+    cursor: pointer;
+    font-size: 1em;
+    margin-left: 10px;
+    padding: 0 5px;
+    vertical-align: middle; /* Alinea el botón con el texto */
+}
+
+#removeDiscountBtn:hover {
+    color: #c0392b; /* Rojo más oscuro */
+}
+
+/* --- ESTILOS PARA LA IMPRESIÓN DEL TICKET --- */
+@media print {
+    /* Definición de página: Ancho seguro y sin márgenes */
+    @page {
+        size: 52mm auto; 
+        margin: 0; 
+        padding: 0;
+    }
+
+    /* Ocultar contenido externo y hacer visible el ticket */
+    body > *:not(.ticket-container) {
+        display: none;
+    }
+
+    body.ticket-body, .ticket-container {
+        visibility: visible;
+    }
+
+    body {
+        width: 52mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        
+        /* Margen izquierdo para centrar y reducir el desperdicio vertical */
+        padding-left: 3mm !important;
+        padding-right: 2mm !important;
+        padding-top: 2mm !important; 
+        padding-bottom: 0 !important; 
+
+        box-sizing: border-box; 
+        
+        font-family: 'Courier New', monospace;
+        font-size: 6pt;
+        color: #000;
+        
+        overflow: visible !important;
+    }
+
+    .ticket-container {
+        width: 100%; 
+        margin: 0;
+        padding: 0;
+        padding-bottom: 0; 
+        overflow: visible !important;
+    }
+
+    /* ----------------------------------------------------- */
+    /* Encabezado y Pie de página */
+    /* ----------------------------------------------------- */
+
+    .ticket-header, .ticket-footer {
+        text-align: center; 
+    }
+
+    .ticket-header {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .ticket-header h1 {
+        font-size: 8pt; 
+        margin: 3px 0 1px 0; 
+        text-align: center; 
+    }
+
+    .ticket-header p, .ticket-footer p {
+        font-size: 6pt; 
+        margin: 1px 0;
+    }
+
+    /* ----------------------------------------------------- */
+    /* Tabla de items (90% de ancho - REFERENCIA DE ALINEACIÓN) */
+    /* ----------------------------------------------------- */
+
+    .ticket-items table {
+        width: 90%; 
+        margin: 3px auto 0;
+        border-collapse: collapse;
+        table-layout: fixed; 
+        font-size: 7pt;
+    }
+
+    .ticket-items th, .ticket-items td {
+        padding: 0; 
+        word-break: break-word; 
+        white-space: normal; 
+        font-size: 7pt;
+    }
+
+    .ticket-items th {
+        text-align: left; 
+        border-top: 1px dashed #000;
+        border-bottom: 1px dashed #000;
+        padding-top: 1px;
+        padding-bottom: 1px;
+    }
+
+    .ticket-items .qty { width: 15%; text-align: center; }
+    .ticket-items .desc { width: 50%; text-align: left; padding-left: 1mm; }
+    .ticket-items .price { width: 35%; text-align: right; }
+
+    /* ----------------------------------------------------- */
+    /* Totales y Pagos (Alineación y Compresión OBLIGATORIA) */
+    /* ----------------------------------------------------- */
+
+    .total-row {
+        /* CRÍTICO: Las filas deben estar dentro del 90% */
+        width: 90%; 
+        margin: 0 auto; /* Alineación con la tabla */
+        display: flex;
+        justify-content: space-between; 
+        padding: 0;
+        font-size: 7pt;
+    }
+
+    /* 💥 CRÍTICO: Ajuste del ancho y fuente del concepto (Subtotal, Descuento, IVA, etc.) */
+    .total-row span:first-child {
+        width: 70%; /* Damos el 70% a la etiqueta de concepto */
+        font-size: 5pt; /* 💥 Fuente del concepto más pequeña para que quepa (5pt) */
+        text-align: left;
+    }
+    
+    .total-row span:last-child {
+        width: 30%; /* 30% para el valor numérico */
+        font-size: 7pt; /* El valor numérico se mantiene legible */
+        text-align: right;
+    }
+
+    /* Ajuste para el TOTAL PAGADO (Destacado) */
+    .total-row.grand-total span:first-child {
+        width: 55%; 
+        font-size: 7pt;
+    }
+    
+    .total-row.grand-total span:last-child {
+        width: 40%;
+        font-size: 8pt;
+    }
+
+    /* Los bloques de Totales y Pagos deben tener el mismo ancho que la tabla */
+    .ticket-totals {
+        width: 90%; /* Mismo ancho que la tabla */
+        margin: 3px auto 0;
+        font-size: 5pt;
+    }
+
+    .summary-separator {
+        text-align: center;
+        font-size: 5pt;
+        margin: 3px 0;
+        width: 90%; 
+        margin: 3px auto; 
+    }
+
+    .summary-separator-bold {
+        text-align: center;
+        font-weight: bold;
+        font-size: 5pt;
+        margin: 3px auto;
+        width: 90%;
+    }
+
+    .payment-row {
+        width: 90%; 
+        margin: 0 auto; /* CRÍTICO: Mismo ancho y centrado que la tabla */
+        display: flex;
+        justify-content: space-between;
+        font-size: 7pt;
+        padding: 0;
+    }
+    
+    .payment-row span:first-child {
+        width: 70%; /* 70% para el concepto de pago */
+        text-align: left;
+        font-size: 6pt; 
+    }
+    .payment-row span:last-child {
+        width: 30%; /* 30% para el valor de pago */
+        text-align: right;
+        font-size: 7pt;
+    }
+
+    .payment-row.cash-received { font-style: italic; margin-top: 3px; }
+    .payment-row.cash-change { font-weight: bold; font-size: 8pt; margin-top: 3px; }
+    
+    /* ----------------------------------------------------- */
+    
+    .ticket-footer { margin: 0; padding: 0; text-align: center; }
+    .ticket-footer p { margin: 3px 0 3px 0; font-size: 6pt; }
+    
+    .ticket-footer:after { content: ""; display: table; clear: both; }
+    
+    body > *:not(.ticket-container) { display: none !important; }
+}
+
+
+/* --- Reglas de CSS Críticas para el Botón (cashier.css) --- */
+
+/* 💥 CRÍTICO: ESTILO DEL BOTÓN DE CANCELAR SOLICITUD */
+.cancel-prebill-btn {
+    /* 3. Posicionar el botón de forma absoluta en el espacio reservado */
+    position: absolute;
+    top: 50%;
+    right: 15px; /* Lo movemos 15px del borde derecho */
+    transform: translateY(-50%);
+    
+    /* Estilos visuales */
+    background-color: #dc3545; /* Rojo para cancelar */
+    color: white;
+    border: none;
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    cursor: pointer;
+    z-index: 20; 
+    display: block; 
+}
+
+/* Si la mesa está solicitada, ajustamos el color de fondo para el botón sea legible */
+.account-item.prebill-requested {
+    background-color: #ffaa00; /* Color de alerta */
+}
+
+
+/* ==========================================================================
+   --- CSS ADICIONAL PARA SALES_HISTORY.PHP ---
+   (Este es el CSS nuevo que te pasé antes, ya combinado)
+==========================================================================
+*/
+
+/* --- Estilos para Pestañas --- */
+.tab-container {
+    display: flex;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 20px;
+}
+.tab-link {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: none;
+    background-color: transparent;
+    color: #555;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px; /* Alinea con el borde inferior del contenedor */
+}
+.tab-link:hover {
+    background-color: #f4f4f4;
+    color: #000;
+}
+.tab-link.active {
+    color: var(--color-primary); /* Usa tu variable de color */
+    border-bottom: 3px solid var(--color-primary); /* Usa tu variable de color */
+    font-weight: 600;
+}
+.tab-content {
+    display: none; /* Oculto por defecto por JS */
+    animation: fadeIn 0.5s;
+}
+.tab-content.active {
+    display: block; /* Visible por JS */
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Estilos para Formularios y Secciones --- */
+.report-section, .filter-form, .reconciliation-grid {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+.form-group label {
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+.form-group input, .form-group select {
+    padding: 10px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    min-width: 200px;
+}
+/* Sobrescribimos el .action-btn.primary-btn para este contexto si es necesario */
+.filter-form .action-btn.primary-btn {
+    height: 40px; /* Alinea con los inputs */
+    padding: 10px 15px; /* Ajusta el padding */
+    font-size: 15px; /* Ajusta la fuente */
+}
+
+/* --- Estilos para Tabla de Resultados --- */
+.results-container {
+    max-height: 50vh;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 8px; /* Añadido */
+}
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.results-table th, .results-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+.results-table th {
+    background-color: #f8f9fa;
+    position: sticky;
+    top: 0;
+    font-size: 14px;
+}
+.results-table tr:hover {
+    background-color: #f1f1f1;
+}
+.btn-reprint {
+    font-size: 18px;
+    color: var(--color-primary); /* Usa tu variable */
+    cursor: pointer;
+}
+.btn-reprint:hover {
+    color: #401ab8; /* Un tono más oscuro */
+}
+
+/* --- Estilos para Arqueo de Caja --- */
+.reconciliation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+.recon-section h4 {
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+    margin-top: 0;
+}
+.recon-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; /* Alinea verticalmente */
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+.recon-row.total {
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--color-primary); /* Usa tu variable */
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+}
+.recon-row .count-input {
+    width: 80px;
+    text-align: right;
+    padding: 5px;
+    font-size: 15px;
+    border: 1px solid #ccc; /* Añadido */
+    border-radius: 4px; /* Añadido */
+}
+.difference-total {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    padding: 15px;
+    border-radius: 5px;
+}
+.difference-total.zero { background-color: #e6f7ff; color: #0056b3; }
+.difference-total.over { background-color: #e6fffb; color: #096; }
+.difference-total.short { background-color: #fff1f0; color: #d93026; }
+
+/* --- Estilos para Modal y Overlay --- */
+#page-loader {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(4px);
+    z-index: 2000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+    color: #333;
+}
+#shiftOpenModal {
+    display: none; /* Oculto por defecto */
+    position: fixed;
+    z-index: 1001;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    /* Hereda .modal de arriba, pero forzamos el display */
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+#shiftOpenModal .modal-content {
+    width: 90%;
+    max-width: 450px;
+}
+/* Aseguramos que el input de fondo de caja use el estilo base */
+#startingCashInput {
+    font-size: 1.1em; /* Hereda de .payment-input */
+}

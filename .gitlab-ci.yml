@@ -1,0 +1,288 @@
+stages:
+  - lint
+  - test
+  - build
+  - plan
+  - deploy_dev
+  - deploy_staging
+  - deploy_prod
+
+variables:
+  CARGO_TERM_COLOR: always
+  AWS_DEFAULT_REGION: mx-central-1
+  KL_ENV: local
+  KL_AUTH_MODE: local
+  DATABASE_URL: mysql://kl_app:kl_app_local@mysql:3306/KitchenLink
+  KL_TEST_DATABASE_URL: mysql://kl_app:kl_app_local@mysql:3306/KitchenLink
+  KL_DDB_ENDPOINT: http://dynamodb:8000
+  KL_TEST_DDB_ENDPOINT: http://dynamodb:8000
+  KL_LOCAL_JWT_SECRET: example-local-only-secret-with-at-least-32-chars
+  KL_LOCAL_BIOMETRIC_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
+  KL_DEV_INSECURE_AUTH: '1'
+  KL_STATIC_DIR: frontend/public
+  KL_DEV_ADDR: 127.0.0.1:3000
+
+fmt_clippy:
+  stage: lint
+  image: rust:1.94
+  script:
+    - cargo fmt --all -- --check
+    - cargo clippy --workspace --all-targets -- -D warnings
+    # Las rutas de API Gateway se generan desde los routers: no deben divergir.
+    - cargo run -q -p kl-routes > /tmp/routes.json
+    - diff -u infra/terraform/routes.generated.json /tmp/routes.json
+
+frontend_syntax:
+  stage: lint
+  image: node:22
+  script:
+    - find frontend -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+    - find frontend -type f -name '*.mjs' -print0 | xargs -0 -r -n1 node --check
+
+terraform_validate:
+  stage: lint
+  image:
+    name: hashicorp/terraform:1.12
+    entrypoint: ['']
+  script:
+    - terraform fmt -check -recursive infra/terraform
+    - for dir in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod; do (cd "$dir" && terraform init -backend=false -input=false && terraform validate) || exit 1; done
+
+.rust_integration:
+  image: rust:1.94
+  services:
+    - name: mysql:8.0
+      alias: mysql
+      variables:
+        MYSQL_ROOT_PASSWORD: kl_local_root
+        MYSQL_DATABASE: KitchenLink
+        MYSQL_USER: kl_app
+        MYSQL_PASSWORD: kl_app_local
+    - name: amazon/dynamodb-local:latest
+      alias: dynamodb
+      command: ['-jar', 'DynamoDBLocal.jar', '-inMemory', '-sharedDb']
+  variables:
+    # Sin estas variables las pruebas de integración se OMITEN en silencio: son obligatorias.
+    KL_TEST_DATABASE_URL: mysql://kl_app:kl_app_local@mysql:3306/KitchenLink
+    KL_TEST_DDB_ENDPOINT: http://dynamodb:8000
+    # kl-devserver (solo CI/local; valores de relleno, no son secretos de ningún entorno)
+    KL_ENV: local
+    KL_AUTH_MODE: local
+    DATABASE_URL: mysql://kl_app:kl_app_local@mysql:3306/KitchenLink
+    KL_DDB_ENDPOINT: http://dynamodb:8000
+    KL_LOCAL_JWT_SECRET: ci-only-local-jwt-secret-0123456789abcdef
+    KL_LOCAL_BIOMETRIC_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+    KL_DEV_INSECURE_AUTH: "1"
+    RUST_LOG: warn
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends default-mysql-client python3 python3-pip curl
+    - python3 -m pip install --break-system-packages awscli
+    - bash ci/init_local.sh
+
+unit_integration:
+  extends: .rust_integration
+  stage: test
+  script:
+    - cargo test --workspace 2>&1 | tee /tmp/test.log
+    # Falla si alguna suite de integración no corrió (p. ej. por variables ausentes).
+    - '! grep -E "Running tests/integration" -A3 /tmp/test.log | grep -q "running 0 tests"'
+
+contract_compare:
+  extends: .rust_integration
+  stage: test
+  script:
+    - cargo run -p kl-devserver > /tmp/kl-devserver.log 2>&1 &
+    - for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/config.json >/dev/null && break; sleep 2; done
+    - curl -fsS http://127.0.0.1:3000/config.json
+    - python3 tests/contract/run.py compare --base-url http://127.0.0.1:3000 --dev-principal
+  after_script:
+    - cat /tmp/kl-devserver.log || true
+
+# El roundtrip usa Docker-in-Docker y el repo PHP original, ausentes en este runner.
+# Ejecutar db/legacy/test_roundtrip.sh en un runner protegido que monte el original en solo lectura.
+legacy_roundtrip:
+  stage: test
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - if: '$CI_HAS_LEGACY_FIXTURE == "1"'
+      when: manual
+    - when: never
+  script:
+    - apk add --no-cache bash
+    - test -n "$LEGACY_DIR"
+    - bash db/legacy/test_roundtrip.sh
+
+build_lambdas:
+  stage: build
+  image: rust:1.94
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends python3 python3-pip
+    - python3 -m pip install --break-system-packages ziglang
+    - cargo install cargo-lambda --locked
+    - export PATH="$CI_PROJECT_DIR/ci:$PATH"
+    - zig version
+  script:
+    - >
+      cargo lambda build --release --arm64 --output-format zip
+      -p kl-authorizer -p kl-auth -p kl-orders -p kl-kitchen -p kl-cashier -p kl-inventory
+      -p kl-reservations -p kl-attendance -p kl-reports -p kl-tenants -p kl-billing
+      -p kl-directory -p kl-realtime
+    - test -f target/lambda/kl-auth/bootstrap.zip
+    - test -f target/lambda/kl-outbox-sweeper/bootstrap.zip
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - target/lambda/
+
+.aws_tf:
+  image:
+    name: hashicorp/terraform:1.12
+    entrypoint: ['']
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  before_script:
+    - apk add --no-cache bash python3 py3-pip aws-cli
+    - . ci/assume_role.sh
+    - export TF_VAR_lambda_artifacts_dir="$CI_PROJECT_DIR/target/lambda"
+    - test -n "$TF_STATE_BUCKET"
+    - aws budgets describe-budget --account-id "$(aws sts get-caller-identity --query Account --output text)" --budget-name "kl-$DEPLOY_ENV-monthly" >/dev/null
+    - cd "infra/terraform/envs/$DEPLOY_ENV"
+    - terraform init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="key=$DEPLOY_ENV/terraform.tfstate" -backend-config="region=mx-central-1" -backend-config="use_lockfile=true"
+
+plan_dev:
+  extends: .aws_tf
+  stage: plan
+  variables:
+    DEPLOY_ENV: dev
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_DEV
+  needs: [build_lambdas]
+  rules:
+    - if: '$AWS_ROLE_ARN_DEV && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - terraform plan -input=false -out=plan.tfplan
+  artifacts:
+    expire_in: 2 days
+    paths: [infra/terraform/envs/dev/plan.tfplan]
+
+plan_staging:
+  extends: .aws_tf
+  stage: plan
+  variables:
+    DEPLOY_ENV: staging
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_STAGING
+  needs: [build_lambdas]
+  rules:
+    - if: '$AWS_ROLE_ARN_STAGING && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - terraform plan -input=false -out=plan.tfplan
+  artifacts:
+    expire_in: 2 days
+    paths: [infra/terraform/envs/staging/plan.tfplan]
+
+plan_prod:
+  extends: .aws_tf
+  stage: plan
+  variables:
+    DEPLOY_ENV: prod
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_PROD
+  needs: [build_lambdas]
+  rules:
+    - if: '$AWS_ROLE_ARN_PROD && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - terraform plan -input=false -out=plan.tfplan
+  artifacts:
+    expire_in: 2 days
+    paths: [infra/terraform/envs/prod/plan.tfplan]
+
+deploy_dev:
+  extends: .aws_tf
+  stage: deploy_dev
+  variables:
+    DEPLOY_ENV: dev
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_DEV
+  environment:
+    name: dev
+  needs: [build_lambdas, plan_dev]
+  rules:
+    - if: '$AWS_ROLE_ARN_DEV && $CI_COMMIT_BRANCH == "main"'
+  script:
+    - terraform apply -input=false plan.tfplan
+
+deploy_staging:
+  extends: .aws_tf
+  stage: deploy_staging
+  variables:
+    DEPLOY_ENV: staging
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_STAGING
+  environment:
+    name: staging
+  needs: [build_lambdas, plan_staging]
+  rules:
+    - if: '$AWS_ROLE_ARN_STAGING && $CI_COMMIT_BRANCH == "main"'
+      when: manual
+  script:
+    - terraform apply -input=false plan.tfplan
+
+deploy_prod:
+  extends: .aws_tf
+  stage: deploy_prod
+  variables:
+    DEPLOY_ENV: prod
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_PROD
+  environment:
+    name: prod
+  needs: [build_lambdas, plan_prod]
+  rules:
+    - if: '$AWS_ROLE_ARN_PROD && $CI_COMMIT_BRANCH == "main"'
+      when: manual
+  script:
+    - terraform apply -input=false plan.tfplan
+
+# Mueve el alias `live` a una versión ya publicada; el siguiente deploy lo vuelve a fijar.
+.rollback_template:
+  image: alpine:3.21
+  id_tokens:
+    GITLAB_OIDC_TOKEN:
+      aud: sts.amazonaws.com
+  script:
+    # Mueve el alias `live` a una versión anterior ya publicada (sin recompilar ni redeploy).
+    # Variables: ROLLBACK_FUNCTION (p. ej. kl-orders) y opcional ROLLBACK_VERSION.
+    - apk add --no-cache aws-cli
+    - test -n "$ROLLBACK_FUNCTION"
+    - . ci/assume_role.sh
+    - FN="kl-${KL_ENV}-${ROLLBACK_FUNCTION#kl-}"
+    - CURRENT=$(aws lambda get-alias --function-name "$FN" --name live --query FunctionVersion --output text)
+    - TARGET=${ROLLBACK_VERSION:-$(aws lambda list-versions-by-function --function-name "$FN" --query "Versions[?Version!='\$LATEST'].Version" --output text | tr '\t' '\n' | sort -n | awk -v c="$CURRENT" '$1 < c' | tail -1)}
+    - test -n "$TARGET"
+    - echo "Rollback $FN: $CURRENT -> $TARGET"
+    - aws lambda update-alias --function-name "$FN" --name live --function-version "$TARGET"
+
+rollback_dev:
+  extends: .rollback_template
+  stage: deploy_dev
+  variables:
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_DEV
+    KL_ENV: dev
+  environment:
+    name: dev
+  rules:
+    - if: '$AWS_ROLE_ARN_DEV && $CI_COMMIT_BRANCH == "main"'
+      when: manual
+
+rollback_prod:
+  extends: .rollback_template
+  stage: deploy_prod
+  variables:
+    AWS_ROLE_ARN: $AWS_ROLE_ARN_PROD
+    KL_ENV: prod
+  environment:
+    name: prod
+  rules:
+    - if: '$AWS_ROLE_ARN_PROD && $CI_COMMIT_BRANCH == "main"'
+      when: manual

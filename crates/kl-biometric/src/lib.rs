@@ -1,0 +1,253 @@
+//! Biometría del checador (datos personales sensibles — ver docs/architecture/privacidad-biometrica.md).
+//!
+//! Cambio de modelo respecto al PHP:
+//! - Antes: `get_descriptors.php` (público) enviaba TODOS los descriptores al navegador y el
+//!   navegador decidía quién era; `facial_login.php` creaba sesión para el `user_id` recibido.
+//! - Ahora: el navegador calcula SOLO el descriptor de la cara que tiene enfrente y lo envía; el
+//!   servidor compara contra las plantillas del tenant (cifradas en reposo) y nunca devuelve
+//!   plantillas. El login facial exige además PIN.
+//!
+//! Este crate es puro (sin AWS): validación, distancia, decisión y cifrado con una llave dada.
+//! La llave de datos por tenant se obtiene con KMS (envelope encryption) en `kl-attendance`.
+
+pub mod store;
+
+use aes_gcm::aead::{Aead, KeyInit, Payload};
+use aes_gcm::{Aes256Gcm, Nonce};
+use kl_core::{AppError, Result};
+use rand::RngCore;
+
+/// Dimensión del descriptor de face-api.js (FaceRecognitionNet).
+pub const DIM: usize = 128;
+/// Umbral recomendado en el README original (0.4 estricto, 0.5 equilibrado, 0.6 permisivo).
+pub const DEFAULT_THRESHOLD: f32 = 0.5;
+/// Margen mínimo entre el mejor y el segundo mejor candidato para evitar confusiones.
+pub const DEFAULT_MARGIN: f32 = 0.05;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Descriptor(pub [f32; DIM]);
+
+impl Descriptor {
+    /// Valida un descriptor recibido del cliente.
+    pub fn from_slice(v: &[f64]) -> Result<Self> {
+        if v.len() != DIM {
+            return Err(AppError::bad_request("Descriptor facial inválido."));
+        }
+        let mut out = [0f32; DIM];
+        for (i, x) in v.iter().enumerate() {
+            if !x.is_finite() || x.abs() > 1.0 {
+                return Err(AppError::bad_request("Descriptor facial inválido."));
+            }
+            out[i] = *x as f32;
+        }
+        // Un vector casi nulo no es una cara real (evita "comodines").
+        let norm: f32 = out.iter().map(|x| x * x).sum::<f32>().sqrt();
+        if norm < 0.1 {
+            return Err(AppError::bad_request("Descriptor facial inválido."));
+        }
+        Ok(Self(out))
+    }
+
+    pub fn from_json(v: &serde_json::Value) -> Result<Self> {
+        let arr = v
+            .as_array()
+            .ok_or_else(|| AppError::bad_request("Descriptor facial inválido."))?;
+        let nums: Option<Vec<f64>> = arr.iter().map(|x| x.as_f64()).collect();
+        Self::from_slice(&nums.ok_or_else(|| AppError::bad_request("Descriptor facial inválido."))?)
+    }
+
+    pub fn distance(&self, other: &Descriptor) -> f32 {
+        self.0
+            .iter()
+            .zip(other.0.iter())
+            .map(|(a, b)| (a - b) * (a - b))
+            .sum::<f32>()
+            .sqrt()
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        self.0.iter().flat_map(|f| f.to_le_bytes()).collect()
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Result<Self> {
+        if b.len() != DIM * 4 {
+            return Err(AppError::internal("plantilla corrupta"));
+        }
+        let mut out = [0f32; DIM];
+        for (i, c) in b.chunks_exact(4).enumerate() {
+            out[i] = f32::from_le_bytes([c[0], c[1], c[2], c[3]]);
+        }
+        Ok(Self(out))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum MatchResult {
+    Match {
+        user_id: i64,
+        distance: f32,
+    },
+    NoMatch,
+    /// Dos personas demasiado parecidas: no se decide (pedir PIN o reintentar).
+    Ambiguous,
+}
+
+/// Mejor coincidencia bajo el umbral, con margen frente al segundo candidato.
+pub fn best_match(
+    probe: &Descriptor,
+    gallery: &[(i64, Descriptor)],
+    threshold: f32,
+    margin: f32,
+) -> MatchResult {
+    let mut scored: Vec<(i64, f32)> = gallery
+        .iter()
+        .map(|(u, d)| (*u, probe.distance(d)))
+        .collect();
+    scored.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    match scored.as_slice() {
+        [] => MatchResult::NoMatch,
+        [(u, d), rest @ ..] => {
+            if *d > threshold {
+                return MatchResult::NoMatch;
+            }
+            if let Some((u2, d2)) = rest.first()
+                && u2 != u
+                && d2 - d < margin
+            {
+                return MatchResult::Ambiguous;
+            }
+            MatchResult::Match {
+                user_id: *u,
+                distance: *d,
+            }
+        }
+    }
+}
+
+/// Plantilla cifrada.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Sealed {
+    pub ciphertext: Vec<u8>,
+    pub nonce: Vec<u8>,
+}
+
+/// Datos asociados: atan la plantilla a su tenant y usuario (no se puede copiar a otro usuario).
+fn aad(tenant: &str, user_id: i64) -> Vec<u8> {
+    format!("kl-face-v1|{tenant}|{user_id}").into_bytes()
+}
+
+pub fn seal(key: &[u8; 32], tenant: &str, user_id: i64, d: &Descriptor) -> Result<Sealed> {
+    let cipher =
+        Aes256Gcm::new_from_slice(key).map_err(|_| AppError::internal("llave inválida"))?;
+    let mut nonce = [0u8; 12];
+    rand::rng().fill_bytes(&mut nonce);
+    let ct = cipher
+        .encrypt(
+            &Nonce::from(nonce),
+            Payload {
+                msg: &d.to_bytes(),
+                aad: &aad(tenant, user_id),
+            },
+        )
+        .map_err(|_| AppError::internal("cifrado"))?;
+    Ok(Sealed {
+        ciphertext: ct,
+        nonce: nonce.to_vec(),
+    })
+}
+
+pub fn open(key: &[u8; 32], tenant: &str, user_id: i64, s: &Sealed) -> Result<Descriptor> {
+    if s.nonce.len() != 12 {
+        return Err(AppError::internal("nonce inválido"));
+    }
+    let cipher =
+        Aes256Gcm::new_from_slice(key).map_err(|_| AppError::internal("llave inválida"))?;
+    let mut n = [0u8; 12];
+    n.copy_from_slice(&s.nonce);
+    let pt = cipher
+        .decrypt(
+            &Nonce::from(n),
+            Payload {
+                msg: &s.ciphertext,
+                aad: &aad(tenant, user_id),
+            },
+        )
+        .map_err(|_| AppError::internal("plantilla no descifrable (llave o datos alterados)"))?;
+    Descriptor::from_bytes(&pt)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn desc(seed: f64) -> Descriptor {
+        let v: Vec<f64> = (0..DIM)
+            .map(|i| ((i as f64 * 0.37 + seed).sin()) * 0.2)
+            .collect();
+        Descriptor::from_slice(&v).unwrap()
+    }
+
+    fn nudge(d: &Descriptor, eps: f32) -> Descriptor {
+        let mut x = d.0;
+        for v in x.iter_mut() {
+            *v += eps;
+        }
+        Descriptor(x)
+    }
+
+    #[test]
+    fn validation() {
+        assert!(Descriptor::from_slice(&[0.1; 127]).is_err());
+        assert!(Descriptor::from_slice(&[f64::NAN; 128]).is_err());
+        assert!(Descriptor::from_slice(&[2.0; 128]).is_err());
+        assert!(
+            Descriptor::from_slice(&[0.0; 128]).is_err(),
+            "vector nulo rechazado"
+        );
+        assert!(Descriptor::from_json(&serde_json::json!(vec![0.1; 128])).is_ok());
+    }
+
+    #[test]
+    fn matching_threshold_and_margin() {
+        let a = desc(1.0);
+        let b = desc(5.0);
+        let gallery = vec![(1, a.clone()), (2, b.clone())];
+        match best_match(
+            &nudge(&a, 0.01),
+            &gallery,
+            DEFAULT_THRESHOLD,
+            DEFAULT_MARGIN,
+        ) {
+            MatchResult::Match { user_id, .. } => assert_eq!(user_id, 1),
+            other => panic!("{other:?}"),
+        }
+        assert_eq!(
+            best_match(&desc(9.0), &gallery, 0.05, DEFAULT_MARGIN),
+            MatchResult::NoMatch
+        );
+        // Gemelos: dos plantillas casi idénticas → ambiguo.
+        let twins = vec![(1, a.clone()), (3, nudge(&a, 0.001))];
+        assert_eq!(
+            best_match(&a, &twins, DEFAULT_THRESHOLD, DEFAULT_MARGIN),
+            MatchResult::Ambiguous
+        );
+        assert_eq!(
+            best_match(&a, &[], DEFAULT_THRESHOLD, DEFAULT_MARGIN),
+            MatchResult::NoMatch
+        );
+    }
+
+    #[test]
+    fn seal_open_roundtrip_and_binding() {
+        let key = [7u8; 32];
+        let d = desc(2.0);
+        let s = seal(&key, "t1", 5, &d).unwrap();
+        assert_eq!(open(&key, "t1", 5, &s).unwrap(), d);
+        // Atada a tenant y usuario: no se puede reutilizar para otro.
+        assert!(open(&key, "t1", 6, &s).is_err());
+        assert!(open(&key, "t2", 5, &s).is_err());
+        assert!(open(&[8u8; 32], "t1", 5, &s).is_err());
+        // Nonce aleatorio: dos cifrados del mismo descriptor difieren.
+        assert_ne!(seal(&key, "t1", 5, &d).unwrap().ciphertext, s.ciphertext);
+    }
+}

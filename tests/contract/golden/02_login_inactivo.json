@@ -1,0 +1,7 @@
+{
+  "status": 403,
+  "body": {
+    "success": false,
+    "message": "Esta cuenta de usuario ha sido desactivada. Contacte al administrador."
+  }
+}

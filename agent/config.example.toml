@@ -1,0 +1,11 @@
+tenant_id = "00000000-0000-0000-0000-000000000001"
+branch_id = 1
+cloud_api_base = "https://api.example.invalid"
+listen_addr = "0.0.0.0:8787"
+data_dir = "/var/lib/kl-agent"
+static_dir = "/opt/kitchenlink/pwa"
+cognito_issuer = "https://cognito-idp.mx-central-1.amazonaws.com/example-pool"
+cognito_client_id = "example-client"
+cloud_health_path = "/health"
+allow_offline_payments = false
+offline_auth_grace_hours = 8

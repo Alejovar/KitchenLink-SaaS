@@ -1,0 +1,152 @@
+variable "region" {
+  type    = string
+  default = "mx-central-1"
+}
+variable "secondary_region" {
+  type    = string
+  default = "us-east-2"
+}
+variable "enable_secondary_region" {
+  type    = bool
+  default = false
+}
+variable "cell" {
+  type    = string
+  default = "c1"
+}
+variable "availability_zones" {
+  type = list(string)
+}
+variable "vpc_cidr" {
+  type    = string
+  default = "10.20.0.0/16"
+}
+variable "monthly_budget_usd" {
+  type = number
+}
+variable "notification_email" {
+  type = string
+}
+variable "min_acu" {
+  type    = number
+  default = 0.5
+}
+variable "max_acu" {
+  type    = number
+  default = 4
+}
+variable "enable_rds_proxy" {
+  type    = bool
+  default = false
+}
+variable "interface_endpoints" {
+  type    = set(string)
+  default = ["secretsmanager", "kms"]
+}
+variable "lambda_artifacts_dir" {
+  type    = string
+  default = "../../../../target/lambda"
+}
+variable "lambda_architectures" {
+  type    = list(string)
+  default = ["arm64"]
+}
+variable "lambda_log_retention_days" {
+  type    = number
+  default = 14
+}
+variable "authorizer_ttl_seconds" {
+  type    = number
+  default = 60
+}
+variable "http_rate_limit" {
+  type    = number
+  default = 1000
+}
+variable "http_burst_limit" {
+  type    = number
+  default = 500
+}
+variable "route_throttles" {
+  type    = map(object({ rate = number, burst = number }))
+  default = {}
+}
+variable "domain" {
+  type    = string
+  default = ""
+}
+variable "hosted_zone_id" {
+  type    = string
+  default = ""
+}
+variable "legacy_php_origin" {
+  type    = string
+  default = ""
+}
+variable "migrated_legacy_routes" {
+  type    = map(string)
+  default = {}
+}
+variable "enable_waf" {
+  type    = bool
+  default = false
+}
+variable "waf_rate_limit" {
+  type    = number
+  default = 2000
+}
+variable "token_validity_hours" {
+  type    = number
+  default = 1
+}
+variable "refresh_validity_days" {
+  type    = number
+  default = 30
+}
+variable "enable_cost_anomaly" {
+  type    = bool
+  default = false
+}
+variable "gitlab_project_path" {
+  type    = string
+  default = ""
+}
+variable "gitlab_oidc_thumbprint" {
+  type    = string
+  default = ""
+}
+variable "state_bucket_arn" {
+  type    = string
+  default = ""
+}
+variable "enable_ci_oidc" {
+  type    = bool
+  default = false
+}
+variable "enable_route53_tenant_records" {
+  type    = bool
+  default = false
+}
+variable "ws_endpoint_override" {
+  type    = string
+  default = ""
+}
+variable "enable_cognito_triggers" {
+  type    = bool
+  default = false
+}
+variable "deletion_protection" {
+  type    = bool
+  default = true
+}
+
+variable "audit_lock_mode" {
+  description = "GOVERNANCE (por defecto) o COMPLIANCE (irreversible durante la retención; requiere aprobación)."
+  type        = string
+  default     = "GOVERNANCE"
+}
+variable "audit_retention_days" {
+  description = "Retención Object Lock de la auditoría. Placeholder: confirmar plazo legal/fiscal."
+  type        = number
+  default     = 30
+}

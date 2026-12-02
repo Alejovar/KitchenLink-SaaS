@@ -1,0 +1,7 @@
+{
+  "status": 409,
+  "body": {
+    "success": false,
+    "message": "La mesa 10 ya existe."
+  }
+}

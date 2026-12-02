@@ -1,0 +1,1266 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+/* --- Variables de Color --- */
+:root {
+    --color-primary: #5a2dfc;       /* Púrpura principal */
+    --color-active-bg: #ece7ff;     /* Fondo activo burbuja */
+    --color-background: #f4f7f6;    /* Fondo general */
+    --color-text-dark: #2c3e50;     /* Color de encabezado */
+    --color-text-menu: #333;        /* Texto de menú inactivo */
+    --color-text-light: #6c757d;    
+    --color-alert: #c62828;         /* Rojo de salida/alerta */
+    --color-gray-soft: #f1f3f4;     /* Fondo suave para el botón de logout */
+}
+
+/* ------------------- Reset y Base ------------------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    background: var(--color-background);
+}
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* ------------------- Sidebar (ASIDE) y Navegación ------------------- */
+.sidebar { 
+    width: 220px;
+    flex-shrink: 0;
+    background: #fff; 
+    height: 100vh;
+    padding: 20px; 
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #e0e0e0;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: var(--color-text-dark);
+}
+
+.sidebar div:first-child ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar ul li {
+    margin: 12px 0;
+}
+
+.sidebar ul li a {
+    text-decoration: none;
+    color: var(--color-text-menu);
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.sidebar ul li a i {
+    margin-right: 10px;
+}
+
+.sidebar ul li a.active {
+    background: var(--color-active-bg);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+
+/* ------------------- Sección de Usuario y Logout ------------------- */
+.user-info { display: flex; align-items: center; justify-content: space-between; padding-top: 15px; border-top: 1px solid #e0e0e0; }
+.user-details { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.user-avatar { font-size: 1.6rem; color: var(--color-primary); flex-shrink: 0; }
+.user-text-container { overflow: hidden; }
+.user-name-text { font-weight: 600; font-size: 0.85rem; color: var(--color-text-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
+.session-status-text { font-size: 0.72rem; color: var(--color-text-light); }
+.logout-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: var(--color-gray-soft); color: var(--color-alert); text-decoration: none; font-size: 1rem; transition: background 0.2s; flex-shrink: 0; }
+.logout-btn:hover { background: #fde8e8; }
+
+
+
+/* ------------------- Contenido Principal (MAIN) ------------------- */
+.content {
+  flex-grow: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+h1 {
+  margin: 0 0 20px 0;
+  color: var(--color-text-dark);
+  font-weight: 600;
+}
+
+.table-status-container { 
+    background: #fff;
+    padding: 25px; 
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 20px; 
+}
+
+/* --- Mesas, FAB, Footer (Estilos funcionales) --- */
+
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    padding-bottom: 120px;
+}
+
+.table-card {
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+}
+
+.table-card span {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin-top: 5px;
+}
+
+.table-card i {
+    font-size: 1.5rem;
+    color: var(--color-text-light);
+}
+
+.table-card.active {
+    background-color: var(--color-active-bg);
+    color: var(--color-primary);
+}
+
+.fab {
+    position: fixed;
+    bottom: 30px;
+    left: 255px; 
+    background-color: var(--color-primary);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 100;
+}
+
+.footer-actions {
+    position: fixed;
+    bottom: 0;
+    left: 220px; 
+    right: 0;
+    padding: 15px 30px;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end; 
+    align-items: center;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.control-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btn {
+    background: #1a73e8; 
+    color: #fff;
+    border: none;
+    padding: 12px 20px; 
+    border-radius: 8px;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.primary-btn {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.secondary-btn {
+    background-color: #e9ecef;
+    color: var(--color-text-dark);
+}
+
+.alert-btn {
+    background-color: var(--color-alert);
+    color: #fff;
+}
+
+/* --- Estilos para el Fondo Desenfoque (Efecto Gaussiano) --- */
+
+/* Clase que aplicaremos al contenedor principal (<main class="content">) con JavaScript */
+.content.blurred {
+    filter: blur(4px); /* Aplica el desenfoque al contenido */
+    transition: filter 0.3s ease-out;
+    pointer-events: none; /* Deshabilita los clics en el fondo desenfocado */
+}
+
+/* ------------------- Modal Overlay and Content ------------------- */
+/* --- Correcciones de Estructura y Estilos --- */
+
+/* ------------------- Modal Overlay and Content ------------------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4); 
+    
+    display: none !important; /* <--- CRÍTICO: FUERZA LA OCULTACIÓN AL INICIO */
+    justify-content: center;
+    align-items: center;
+    z-index: 200; 
+}
+
+/* Esta regla se mantiene igual, ya que es la que el JS añade para mostrarlo */
+.modal-overlay.visible {
+    display: flex !important; /* Muestra el modal */
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4); 
+    width: 90%;
+    max-width: 350px; 
+    animation: fadeIn 0.2s ease-out; 
+}
+
+.modal-content h2 {
+    /* CRÍTICO: El h2 se separa del primer form-group */
+    margin-bottom: 25px; /* Más margen para separarlo del primer campo */
+    font-size: 1.6rem; /* Un poco más grande para el título principal */
+    font-weight: 700;
+    color: var(--color-text-dark);
+    text-align: center; /* Centramos el título */
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--color-text-menu);
+    font-size: 0.95rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px; /* Más padding para los inputs */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1.1rem; 
+    text-align: center;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.control-buttonsmodal {
+    display: flex;
+    gap: 10px;
+}
+
+.action-btnmodal {
+    background: #1a73e8; 
+    color: #fff;
+    border: none;
+    padding: 12px 20px; 
+    border-radius: 8px;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+.primary-btnmodal {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.secondary-btnmodal {
+    background-color: #e9ecef;
+    color: var(--color-text-dark);
+}
+
+/* Estilo 'Seleccionada' */
+.table-card.selected {
+    /* CRÍTICO: Borde y sombra para visibilidad */
+    border: 4px solid var(--color-primary); /* Borde de tu color principal (morado) */
+    box-shadow: 0 0 15px rgba(90, 45, 252, 0.7); /* Sombra brillante alrededor */
+    
+    /* Efecto sutil para que sobresalga */
+    transform: scale(1.03); 
+    transition: all 0.2s ease-in-out;
+}
+
+/* --- NUEVOS ESTILOS PARA LA INFORMACIÓN DE LA MESA --- */
+
+.table-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* Alinear número arriba, info abajo */
+    align-items: center;
+    padding: 20px 10px;
+    height: 110px; /* Aumentar un poco la altura */
+    transition: transform 0.2s, box-shadow 0.2s;
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.table-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(90, 45, 252, 0.2);
+}
+
+.table-btn.selected {
+    border-color: #5a2dfc;
+    box-shadow: 0 0 0 3px rgba(90, 45, 252, 0.3);
+    transform: translateY(-3px);
+}
+
+.table-btn .table-number {
+    font-size: 2.5rem; 
+    font-weight: 700;
+    line-height: 1;
+    color: #343a40;
+}
+
+.table-info {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #495057;
+    opacity: 0.9;
+}
+
+.timer, .client-count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+.timer i { color: #007bff; }
+.client-count i { color: #28a745; }
+
+.no-tables-msg, .error-msg {
+    color: #6c757d;
+    grid-column: 1 / -1; 
+    text-align: center;
+    font-size: 1.1rem;
+    padding: 40px 20px;
+}
+
+.error-msg {
+    color: #dc3545;
+}
+
+/* --- NUEVOS ESTILOS PARA LA BARRA DE RELOJ ESTILO UBUNTU --- */
+
+#liveClockContainer {
+    background-color: #2c3e50; /* Un color oscuro y moderno, similar al de la captura */
+    color: #ecf0f1; /* Un blanco suave para el texto */
+    padding: 10px 0;
+    border-radius: 8px;
+    margin-bottom: 25px; /* Espacio entre la barra y el título "Gestión de Mesas" */
+    text-align: center;
+    font-family: 'Roboto Mono', monospace; /* Fuente digital y limpia */
+    font-size: 1.2rem;
+    font-weight: 500;
+    letter-spacing: 1px; /* Un poco de espacio entre letras */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Pequeño ajuste para que el título principal no quede tan pegado */
+.content h1 {
+    margin-top: 0;
+}
+
+/* /KitchenLink/src/css/orders.css */
+
+/* --- Estilos para Notificaciones Toast --- */
+
+/* Contenedor principal de las alertas */
+#notification-container {
+    position: fixed; /* Se queda fijo en la pantalla */
+    top: 20px;
+    right: 20px;
+    z-index: 1050; /* Debe estar por encima de otros elementos */
+    width: 300px;
+}
+
+/* Estilo de cada alerta individual */
+.toast-alert {
+    background-color: #2c3e50; /* Un color oscuro y elegante */
+    color: #ecf0f1;
+    padding: 15px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    margin-bottom: 10px;
+    opacity: 0; /* Inicia invisible */
+    transform: translateX(100%); /* Inicia fuera de la pantalla */
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Animación suave */
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+}
+
+.toast-alert i {
+    margin-right: 12px;
+    font-size: 1.2em;
+    color: #2ecc71; /* Ícono verde de éxito */
+}
+
+/* Clase para hacerla visible */
+.toast-alert.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* Clase para ocultarla */
+.toast-alert.hide {
+    opacity: 0;
+    transform: translateX(100%);
+}
+
+@keyframes pulse-alert {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 170, 0, 0.7); /* Comienza invisible */
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 10px 3px rgba(255, 170, 0, 1); /* Sutil brillo amarillo/naranja */
+    }
+    100% {
+        box-shadow: 0 0 0 10px rgba(255, 170, 0, 0); /* El brillo se desvanece */
+        transform: scale(1.01);
+    }
+}
+
+.table-btn.prebill-requested {
+    background-color: #ffaa00 !important; /* Fondo naranja/amarillo sólido */
+    border: 3px solid #ff4500; /* Borde de alerta */
+    
+    /* 💥 Aplicar la animación de latido */
+    animation-name: pulse-alert;
+    animation-duration: 2s; /* Duración de la animación (2 segundos) */
+    animation-iteration-count: infinite; /* Repetir indefinidamente */
+    animation-timing-function: ease-in-out; 
+    
+    /* Asegurar que el botón se muestre sobre otros elementos */
+    position: relative;
+    z-index: 10;
+}
+
+/* Etiqueta del nombre del mesero en las mesas */
+.server-name {
+    display: block;
+    width: 100%;
+    font-size: 0.85em;
+    color: #000;           /* Color negro */
+    margin-bottom: 2px;    /* Separación con los íconos de abajo */
+    white-space: nowrap;   /* Que no baje de línea */
+    text-align: center;    /* Centrado */
+    pointer-events: none;  /* Para que el click pase directo al botón */
+}
+
+/* =========================================
+   ESTILOS EXTRA PARA GESTIÓN DE USUARIOS
+   (Pegar al final de manager_users.css)
+   ========================================= */
+
+/* --- Contenedor de la Tabla --- */
+.users-container {
+    background: white;
+    padding: 0; /* Sin padding para que el header toque los bordes */
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e0e0e0;
+    overflow: hidden; /* Mantiene los bordes redondeados */
+    margin-top: 20px;
+}
+
+/* --- Tabla de Usuarios --- */
+table.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+table.users-table th {
+    background-color: #f8f9fa;
+    font-weight: 700;
+    color: #2c3e50;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    padding: 18px 20px;
+    border-bottom: 2px solid #eee;
+    text-align: left;
+}
+
+table.users-table td {
+    padding: 15px 20px;
+    color: #555;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+    text-align: left;
+}
+
+table.users-table tbody tr:hover {
+    background-color: #fcfcfc;
+}
+
+table.users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* --- Badges (Etiquetas de Rol) --- */
+.role-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.75em;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-block;
+    letter-spacing: 0.5px;
+}
+
+/* Colores Específicos por Rol */
+.role-gerente { background-color: #e3f2fd; color: #1565c0; border: 1px solid #bbdefb; }
+.role-mesero  { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+.role-cajero  { background-color: #fff3e0; color: #ef6c00; border: 1px solid #ffe0b2; }
+.role-cocina  { background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+
+/* --- Puntos de Estado (Activo/Inactivo) --- */
+.status-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.status-active { 
+    background-color: #2ecc71; 
+    box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2); 
+}
+.status-inactive { 
+    background-color: #95a5a6; 
+    opacity: 0.7;
+}
+
+/* --- Botones de Acción en Tabla (Iconos) --- */
+.btn-icon {
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    color: #6c757d;
+    transition: all 0.2s ease;
+    margin-right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icon:hover {
+    background-color: #f1f3f5;
+    color: #2c3e50;
+    transform: translateY(-2px);
+}
+
+.btn-icon.edit:hover { 
+    color: #3498db; 
+    background-color: #e3f2fd; 
+}
+
+.btn-icon.toggle:hover { 
+    color: #e67e22; 
+    background-color: #fff3e0; 
+}
+
+/* --- Notas en el Modal --- */
+.form-note { 
+    font-size: 0.8rem; 
+    color: #888; 
+    margin-top: 5px; 
+    display: block; 
+    font-style: italic;
+}
+
+/* /KitchenLink/src/css/manager_users.css */
+
+/* --- Estilos de Botones del Modal (Arreglados) --- */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px; /* Más espacio */
+    margin-top: 25px;
+}
+
+.cancel-btn, .confirm-btn {
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none; /* Quitamos borde por defecto */
+}
+
+.cancel-btn {
+    background-color: #f1f3f5;
+    color: #495057;
+    border: 1px solid #dee2e6;
+}
+.cancel-btn:hover {
+    background-color: #e9ecef;
+    color: #212529;
+}
+
+.confirm-btn {
+    background-color: var(--color-primary);
+    color: white;
+    box-shadow: 0 2px 5px rgba(90, 45, 252, 0.2);
+}
+.confirm-btn:hover {
+    background-color: #4820d4;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(90, 45, 252, 0.3);
+}
+
+/* --- Buscador (Top Bar) --- */
+.search-container {
+    position: relative;
+    margin-right: 20px;
+    flex-grow: 1; /* Que ocupe espacio */
+    max-width: 300px; /* Pero no demasiado */
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 15px 10px 40px; /* Espacio para el icono */
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background-color: #fff;
+    transition: border 0.2s;
+}
+.search-input:focus {
+    border-color: var(--color-primary);
+    outline: none;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #a0aec0;
+    font-size: 1rem;
+}
+
+/* --- Toggle Password (Ojo) --- */
+.password-wrapper {
+    position: relative;
+}
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #a0aec0;
+    font-size: 1rem;
+    border: none;
+    background: none;
+}
+.toggle-password:hover { color: var(--color-primary); }
+
+/* =========================================
+   ESTILO MODERNO PARA EL SELECT (COMBO BOX)
+   ========================================= */
+
+select.form-control {
+    /* 1. Quitar estilo por defecto del navegador (la flecha fea) */
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    
+    /* 2. Estilo base igual a los inputs */
+    background-color: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    color: #2c3e50;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s ease;
+
+    /* 3. Flecha Personalizada (SVG) */
+    /* Esto pone una flechita gris minimalista a la derecha */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+    padding-right: 40px; /* Espacio para que el texto no tape la flecha */
+}
+
+/* Efecto al pasar el mouse */
+select.form-control:hover {
+    border-color: #b0b8c1;
+    background-color: #fcfcfc;
+}
+
+/* Efecto al hacer clic (Focus) */
+select.form-control:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 4px rgba(90, 45, 252, 0.1); /* Resplandor morado */
+    outline: none;
+}
+
+/* Badges de Stock en Tarjeta */
+.stock-badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-left: 5px;
+}
+.stock-ok { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.stock-low { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.stock-out { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+/* /KitchenLink/src/css/manager_menu.css */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+/* =========================================
+   1. LAYOUT PRINCIPAL (2 COLUMNAS)
+   ========================================= */
+.menu-management-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr; /* Izquierda fija, Derecha flexible */
+    gap: 25px;
+    height: calc(100vh - 140px); /* Altura total menos header y márgenes */
+    overflow: hidden; /* Evita scroll en el contenedor padre */
+}
+
+/* =========================================
+   2. PANEL IZQUIERDO: CATEGORÍAS
+   ========================================= */
+.categories-panel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+    background-color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #2c3e50;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Botón "Agregar (+)" pequeño */
+.btn-icon-add {
+    background: #5a2dfc;
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 5px rgba(90, 45, 252, 0.3);
+}
+.btn-icon-add:hover { transform: scale(1.05); background: #4820d4; }
+
+/* Lista Scrollable */
+.categories-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+/* Item de la lista */
+.category-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #555;
+    font-weight: 500;
+    border: 1px solid transparent;
+}
+
+.category-item-row:hover {
+    background-color: #f8f9fa;
+    color: #333;
+}
+
+.category-item-row.active {
+    background-color: #ece7ff; /* Tu color activo suave */
+    color: #5a2dfc;
+    font-weight: 700;
+    border-color: #d0c4ff;
+}
+
+/* Botón editar (Lápiz) - Solo visible al hover */
+.cat-actions {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.category-item-row:hover .cat-actions { opacity: 1; }
+
+.btn-cat-edit {
+    background: white;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    color: #888;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-cat-edit:hover { color: #5a2dfc; border-color: #5a2dfc; }
+
+
+/* =========================================
+   3. PANEL DERECHO: PRODUCTOS
+   ========================================= */
+.products-panel {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    border: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.panel-header-products {
+    padding: 15px 25px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #fff;
+}
+
+.category-info h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #2c3e50;
+    font-weight: 800;
+}
+
+.products-toolbar {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+/* Buscador Compacto */
+.mini-search {
+    position: relative;
+    width: 240px;
+}
+.mini-search input {
+    width: 100%;
+    padding: 9px 15px 9px 38px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: #f9f9f9;
+    transition: all 0.2s;
+}
+.mini-search input:focus {
+    background: #fff;
+    border-color: #5a2dfc;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(90, 45, 252, 0.1);
+}
+.mini-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 0.9rem;
+}
+
+/* GRID DE TARJETAS */
+.products-grid {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 25px;
+    display: grid;
+    /* Tarjetas responsivas: mínimo 220px */
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+    align-content: start;
+    background-color: #fafafa;
+}
+
+/* =========================================
+   4. TARJETA DE PRODUCTO (CARD)
+   ========================================= */
+.product-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 18px;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border-color: #babcbf;
+}
+
+/* Estado "86" (Inactivo) */
+.product-card.inactive {
+    opacity: 0.7;
+    background-color: #f8f8f8;
+    border-color: #eee;
+    filter: grayscale(0.8); /* Efecto grisáceo */
+}
+.product-card.inactive:hover {
+    transform: none;
+    box-shadow: none;
+    filter: grayscale(0); /* Vuelve a color al hover para editar */
+    opacity: 1;
+}
+
+/* Header de Tarjeta */
+.prod-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.prod-name {
+    font-weight: 700;
+    color: #2c3e50;
+    font-size: 1rem;
+    line-height: 1.3;
+    margin-right: 5px;
+}
+
+/* Precios y Detalles */
+.prod-price {
+    font-weight: 700;
+    color: #5a2dfc;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.prod-details {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-bottom: 15px;
+    min-height: 20px; /* Para alinear */
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.prod-details i { font-size: 0.9em; color: #9ca3af; }
+
+/* Footer de Tarjeta (Controles) */
+.prod-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 12px;
+}
+
+/* Botón editar pequeño */
+.btn-icon.edit {
+    background: #f0f4ff;
+    color: #5a2dfc;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-icon.edit:hover { background: #dbeafe; }
+
+/* =========================================
+   5. COMPONENTES ESPECIALES (SWITCH Y BADGES)
+   ========================================= */
+
+/* --- Switch Toggle (Estilo iOS/Android) --- */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+}
+
+.switch input { 
+    opacity: 0; 
+    width: 0; 
+    height: 0; 
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Estado Activo (Verde) */
+input:checked + .slider {
+    background-color: #2ecc71;
+}
+
+input:checked + .slider:before {
+    transform: translateX(18px);
+}
+
+/* --- Badges de Stock (El "85") --- */
+.stock-badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.stock-ok { 
+    background: #d1fae5; 
+    color: #065f46; 
+    border: 1px solid #a7f3d0; 
+}
+
+.stock-low { 
+    background: #fffbeb; 
+    color: #92400e; 
+    border: 1px solid #fcd34d; 
+}
+
+.stock-out { 
+    background: #fef2f2; 
+    color: #991b1b; 
+    border: 1px solid #fca5a5; 
+}
+
+/* Estado Vacío (Empty State) */
+.empty-state {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: #9ca3af;
+}
+.empty-state i { font-size: 3rem; margin-bottom: 15px; opacity: 0.3; }
+.empty-state p { font-size: 1.1rem; font-weight: 500; }
+
+/* --- Estilos para el Gestor de Modificadores --- */
+
+/* Modal Grande Personalizado */
+.modal-content.large-modal {
+    max-width: 800px;
+    height: 80vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-header-custom {
+    padding: 15px 25px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.modal-header-custom h2 { margin: 0; font-size: 1.2rem; }
+
+.mod-manager-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    height: 100%;
+    overflow: hidden;
+}
+
+.mod-groups-col {
+    border-right: 1px solid #eee;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+}
+
+.mod-options-col {
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.col-header {
+    padding: 10px 15px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+}
+.col-header h4 { margin: 0; color: #555; font-size: 0.9rem; text-transform: uppercase; }
+
+.btn-icon-add.small {
+    width: 28px; height: 28px; font-size: 0.8rem;
+}
+
+.scroll-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+/* Items de lista */
+.mod-list-item {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.1s;
+}
+.mod-list-item:hover { border-color: var(--color-primary); }
+.mod-list-item.active { background: #ece7ff; border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+
+.mod-item-actions { display: flex; gap: 5px; align-items: center; }
+
+/* Item de Opción (con precio y switch) */
+.option-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.option-info { display: flex; flex-direction: column; }
+.option-name { font-weight: 600; color: #333; }
+.option-price { font-size: 0.85rem; color: #2ecc71; font-weight: 600; }
+.option-controls { display: flex; align-items: center; gap: 10px; }
+
+.empty-state-small {
+    text-align: center; padding: 40px; color: #999; font-style: italic;
+}
+

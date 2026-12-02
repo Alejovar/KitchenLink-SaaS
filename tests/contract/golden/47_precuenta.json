@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "Estado de cuenta solicitado para la mesa 85."
+  }
+}

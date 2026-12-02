@@ -1,0 +1,12 @@
+[package]
+name = "kl-authz"
+description = "Principal autenticado, matriz de permisos por rol y reglas RLS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+kl-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

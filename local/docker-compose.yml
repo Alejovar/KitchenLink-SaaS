@@ -1,0 +1,40 @@
+# Entorno local de KitchenLink SaaS: MySQL 8 (esquema consolidado + seed) y DynamoDB Local.
+# Las Lambdas se ejecutan con `cargo lambda watch` (ver README) o en pruebas de integración.
+# Credenciales SOLO locales (no son secretos de ningún entorno).
+name: kitchenlink-saas
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: kl_local_root
+      MYSQL_DATABASE: KitchenLink
+      MYSQL_USER: kl_app
+      MYSQL_PASSWORD: kl_app_local
+      TZ: UTC
+    command: ["--default-time-zone=+00:00", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports: ["127.0.0.1:33306:3306"]
+    volumes:
+      - ../db/migrations/0001_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../db/seed/dev_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./mysql/03_grants.sql:/docker-entrypoint-initdb.d/03_grants.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-pkl_local_root", "--silent"]
+      interval: 3s
+      retries: 40
+
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
+    ports: ["127.0.0.1:38000:8000"]
+
+  dynamodb-init:
+    image: amazon/aws-cli:latest
+    depends_on: [dynamodb]
+    environment:
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      AWS_DEFAULT_REGION: mx-central-1
+    entrypoint: ["/bin/sh", "/init/create_tables.sh"]
+    volumes:
+      - ./dynamodb/create_tables.sh:/init/create_tables.sh:ro

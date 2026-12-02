@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "tables": [
+      {
+        "table_id": 85,
+        "table_number": 10,
+        "client_count": 2,
+        "occupied_at": "2026-12-01 03:09:07",
+        "minutes_occupied": 0,
+        "pre_bill_status": "ACTIVE",
+        "mesero_nombre": "Mario Mesero"
+      },
+      {
+        "table_id": 86,
+        "table_number": 20,
+        "client_count": 3,
+        "occupied_at": "2026-12-01 03:09:07",
+        "minutes_occupied": 0,
+        "pre_bill_status": "ACTIVE",
+        "mesero_nombre": "Mónica Mesera"
+      }
+    ]
+  }
+}

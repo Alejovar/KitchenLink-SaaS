@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "body": {
+    "success": false,
+    "message": "Transaction failed: Missing required payment data."
+  }
+}

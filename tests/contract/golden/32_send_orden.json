@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "Comanda enviada con éxito."
+  }
+}

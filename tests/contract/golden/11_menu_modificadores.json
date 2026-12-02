@@ -1,0 +1,65 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "modifiers": [
+      {
+        "modifier_id": 24,
+        "modifier_name": "Chicharrón",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": 1
+      },
+      {
+        "modifier_id": 25,
+        "modifier_name": "Huevo en salsa",
+        "modifier_price": "0.00",
+        "is_active": 0,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 28,
+        "modifier_name": "Nopalitos",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 30,
+        "modifier_name": "Papa con chorizo",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 26,
+        "modifier_name": "Picadillo",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 27,
+        "modifier_name": "Queso en salsa",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 29,
+        "modifier_name": "Rajas poblanas",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      },
+      {
+        "modifier_id": 31,
+        "modifier_name": "Sin guiso",
+        "modifier_price": "0.00",
+        "is_active": 1,
+        "stock_quantity": null
+      }
+    ],
+    "group_name": "Guiso a Elegir"
+  }
+}

@@ -1,0 +1,276 @@
+/* ================================================================
+   SERVER PROFILE MODAL  —  Agregar al final de /src/css/orders.css
+   ================================================================ */
+
+/* Activar cursor en el bloque clickeable del sidebar */
+.user-details {
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    transition: background 0.2s;
+}
+.user-details:hover {
+    background: var(--color-active-bg);
+}
+
+/* Overlay de fondo */
+.sp-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    align-items: flex-end;        /* ancla abajo a la izq (cerca del sidebar) */
+    justify-content: flex-start;
+    padding: 0 0 24px 20px;
+    pointer-events: none;
+}
+.sp-overlay.sp-visible {
+    display: flex;
+    pointer-events: auto;
+}
+
+/* Tarjeta */
+.sp-card {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(90,45,252,0.08);
+    width: min(92vw, 360px);
+    padding: 22px 20px 18px;
+    animation: sp-slide-up 0.22s ease;
+}
+@keyframes sp-slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* Botón cerrar */
+.sp-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--color-gray-soft);
+    border: none;
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    color: var(--color-text-light);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, color 0.2s;
+}
+.sp-close-btn:hover {
+    background: #fde8e8;
+    color: var(--color-alert);
+}
+
+/* Cabecera */
+.sp-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.sp-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--color-active-bg);
+    color: var(--color-primary);
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.sp-header-info {
+    overflow: hidden;
+}
+.sp-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin: 0 0 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+}
+.sp-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #1a7f4b;
+    background: #e6f9ef;
+    border-radius: 20px;
+    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.sp-badge i {
+    font-size: 0.5rem;
+}
+
+/* Etiqueta de sección */
+.sp-section-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-light);
+    margin-bottom: 10px;
+}
+
+/* Grid de estadísticas */
+.sp-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.sp-stat-card {
+    background: var(--color-background);
+    border-radius: 10px;
+    padding: 10px 10px 8px;
+    text-align: center;
+    border: 1px solid #e8ecf0;
+    transition: border-color 0.2s;
+}
+.sp-stat-card:hover {
+    border-color: var(--color-primary);
+}
+.sp-stat-card.sp-highlight {
+    background: var(--color-active-bg);
+    border-color: var(--color-primary);
+}
+.sp-stat-card i {
+    font-size: 1rem;
+    color: var(--color-primary);
+    margin-bottom: 4px;
+}
+.sp-stat-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    line-height: 1.2;
+}
+.sp-stat-label {
+    font-size: 0.67rem;
+    color: var(--color-text-light);
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+/* Hora de inicio de turno */
+.sp-shift-time {
+    font-size: 0.72rem;
+    color: var(--color-text-light);
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid #f0f0f0;
+}
+.sp-shift-time strong {
+    color: var(--color-text-dark);
+}
+
+.sp-section-label-table {
+    margin-top: 12px;
+}
+
+.sp-breakdown-wrap {
+    border: 1px solid #e8ecf0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%);
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+}
+
+.sp-breakdown-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.76rem;
+    color: var(--color-text-dark);
+    background: transparent;
+    table-layout: fixed;
+}
+
+.sp-breakdown-table th,
+.sp-breakdown-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #edf1f4;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.sp-breakdown-table thead th {
+    font-weight: 700;
+    background: #f5f7fa;
+    color: var(--color-text-light);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.sp-breakdown-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sp-breakdown-table th:first-child,
+.sp-breakdown-table td:first-child {
+    width: 64%;
+}
+
+.sp-breakdown-table th:last-child,
+.sp-breakdown-table td:last-child {
+    width: 36%;
+}
+
+.sp-breakdown-table tbody tr:nth-child(odd) {
+    background: rgba(90, 45, 252, 0.025);
+}
+
+.sp-breakdown-table tbody tr:hover {
+    background: rgba(90, 45, 252, 0.05);
+}
+
+.sp-breakdown-table td:first-child {
+    font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.sp-breakdown-table td:nth-child(2) {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Estado de carga */
+.sp-loading {
+    text-align: center;
+    color: var(--color-text-light);
+    font-size: 0.85rem;
+    padding: 20px 0;
+}
+.sp-loading i {
+    margin-right: 6px;
+    color: var(--color-primary);
+}
+
+/* Estado de error */
+.sp-error {
+    text-align: center;
+    color: var(--color-alert);
+    font-size: 0.82rem;
+    padding: 16px 0;
+}
+.sp-error i {
+    display: block;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    opacity: 0.7;
+}

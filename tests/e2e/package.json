@@ -1,0 +1,11 @@
+{
+  "name": "kitchenlink-e2e",
+  "private": true,
+  "description": "Pruebas de navegador (Playwright) contra kl-devserver",
+  "scripts": {
+    "smoke": "node smoke.mjs",
+    "browser": "node browser_check.js",
+    "pages": "node pages_check.js"
+  },
+  "devDependencies": { "playwright": "1.58.2" }
+}

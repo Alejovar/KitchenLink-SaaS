@@ -1,0 +1,6 @@
+{
+  "status": 500,
+  "body": {
+    "_non_json": "<br />\n<b>Fatal error</b>:  Uncaught Error: mysqli_stmt object is already closed in /var/www/html/src/api/cashier/get_open_accounts.php:56\nStack trace:\n#0 /var/www/html/src/api/cashier/get_open_accounts.php(56): mysqli_stmt-&gt;close()\n#1 {main}\n  thrown in <b>/var/www/html/src/api/cashier/get_open_accounts.php</b> on line <b>56</b><br />\n"
+  }
+}

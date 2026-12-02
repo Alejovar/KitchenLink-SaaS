@@ -1,0 +1,353 @@
+/* ======================================================= */
+/* ESTILOS GLOBALES PARA MODALES */
+/* ======================================================= */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(30, 27, 75, 0.35);
+    backdrop-filter: blur(2px);
+    display: none; 
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-overlay.visible {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    padding: 25px 30px;
+    border-radius: 16px;
+    border: 1px solid #e8eaf6;
+    box-shadow: 0 18px 40px rgba(30, 27, 75, 0.18);
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+}
+
+/* Oculta la 'X' de cierre, como solicitaste */
+.modal-content .close-btn {
+    display: none;
+}
+
+/* ======================================================= */
+/* ESTILOS PARA FORMULARIOS DENTRO DEL MODAL */
+/* ======================================================= */
+.modal-content .form-group {
+    margin-bottom: 15px;
+}
+
+.modal-content label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #312e81;
+}
+
+.modal-content input[type="password"],
+.modal-content input[type="text"],
+.modal-content input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d6d8f3;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+/* ======================================================= */
+/* ESTILOS PARA BOTONES (Estilo Moderno Morado y Gris) */
+/* ======================================================= */
+.modal-actions .btn {
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.modal-actions .btn:active {
+    transform: scale(0.98);
+}
+
+/* Botón primario (morado, como "Crear Mesa") */
+.modal-actions .btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+}
+
+.modal-actions .btn-primary:hover {
+    background: linear-gradient(135deg, #4338ca, #6d28d9);
+}
+
+/* Botón secundario (gris claro, como "Cancelar") */
+.modal-actions .btn-secondary {
+    background-color: #eef2ff;
+    color: #312e81;
+    border: 1px solid #e0e7ff;
+}
+
+.modal-actions .btn-secondary:hover {
+    background-color: #e0e7ff;
+}
+
+.error-message {
+    color: #dc3545;
+    font-size: 0.9em;
+    margin-top: 5px;
+}
+
+/* ======================================================= */
+/* ESTILOS PARA EL MODAL DE OPCIONES AVANZADAS */
+/* ======================================================= */
+.modal-content.large {
+    max-width: 800px;
+}
+
+.advanced-options-layout {
+    display: flex;
+    margin-top: 20px;
+    gap: 20px;
+}
+
+.advanced-options-menu {
+    flex: 0 0 200px;
+    border-right: 1px solid #ccc;
+    padding-right: 20px;
+}
+
+.advanced-options-menu .menu-item {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: #3730a3;
+    border-radius: 5px;
+    margin-bottom: 5px;
+    transition: background-color 0.2s;
+}
+
+.advanced-options-menu .menu-item:hover {
+    background-color: #eef2ff;
+}
+
+.advanced-options-menu .menu-item.active {
+    background-color: #4f46e5;
+    color: white;
+}
+
+.advanced-options-content .content-tab {
+    display: none;
+}
+
+.advanced-options-content .content-tab.active {
+    display: block;
+}
+
+/* Agrega estos estilos a tu archivo de CSS de modales */
+
+.move-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+    gap: 30px;
+}
+
+.product-selection {
+    max-height: 400px; /* Limita la altura de la columna de productos */
+    display: flex;
+    flex-direction: column;
+}
+
+.product-list-container {
+    flex-grow: 1; /* Permite que el contenedor de la lista crezca */
+    overflow-y: auto; /* Habilita el scroll para la lista */
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 5px;
+    background-color: #f9f9f9;
+}
+
+.product-item {
+    display: grid;
+    grid-template-columns: 40px 1fr auto 20px; /* Qty | Nombre | Precio | Icono */
+    align-items: center;
+    padding: 8px;
+    margin: 4px 0;
+    border-radius: 4px;
+    cursor: pointer;
+    background-color: #fff;
+    border: 1px solid #eee;
+    transition: all 0.2s;
+}
+
+/* Estilo para el hover y selección */
+.product-item:hover {
+    background-color: #eef2ff;
+    border-color: #c7d2fe;
+}
+
+.product-item.selected {
+    background-color: #e0e7ff;
+    border-color: #818cf8;
+    font-weight: bold;
+}
+
+/* Ocultar el ícono de check por defecto */
+.product-item .selection-icon {
+    color: #4f46e5;
+    visibility: hidden;
+}
+
+/* Mostrar el ícono solo cuando está seleccionado */
+.product-item.selected .selection-icon {
+    visibility: visible;
+}
+
+.item-qty {
+    font-weight: 600;
+}
+
+.item-price {
+    text-align: right;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.summary-text {
+    margin-top: 10px;
+    font-weight: bold;
+    border-top: 1px solid #ddd;
+    padding-top: 10px;
+}
+
+/* Estilos generales para el contenedor del formulario */
+.destination-selection {
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f7f7f7;
+}
+
+/* Estilo para el SELECT (Menú Desplegable) */
+#destinationTableSelect {
+    /* Resetear apariencia nativa para controlarla con CSS */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none; 
+    
+    /* Diseño visual */
+    width: 100%;
+    padding: 10px 15px;
+    font-size: 1em;
+    line-height: 1.5;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    
+    /* Añadir espacio para el icono de flecha */
+    padding-right: 35px; 
+    cursor: pointer;
+}
+
+/* Estado de enfoque (focus) */
+#destinationTableSelect:focus {
+    border-color: #007bff; /* Color azul primario al enfocar */
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    outline: none;
+}
+
+/* Estilo para la opción de placeholder */
+#destinationTableSelect option[value=""] {
+    color: #999;
+}
+
+/* Estilo para el contenedor de la flecha (requiere envolver el select) */
+.form-group {
+    position: relative;
+    /* Asegurar que el form-group no oculte el borde inferior del select */
+}
+
+/* Opcional: Si quieres un icono de flecha personalizado (requiere JS o un contenedor extra) */
+/* Si no usas JS para el icono, los estilos de arriba ya mejoran el select nativo. */
+
+/* Agrega o modifica el estilo para la columna de cancelación */
+.cancel-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr; /* Una columna más ancha para la lista */
+    gap: 30px;
+}
+
+.product-selection {
+    display: flex;
+    flex-direction: column;
+    /* 🚨 ESTA LÍNEA ES CRÍTICA: Define la altura máxima del contenedor flexible */
+    max-height: 450px; 
+}
+
+/* 🚨 SOLUCIÓN AL DESBORDAMIENTO: Aplica overflow a la lista de productos */
+.product-list-container {
+    flex-grow: 1; /* Permite que el contenedor de la lista crezca dentro del límite */
+    overflow-y: auto; /* Habilita la barra de desplazamiento vertical */
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 5px;
+    background-color: #f9f9f9;
+}
+
+/* Estilos generales para el contenedor */
+.form-group {
+    /* Asegura el espacio y manejo de la flecha personalizada */
+    position: relative;
+    margin-bottom: 15px; 
+}
+
+/* Estilo para el SELECT (Menú Desplegable) del mesero */
+#newServerSelect {
+    /* Resetear apariencia nativa para controlarla con CSS */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none; 
+    
+    /* Diseño visual */
+    width: 100%;
+    padding: 10px 15px;
+    font-size: 1em;
+    line-height: 1.5;
+    color: #333;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    
+    /* Añadir espacio para el icono de flecha nativo o personalizado */
+    padding-right: 35px; 
+    cursor: pointer;
+}
+
+/* Estado de enfoque (focus) */
+#newServerSelect:focus {
+    border-color: #007bff; /* Color azul primario al enfocar */
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    outline: none;
+}
+
+/* Estilo para la opción de placeholder (si usas la opción "-- Seleccionar Mesero --") */
+#newServerSelect option[value=""] {
+    color: #999;
+}

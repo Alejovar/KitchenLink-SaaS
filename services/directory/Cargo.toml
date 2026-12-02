@@ -1,0 +1,21 @@
+[package]
+name = "kl-directory"
+description = "Resolución de tenant por subdominio y /config.json del frontend (célula, API, WebSocket)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-directory"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-ddb.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+lambda_http.workspace = true

@@ -1,0 +1,32 @@
+[package]
+name = "kl-routes"
+description = "Genera el mapa de rutas de API Gateway (v1 + alias legados del strangler) desde los routers reales"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+kl-core.workspace = true
+kl-db.workspace = true
+kl-ddb.workspace = true
+kl-events.workspace = true
+kl-http.workspace = true
+kl-jwt.workspace = true
+kl-biometric.workspace = true
+kl-auth = { path = "../../services/auth" }
+kl-orders = { path = "../../services/orders" }
+kl-kitchen = { path = "../../services/kitchen" }
+kl-cashier = { path = "../../services/cashier" }
+kl-inventory = { path = "../../services/inventory" }
+kl-reservations = { path = "../../services/reservations" }
+kl-attendance = { path = "../../services/attendance" }
+kl-reports = { path = "../../services/reports" }
+kl-tenants = { path = "../../services/tenants" }
+kl-billing = { path = "../../services/billing" }
+kl-directory = { path = "../../services/directory" }
+tokio.workspace = true
+serde_json.workspace = true
+aws-sdk-dynamodb.workspace = true
+reqwest.workspace = true
+async-trait.workspace = true

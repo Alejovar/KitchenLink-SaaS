@@ -1,0 +1,1222 @@
+[
+  {
+    "id": "01_login_ok",
+    "wave": 1,
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/php/login_handler.php",
+    "query": {},
+    "body": {
+      "user": "gerente",
+      "password": "test1234"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "auth": "none",
+    "form": true,
+    "target_path": "/v1/auth/login",
+    "target_form": false,
+    "target_body": {
+      "tenant": "demo",
+      "username": "gerente",
+      "password": "test1234"
+    },
+    "expected_differences": {
+      "reason": "Cognito emite tokens y PHP devuelve redirección; ambos deben aceptar credenciales",
+      "body": true
+    }
+  },
+  {
+    "id": "02_login_inactivo",
+    "wave": 1,
+    "role": "inactive",
+    "method": "POST",
+    "path": "/src/php/login_handler.php",
+    "query": {},
+    "body": {
+      "user": "inactivo",
+      "password": "test1234"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "auth": "none",
+    "form": true,
+    "target_path": "/v1/auth/login",
+    "target_form": false,
+    "target_body": {
+      "tenant": "demo",
+      "username": "inactivo",
+      "password": "test1234"
+    },
+    "expected_differences": {
+      "reason": "Cognito y PHP usan mensajes y códigos distintos",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "03_login_invalido",
+    "wave": 1,
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/php/login_handler.php",
+    "query": {},
+    "body": {
+      "user": "nadie",
+      "password": "test1234"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "auth": "none",
+    "form": true,
+    "target_path": "/v1/auth/login",
+    "target_form": false,
+    "target_body": {
+      "tenant": "demo",
+      "username": "nadie",
+      "password": "test1234"
+    },
+    "expected_differences": {
+      "reason": "Cognito y PHP usan mensajes y códigos distintos",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "04_sesion_ausente",
+    "wave": 1,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "auth": "none",
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "Authorizer JWT reemplaza sesión PHP. Sin sesión/rol el PHP responde HTML o error no-JSON (success nulo); Rust siempre responde JSON {success:false} con 401/403.",
+      "body": true,
+      "status": true,
+      "success": true
+    }
+  },
+  {
+    "id": "05_menu_buscar_vacio",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/search_products.php",
+    "query": {
+      "query": ""
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/search"
+  },
+  {
+    "id": "06_menu_buscar_nativos",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/search_products.php",
+    "query": {
+      "query": "Nativos"
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/search",
+    "expected_differences": {
+      "reason": "Los catálogos sembrados pueden diferir; comparar forma",
+      "body": true
+    }
+  },
+  {
+    "id": "07_menu_buscar_inexistente",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/search_products.php",
+    "query": {
+      "query": "xyzzy-no-existe"
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/search"
+  },
+  {
+    "id": "08_menu_categoria",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "query": {
+      "category_id": 1
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/categories/1/products",
+    "expected_differences": {
+      "reason": "Seed Rust incluye subconjunto de menú legado",
+      "body": true
+    }
+  },
+  {
+    "id": "09_menu_categoria_gerente",
+    "wave": 2,
+    "role": "manager",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "query": {
+      "category_id": 7
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/categories/7/products",
+    "expected_differences": {
+      "reason": "Seed Rust incluye subconjunto de menú legado",
+      "body": true
+    }
+  },
+  {
+    "id": "10_menu_categoria_invalida",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "query": {
+      "category_id": 0
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/categories/0/products",
+    "expected_differences": {
+      "reason": "Campos de error del sobre Rust",
+      "ignore_paths": [
+        "body.code"
+      ]
+    }
+  },
+  {
+    "id": "11_menu_modificadores",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_product_modifiers.php",
+    "query": {
+      "group_id": 1
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/modifier-groups/1",
+    "expected_differences": {
+      "reason": "Seed de modificadores difiere",
+      "body": true
+    }
+  },
+  {
+    "id": "12_menu_modificadores_invalidos",
+    "wave": 2,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_product_modifiers.php",
+    "query": {
+      "group_id": 0
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/menu/modifier-groups/0",
+    "expected_differences": {
+      "reason": "Campos de error Rust",
+      "ignore_paths": [
+        "body.code"
+      ]
+    }
+  },
+  {
+    "id": "13_mesas_gerente_vacias",
+    "wave": 3,
+    "role": "manager",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables"
+  },
+  {
+    "id": "14_mesas_mesero_vacias",
+    "wave": 3,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables"
+  },
+  {
+    "id": "15_crear_numero_invalido",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/create_table.php",
+    "query": {},
+    "body": {
+      "table_number": 0,
+      "client_count": 2
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "Código de error Rust",
+      "ignore_paths": [
+        "body.code"
+      ]
+    }
+  },
+  {
+    "id": "16_crear_comensales_invalidos",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/create_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "client_count": 0
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "Código de error Rust",
+      "ignore_paths": [
+        "body.code"
+      ]
+    }
+  },
+  {
+    "id": "17_crear_mesa_10",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/create_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "client_count": 2
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables"
+  },
+  {
+    "id": "18_crear_mesa_10_duplicada",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/create_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "client_count": 2
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "Código TABLE_EXISTS en Rust",
+      "ignore_paths": [
+        "body.code"
+      ]
+    }
+  },
+  {
+    "id": "19_crear_mesa_20_gerente",
+    "wave": 3,
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/api/orders/create_table.php",
+    "query": {},
+    "body": {
+      "table_number": 20,
+      "client_count": 3,
+      "assigned_server_id": 3
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables"
+  },
+  {
+    "id": "20_rls_mesas_mesero1",
+    "wave": 3,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "IDs y timestamps diferentes entre BD",
+      "ignore_paths": [
+        "body.tables.0.table_id",
+        "body.tables.0.occupied_at",
+        "body.tables.0.minutes_occupied"
+      ]
+    }
+  },
+  {
+    "id": "21_rls_mesas_mesero2",
+    "wave": 3,
+    "role": "waiter2",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "IDs y timestamps diferentes entre BD",
+      "ignore_paths": [
+        "body.tables.0.table_id",
+        "body.tables.0.occupied_at",
+        "body.tables.0.minutes_occupied"
+      ]
+    }
+  },
+  {
+    "id": "22_mesas_gerente",
+    "wave": 3,
+    "role": "manager",
+    "method": "GET",
+    "path": "/src/api/orders/get_tables.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables",
+    "expected_differences": {
+      "reason": "IDs y timestamps diferentes entre BD",
+      "ignore_paths": [
+        "body.tables.0.table_id",
+        "body.tables.0.occupied_at",
+        "body.tables.0.minutes_occupied",
+        "body.tables.1.table_id",
+        "body.tables.1.occupied_at",
+        "body.tables.1.minutes_occupied"
+      ]
+    }
+  },
+  {
+    "id": "23_lock_10",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/lock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/lock",
+    "expected_differences": {
+      "reason": "Sobre de éxito Rust agrega mensaje",
+      "ignore_paths": [
+        "body.message"
+      ]
+    }
+  },
+  {
+    "id": "24_lock_10_otro",
+    "wave": 3,
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/api/orders/lock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/lock",
+    "expected_differences": {
+      "reason": "BUG DEL PHP CORREGIDO: lock_table.php compara locked_at (sesión MySQL -05:00) contra time() de PHP; el lease siempre parece vencido y el segundo usuario \"roba\" el bloqueo. En Rust el bloqueo sí impide la entrada (409 TABLE_LOCKED).",
+      "status": true,
+      "body": true,
+      "success": true
+    }
+  },
+  {
+    "id": "25_renew_10",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/renew_lock.php",
+    "query": {},
+    "body": {
+      "table_number": 10
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/renew-lock",
+    "expected_differences": {
+      "reason": "Consecuencia del caso 24: en PHP el gerente robó el bloqueo y la renovación del mesero falla; en Rust el mesero conserva su bloqueo y la renovación tiene éxito.",
+      "body": true,
+      "success": true
+    }
+  },
+  {
+    "id": "26_renew_20_ajena",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/renew_lock.php",
+    "query": {},
+    "body": {
+      "table_number": 20
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/20/renew-lock"
+  },
+  {
+    "id": "27_unlock_10_otro",
+    "wave": 3,
+    "role": "manager",
+    "method": "POST",
+    "path": "/src/api/orders/unlock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/unlock"
+  },
+  {
+    "id": "28_unlock_10",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/unlock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 10
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/unlock"
+  },
+  {
+    "id": "29_lock_20_ajena_rls",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/lock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 20
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/20/lock",
+    "expected_differences": {
+      "reason": "RLS nueva impide bloqueo de mesa ajena",
+      "body": true,
+      "status": true,
+      "success": true
+    }
+  },
+  {
+    "id": "30_send_incompleta",
+    "wave": 4,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/tpv/send_order.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "times": []
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/send",
+    "idempotency": true,
+    "expected_differences": {
+      "reason": "Errores PHP HTTP 200; Rust 4xx y código",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "31_send_producto_86",
+    "wave": 4,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/tpv/send_order.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "times": [
+        {
+          "service_time": 1,
+          "items": [
+            {
+              "id": 117,
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/send",
+    "idempotency": true,
+    "expected_differences": {
+      "reason": "Error 4xx en v1; texto y código de stock",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "32_send_orden",
+    "wave": 4,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/tpv/send_order.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "times": [
+        {
+          "service_time": 1,
+          "items": [
+            {
+              "id": 116,
+              "quantity": 1,
+              "comment": ""
+            },
+            {
+              "id": 152,
+              "quantity": 1,
+              "comment": ""
+            }
+          ]
+        }
+      ]
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/send",
+    "idempotency": true
+  },
+  {
+    "id": "33_orden_activa",
+    "wave": 4,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/get_active_order_id.php",
+    "query": {
+      "table_number": 10
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/10/active-order",
+    "extract": {
+      "order_id": "order_id"
+    },
+    "expected_differences": {
+      "reason": "IDs y hora generados de forma independiente",
+      "ignore_paths": [
+        "body.order_id",
+        "body.server_time"
+      ]
+    }
+  },
+  {
+    "id": "34_orden_actual",
+    "wave": 4,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_current_order.php",
+    "query": {
+      "order_id": "${order_id}"
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/${order_id}",
+    "expected_differences": {
+      "reason": "Timestamps de lotes generados independientemente",
+      "body": true
+    }
+  },
+  {
+    "id": "35_orden_actual_ajena_rls",
+    "wave": 4,
+    "role": "waiter2",
+    "method": "GET",
+    "path": "/src/api/orders/tpv/get_current_order.php",
+    "query": {
+      "order_id": "${order_id}"
+    },
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/${order_id}",
+    "expected_differences": {
+      "reason": "RLS nueva bloquea lectura ajena",
+      "body": true,
+      "status": true,
+      "success": true
+    }
+  },
+  {
+    "id": "36_cocina_pendientes",
+    "wave": 4,
+    "role": "kitchen",
+    "method": "GET",
+    "path": "/src/api/kitchen/get_kitchen_orders.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Timestamps y formato de SQL difieren",
+      "body": true
+    },
+    "extract": {
+      "kitchen_detail_id": "production_items.0.detail_id"
+    }
+  },
+  {
+    "id": "37_barra_pendientes",
+    "wave": 4,
+    "role": "bar",
+    "method": "GET",
+    "path": "/src/api/bar/get_bar_orders.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Timestamps y formato de SQL difieren",
+      "body": true
+    },
+    "extract": {
+      "bar_detail_id": "production_items.0.detail_id"
+    }
+  },
+  {
+    "id": "38_cocina_estado_invalido",
+    "wave": 4,
+    "role": "kitchen",
+    "method": "POST",
+    "path": "/src/api/kitchen/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${kitchen_detail_id}",
+      "new_status": "INVALIDO"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Rust valida transición con códigos",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "39_cocina_en_preparacion",
+    "wave": 4,
+    "role": "kitchen",
+    "method": "POST",
+    "path": "/src/api/kitchen/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${kitchen_detail_id}",
+      "new_status": "EN_PREPARACION"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes de estado pueden diferir",
+      "body": true
+    }
+  },
+  {
+    "id": "40_barra_en_preparacion",
+    "wave": 4,
+    "role": "bar",
+    "method": "POST",
+    "path": "/src/api/bar/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${bar_detail_id}",
+      "new_status": "EN_PREPARACION"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes de estado pueden diferir",
+      "body": true
+    }
+  },
+  {
+    "id": "41_cocina_listo",
+    "wave": 4,
+    "role": "kitchen",
+    "method": "POST",
+    "path": "/src/api/kitchen/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${kitchen_detail_id}",
+      "new_status": "LISTO"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes de estado pueden diferir",
+      "body": true
+    }
+  },
+  {
+    "id": "42_barra_listo",
+    "wave": 4,
+    "role": "bar",
+    "method": "POST",
+    "path": "/src/api/bar/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${bar_detail_id}",
+      "new_status": "LISTO"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes de estado pueden diferir",
+      "body": true
+    }
+  },
+  {
+    "id": "43_pendientes_mesero",
+    "wave": 4,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/orders/pending_orders/get_pending_orders.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Batch timestamps e IDs cambian",
+      "body": true
+    }
+  },
+  {
+    "id": "44_pendientes_otro",
+    "wave": 4,
+    "role": "waiter2",
+    "method": "GET",
+    "path": "/src/api/orders/pending_orders/get_pending_orders.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "RLS y timestamps",
+      "body": true
+    }
+  },
+  {
+    "id": "45_caja_cuentas",
+    "wave": 7,
+    "role": "cashier",
+    "method": "GET",
+    "path": "/src/api/cashier/get_open_accounts.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "IDs y tiempos de orden variables",
+      "body": true
+    }
+  },
+  {
+    "id": "46_precuenta_sin_id",
+    "wave": 7,
+    "role": "cashier",
+    "method": "POST",
+    "path": "/src/api/cashier/set_prebill_requested.php",
+    "query": {},
+    "body": {},
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Errores de dominio Rust",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "47_precuenta",
+    "wave": 7,
+    "role": "cashier",
+    "method": "POST",
+    "path": "/src/api/cashier/set_prebill_requested.php",
+    "query": {},
+    "body": {
+      "order_id": "${order_id}"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes PHP y Rust",
+      "body": true
+    }
+  },
+  {
+    "id": "48_send_precuenta_bloqueada",
+    "wave": 4,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/tpv/send_order.php",
+    "query": {},
+    "body": {
+      "table_number": 10,
+      "times": [
+        {
+          "service_time": 1,
+          "items": [
+            {
+              "id": 115,
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/send",
+    "idempotency": true,
+    "expected_differences": {
+      "reason": "HTTP 4xx en v1, PHP 200",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "49_pago_sin_datos",
+    "wave": 7,
+    "role": "cashier",
+    "method": "POST",
+    "path": "/src/api/cashier/process_payment.php",
+    "query": {},
+    "body": {
+      "order_id": "${order_id}",
+      "payments": []
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "idempotency": true,
+    "expected_differences": {
+      "reason": "Errores de pago Rust",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "50_pago_cuenta",
+    "wave": 7,
+    "role": "cashier",
+    "method": "POST",
+    "path": "/src/api/cashier/process_payment.php",
+    "query": {},
+    "body": {
+      "order_id": "${order_id}",
+      "payments": [
+        {
+          "method": "EFECTIVO",
+          "amount": 339.88
+        }
+      ]
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "idempotency": true,
+    "expected_differences": {
+      "reason": "PHP borra filas vivas; Rust conserva auditoría y cambia respuesta",
+      "body": true
+    }
+  },
+  {
+    "id": "51_caja_cuentas_cerradas",
+    "wave": 7,
+    "role": "cashier",
+    "method": "GET",
+    "path": "/src/api/cashier/get_open_accounts.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Orden cerrada y auditoría distinta",
+      "body": true
+    }
+  },
+  {
+    "id": "52_unlock_inexistente",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/unlock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 999
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/999/unlock"
+  },
+  {
+    "id": "53_lock_inexistente",
+    "wave": 3,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/orders/lock_table.php",
+    "query": {},
+    "body": {
+      "table_number": 999
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "target_path": "/v1/orders/tables/999/lock",
+    "expected_differences": {
+      "reason": "HTTP 4xx y código en Rust",
+      "body": true,
+      "status": true
+    }
+  },
+  {
+    "id": "54_caja_sin_rol",
+    "wave": 7,
+    "role": "waiter",
+    "method": "GET",
+    "path": "/src/api/cashier/get_open_accounts.php",
+    "query": {},
+    "body": null,
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Mensajes de auth diferentes. Sin sesión/rol el PHP responde HTML o error no-JSON (success nulo); Rust siempre responde JSON {success:false} con 401/403.",
+      "body": true,
+      "status": true,
+      "success": true
+    }
+  },
+  {
+    "id": "55_cocina_sin_rol",
+    "wave": 4,
+    "role": "waiter",
+    "method": "POST",
+    "path": "/src/api/kitchen/update_item_status.php",
+    "query": {},
+    "body": {
+      "detail_id": "${kitchen_detail_id}",
+      "new_status": "LISTO"
+    },
+    "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
+    "normalize": {
+      "ignore_paths": [],
+      "types_only_paths": []
+    },
+    "expected_differences": {
+      "reason": "Rust exige rol cocina",
+      "body": true,
+      "status": true,
+      "success": true
+    }
+  }
+]

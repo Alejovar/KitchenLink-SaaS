@@ -1,0 +1,80 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "products": [
+      {
+        "product_id": 117,
+        "name": "Doña Susana",
+        "price": "216.00",
+        "modifier_group_id": null,
+        "is_available": 0,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 119,
+        "name": "La Chef",
+        "price": "219.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": 1,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 121,
+        "name": "Levanta muertos",
+        "price": "223.00",
+        "modifier_group_id": null,
+        "is_available": 0,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 115,
+        "name": "Mi amor bonito",
+        "price": "228.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 120,
+        "name": "Mosqueteras",
+        "price": "228.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 116,
+        "name": "Nativos",
+        "price": "219.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 118,
+        "name": "Nene",
+        "price": "216.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      },
+      {
+        "product_id": 122,
+        "name": "Pa Que Amarre",
+        "price": "238.00",
+        "modifier_group_id": null,
+        "is_available": 1,
+        "stock_quantity": null,
+        "preparation_area": "COCINA"
+      }
+    ]
+  }
+}

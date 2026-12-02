@@ -1,0 +1,10 @@
+availability_zones  = ["mx-central-1a", "mx-central-1b"]
+monthly_budget_usd  = 1000
+notification_email  = "billing@example.invalid"
+min_acu             = 2
+max_acu             = 16
+enable_rds_proxy    = true
+interface_endpoints = ["secretsmanager", "kms", "sqs", "events", "states", "execute-api", "logs"]
+enable_waf          = true
+domain              = "example.invalid"
+hosted_zone_id      = "REPLACE_ROUTE53_ZONE_ID"

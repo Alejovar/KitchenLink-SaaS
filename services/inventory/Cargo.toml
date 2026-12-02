@@ -1,0 +1,28 @@
+[package]
+name = "kl-inventory"
+description = "Administración de menú (categorías, productos, modificadores), inventario 85/86 y mermas"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-inventory"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+kl-events.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+rust_decimal.workspace = true
+lambda_http.workspace = true
+
+[dev-dependencies]
+kl-orders = { path = "../orders" }

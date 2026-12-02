@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordenando Mesa | KitchenLink</title>
+      <link rel="icon" href="/src/images/logos/KitchenLink_logo.png" type="image/png" sizes="32x32">
+    <link rel="stylesheet" href="/src/css/tpv.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="manifest" href="/manifest.webmanifest"></head>
+<body>
+
+    <div class="tpv-container">
+        <header class="tpv-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">Mesa Actual: #<span data-table-number></span></h2>
+            <div id="liveClockContainer"></div>
+
+            <button onclick="registerABClick('B', window.KL.user?.role === 'manager' ? '/src/php/manager_dashboard.php' : '/src/php/orders.php')" style="background-color: #00ff80; color: white; padding: 10px 24px; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; box-shadow: 0 4px 10px rgba(13, 110, 253, 0.4); display: flex; align-items: center; gap: 8px;" id="btn-back-tables">
+                <i class="fas fa-arrow-left"></i> Volver a Mesas
+            </button>
+        </header>
+
+        <div class="tpv-layout">
+            <aside class="category-sidebar">
+                <h3>Menú</h3>
+                <nav id="categoryList">
+                    <p>No hay categorías.</p>
+                </nav>
+            </aside>
+
+            <section class="product-grid-area">
+                <div class="search-product-area">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="productSearchInput" placeholder="Buscar producto por nombre..." autocomplete="off">
+                    </div>
+                    
+                    <div id="searchResultsDropdown" class="search-results-dropdown" style="display:none;"></div>
+                </div>
+                
+                <h2>Productos</h2> 
+                <div id="productGrid"><p id="productLoading">Seleccione una categoría.</p></div>
+            </section>
+            
+            <aside class="order-summary-area">
+                <h3>Resumen de Orden</h3>
+                <div id="orderItems"><p class="text-center">Aún no hay productos.</p></div>
+                <div class="order-total">
+                    <span>Total:</span>
+                    <span id="orderTotal">$0.00</span>
+                </div>
+                <div class="order-controls">
+                    <div class="quantity-control">
+                        <label for="quantitySelector">Cantidad:</label>
+                        <input type="number" id="quantitySelector" value="1" min="1" max="20">
+                    </div>
+                    <button id="addTimeBtn" class="btn btn-secondary"><i class="fas fa-clock"></i> Añadir Tiempo</button>
+                </div>
+                <div class="order-actions">
+                    <button class="btn btn-primary" id="sendOrderBtn">Enviar</button>
+                </div>
+                <div id="lockMessageContainer"></div> 
+            </aside>
+        </div>
+    </div>
+    
+    <div id="modifierModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 id="modalProductName"></h3>
+            <p>Seleccione <span id="modifierGroupName">la opción</span> requerida:</p>
+            <div id="modifierOptions" class="modifier-options-grid"></div>
+            <button id="addModifiedItemBtn" class="btn btn-primary">Añadir al Pedido</button>
+        </div>
+    </div>
+
+    <div id="commentModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>Añadir Comentario</h3>
+            <p id="commentModalItemName"></p>
+            <textarea id="commentInput" placeholder="Ej: Sin cebolla, término medio..." rows="4" maxlength="255"></textarea>
+            <input type="hidden" id="commentItemIndex">
+            <div class="modal-actions">
+                <button id="cancelCommentBtn" class="btn btn-secondary">Cancelar</button>
+                <button id="saveCommentBtn" class="btn btn-primary">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <script id="initialOrderData" type="application/json">{"table_status":"ACTIVE","server_time":null,"items":[]}</script>
+    <script src="/src/js/kl/bootstrap.js"></script><script src="/src/js/session_interceptor.js"></script>
+    <script src="/src/js/tpv.js"></script><script src="/src/js/kl/order-page.js"></script> 
+
+    <script>
+        // Ocultar el Toast automáticamente después de 3.5 segundos
+        setTimeout(() => {
+            const toast = document.getElementById('ab-toast');
+            if(toast) {
+                toast.style.opacity = '0'; // Efecto de desvanecimiento
+                setTimeout(() => toast.remove(), 500); // Lo borra del HTML al terminar
+            }
+        }, 3500);
+
+        // Guardamos el tiempo exacto en que la interfaz terminó de cargar
+        const viewStartTime = Date.now();
+
+        function registerABClick(version, targetUrl) {
+            const clickTime = Date.now();
+            const elapsedSeconds = ((clickTime - viewStartTime) / 1000).toFixed(2);
+            
+            console.log(`[Métrica] Navegación: ${elapsedSeconds} segundos`);
+
+            let formData = new FormData();
+            formData.append('version', version);
+            formData.append('time', elapsedSeconds);
+
+            // Enviamos la data al archivo PHP para guardarlo (por si sigues recolectando métricas)
+            fetch('/test/save_metric.php', {
+                method: 'POST',
+                body: formData
+            }).then(() => {
+                window.location.href = targetUrl;
+            }).catch(() => {
+                window.location.href = targetUrl;
+            });
+        }
+    </script>
+<script src="/src/js/kl/page.js"></script></body>
+</html>

@@ -1,0 +1,30 @@
+[package]
+name = "kl-orders"
+description = "Mesas, bloqueo por mesa, menú del TPV, envío de comandas, órdenes pendientes y opciones avanzadas"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-orders"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-db.workspace = true
+kl-http.workspace = true
+kl-obs.workspace = true
+kl-events.workspace = true
+kl-ddb.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+rust_decimal.workspace = true
+lambda_http.workspace = true
+bcrypt = "0.17"
+
+[dev-dependencies]
+uuid.workspace = true

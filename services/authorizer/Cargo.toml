@@ -1,0 +1,24 @@
+[package]
+name = "kl-authorizer"
+description = "Lambda authorizer (HTTP API y WebSocket $connect): JWT, sesión única, estado del tenant y rate limit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "kl-authorizer"
+path = "src/main.rs"
+
+[dependencies]
+kl-core.workspace = true
+kl-authz.workspace = true
+kl-jwt.workspace = true
+kl-ddb.workspace = true
+kl-obs.workspace = true
+lambda_runtime.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+async-trait.workspace = true

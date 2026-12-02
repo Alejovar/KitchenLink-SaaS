@@ -1,0 +1,7 @@
+{
+  "status": 200,
+  "body": {
+    "success": false,
+    "message": "Error: ACCIÓN BLOQUEADA: La cuenta ya fue solicitada al cajero."
+  }
+}

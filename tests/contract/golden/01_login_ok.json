@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "Login correcto",
+    "redirect": "/src/php/manager_dashboard.php"
+  }
+}

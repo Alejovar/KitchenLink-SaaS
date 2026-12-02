@@ -1,0 +1,8 @@
+{
+  "tenant_slug": "restaurante-demo",
+  "api_base": "https://api.example.invalid",
+  "ws_url": "wss://ws.example.invalid",
+  "cell": "c1",
+  "env": "dev",
+  "local_agent_url": ""
+}

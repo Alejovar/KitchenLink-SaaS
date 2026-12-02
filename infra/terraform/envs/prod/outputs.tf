@@ -4,6 +4,12 @@ output "http_url" {
 output "ws_url" {
   value = module.edge.ws_url
 }
+output "frontend_bucket" {
+  value = module.edge.frontend_bucket
+}
+output "frontend_distribution_id" {
+  value = module.edge.frontend_distribution_id
+}
 output "frontend_domain" {
   value = module.edge.frontend_domain
 }

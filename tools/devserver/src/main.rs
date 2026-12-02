@@ -238,8 +238,12 @@ const DEV_CSP: &str = "default-src 'self'; \
 
 async fn static_file(State(app): State<Arc<App>>, uri: Uri) -> Response {
     let mut rel = uri.path().trim_start_matches('/').to_string();
-    if rel.is_empty() {
-        rel = "index.html".into();
+    // Mismo comportamiento que frontend/cloudfront/rewrite.js.
+    if rel == "admin" {
+        return axum::response::Redirect::permanent("/admin/").into_response();
+    }
+    if rel.is_empty() || rel.ends_with('/') {
+        rel.push_str("index.html");
     }
     // Mismo mapeo que la CloudFront Function: páginas .php → .html.
     if rel.ends_with(".php") && !rel.starts_with("src/api/") {

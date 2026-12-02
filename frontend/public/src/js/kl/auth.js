@@ -23,11 +23,14 @@ function syncBridgeCookie() {
       : `kl_id_token=; Path=/; Max-Age=0; SameSite=Strict${secure}`;
   }).catch(() => {});
 }
-export function expire() {
+export function expire(redirect = true) {
   session = null;
   sessionStorage.removeItem(KEY);
   syncBridgeCookie();
   const p = location.pathname;
+  // La consola de plataforma tiene su propio acceso en /admin/.
+  if (!redirect) return;
+  if (p.startsWith('/admin/')) { location.replace('/admin/?error=session_expired'); return; }
   const isPublic = p === '/' || /^\/(index|login)\.(html|php)$/.test(p);
   if (!isPublic) location.replace('/index.html?error=session_expired');
 }
@@ -49,5 +52,5 @@ export async function refresh() {
   return data;
 }
 export async function logout() {
-  try { const c = await config(); await fetch(`${c.local_agent_url || c.api_base}/v1/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } }); } finally { expire(); location.replace('/index.html'); }
+  try { const c = await config(); await fetch(`${c.local_agent_url || c.api_base}/v1/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } }); } finally { expire(false); location.replace(location.pathname.startsWith('/admin/') ? '/admin/' : '/index.html'); }
 }

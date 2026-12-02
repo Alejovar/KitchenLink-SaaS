@@ -467,6 +467,14 @@ resource "aws_cloudfront_response_headers_policy" "security" {
   }
 }
 
+# Reescritura de rutas del origen estático (páginas .php → .html, índices de directorio).
+resource "aws_cloudfront_function" "rewrite" {
+  name    = "${var.prefix}-${var.cell}-rewrite"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/../../../../frontend/cloudfront/rewrite.js")
+}
+
 resource "aws_cloudfront_distribution" "frontend" {
   enabled             = true
   is_ipv6_enabled     = true
@@ -522,6 +530,10 @@ resource "aws_cloudfront_distribution" "frontend" {
     min_ttl     = 0
     default_ttl = 3600
     max_ttl     = 86400
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.rewrite.arn
+    }
   }
   custom_error_response {
     error_code         = 403
@@ -623,6 +635,12 @@ output "ws_url" {
 }
 output "ws_manage_arn" {
   value = "${aws_apigatewayv2_api.ws.execution_arn}/${aws_apigatewayv2_stage.ws.name}/POST/@connections/*"
+}
+output "frontend_bucket" {
+  value = aws_s3_bucket.frontend.bucket
+}
+output "frontend_distribution_id" {
+  value = aws_cloudfront_distribution.frontend.id
 }
 output "frontend_domain" {
   value = aws_cloudfront_distribution.frontend.domain_name

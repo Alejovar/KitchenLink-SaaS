@@ -117,6 +117,18 @@ fn tenant_param(r: &Req) -> Result<TenantId> {
     r.param("id")?.parse()
 }
 
+/// Tenant sobre el que se puede operar (suspender, cambiar plan, flags, baja). El tenant de
+/// plataforma queda excluido: suspenderlo o borrarlo dejaría fuera a todos los superadmins.
+fn managed_tenant(r: &Req) -> Result<TenantId> {
+    let id = tenant_param(r)?;
+    if id.is_platform() {
+        return Err(AppError::forbidden(
+            "El tenant de plataforma no se administra desde aquí.",
+        ));
+    }
+    Ok(id)
+}
+
 async fn platform_audit(
     db: &Db,
     t: &PlatformToken,
@@ -145,7 +157,13 @@ async fn tenant_row(db: &Db, t: &PlatformToken, id: TenantId) -> Result<Value> {
 
 pub async fn list(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (_, t) = admin(&r)?;
-    let rows = PlatformQuery::new(&t, "SELECT tenant_id, slug, name, status, plan, cell, created_at FROM tenants ORDER BY created_at DESC LIMIT 500")
+    let rows = PlatformQuery::new(&t,
+        "SELECT t.tenant_id, t.slug, t.name, t.status, t.plan, t.cell, t.owner_email, t.created_at, t.suspended_at, \
+                s.status AS billing_status, s.current_period_end, s.grace_until, \
+                (SELECT COUNT(*) FROM users u WHERE u.tenant_id = t.tenant_id AND u.status = 'ACTIVO') AS active_users \
+         FROM tenants t LEFT JOIN subscriptions s ON s.tenant_id = t.tenant_id \
+         WHERE t.tenant_id <> '00000000-0000-0000-0000-000000000000' \
+         ORDER BY t.created_at DESC LIMIT 500")
         .fetch_json(s.db.pool())
         .await?;
     Ok(Reply::ok(json!({"tenants": rows})))
@@ -153,8 +171,24 @@ pub async fn list(s: Arc<AppState>, r: Req) -> Result<Reply> {
 
 pub async fn get_one(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (_, t) = admin(&r)?;
+    let id = tenant_param(&r)?;
+    let tenant = tenant_row(&s.db, &t, id).await?;
+    let subscription = PlatformQuery::new(&t,
+        "SELECT status, plan, stripe_customer_id IS NOT NULL AS has_stripe_customer, current_period_end, grace_until, updated_at \
+         FROM subscriptions WHERE tenant_id = ?")
+        .bind(id.to_string())
+        .fetch_one_json(s.db.pool())
+        .await?;
+    let actions = PlatformQuery::new(
+        &t,
+        "SELECT id, actor, action, details, created_at FROM platform_audit_log \
+         WHERE target_tenant_id = ? ORDER BY id DESC LIMIT 50",
+    )
+    .bind(id.to_string())
+    .fetch_json(s.db.pool())
+    .await?;
     Ok(Reply::ok(
-        json!({"tenant": tenant_row(&s.db, &t, tenant_param(&r)?).await?}),
+        json!({"tenant": tenant, "subscription": subscription, "platform_actions": actions}),
     ))
 }
 
@@ -225,7 +259,7 @@ pub async fn create(s: Arc<AppState>, r: Req) -> Result<Reply> {
 
 pub async fn set_status(s: Arc<AppState>, r: Req, status: &'static str) -> Result<Reply> {
     let (p, t) = admin(&r)?;
-    let id = tenant_param(&r)?;
+    let id = managed_tenant(&r)?;
     let row = tenant_row(&s.db, &t, id).await?;
     let (n, _) = PlatformQuery::new(&t,
         "UPDATE tenants SET status = ?, suspended_at = IF(? = 'SUSPENDED', UTC_TIMESTAMP(), NULL) WHERE tenant_id = ? AND status IN ('ACTIVE', 'GRACE', 'SUSPENDED')")
@@ -282,7 +316,7 @@ fn entry_from(row: &Value, status: &str) -> Result<TenantEntry> {
 
 pub async fn change_plan(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (p, t) = admin(&r)?;
-    let id = tenant_param(&r)?;
+    let id = managed_tenant(&r)?;
     let plan: Plan = r.str("plan").unwrap_or_default().parse()?;
     apply_plan(&s.db, &s.directory, &t, id, plan).await?;
     platform_audit(
@@ -320,7 +354,7 @@ pub async fn apply_plan(
 
 pub async fn offboard(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (p, t) = admin(&r)?;
-    let id = tenant_param(&r)?;
+    let id = managed_tenant(&r)?;
     if r.str("confirm_slug").as_deref() != tenant_row(&s.db, &t, id).await?["slug"].as_str() {
         return Err(AppError::bad_request(
             "Confirma la baja enviando confirm_slug con el subdominio del tenant.",
@@ -434,7 +468,7 @@ pub async fn get_flags(s: Arc<AppState>, r: Req) -> Result<Reply> {
 
 pub async fn put_flags(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (p, t) = admin(&r)?;
-    let id = tenant_param(&r)?;
+    let id = managed_tenant(&r)?;
     let ctx = TenantCtx::system(id, BranchId(1), "flags");
     let flags = r
         .field("flags")
@@ -482,16 +516,34 @@ pub async fn metrics(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (_, t) = admin(&r)?;
     let by_status = PlatformQuery::new(
         &t,
-        "SELECT status, plan, COUNT(*) AS n FROM tenants GROUP BY status, plan",
+        "SELECT status, plan, COUNT(*) AS n FROM tenants \
+         WHERE tenant_id <> '00000000-0000-0000-0000-000000000000' GROUP BY status, plan",
     )
     .fetch_json(s.db.pool())
     .await?;
     let sales = PlatformQuery::new(&t,
         "SELECT t.slug, COUNT(sh.sale_id) AS sales_24h, COALESCE(SUM(sh.grand_total), 0) AS revenue_24h \
          FROM tenants t LEFT JOIN sales_history sh ON sh.tenant_id = t.tenant_id AND sh.payment_time >= UTC_TIMESTAMP() - INTERVAL 1 DAY \
+         WHERE t.tenant_id <> '00000000-0000-0000-0000-000000000000' \
          GROUP BY t.slug ORDER BY sales_24h DESC LIMIT 100")
         .fetch_json(s.db.pool()).await?;
-    Ok(Reply::ok(json!({"tenants": by_status, "activity": sales})))
+    let signups = PlatformQuery::new(&t,
+        "SELECT DATE(created_at) AS day, COUNT(*) AS n FROM tenants \
+         WHERE created_at >= UTC_TIMESTAMP() - INTERVAL 30 DAY AND tenant_id <> '00000000-0000-0000-0000-000000000000' \
+         GROUP BY DATE(created_at) ORDER BY day")
+        .fetch_json(s.db.pool())
+        .await?;
+    let recent = PlatformQuery::new(
+        &t,
+        "SELECT a.id, a.actor, a.action, a.created_at, t.slug, t.name \
+         FROM platform_audit_log a LEFT JOIN tenants t ON t.tenant_id = a.target_tenant_id \
+         ORDER BY a.id DESC LIMIT 25",
+    )
+    .fetch_json(s.db.pool())
+    .await?;
+    Ok(Reply::ok(
+        json!({"tenants": by_status, "activity": sales, "signups": signups, "recent_actions": recent}),
+    ))
 }
 
 // ───────────────────────── Pasos de los flujos (Step Functions) ─────────────────────────

@@ -109,6 +109,45 @@ async fn tenant_lifecycle_provision_suspend_export_offboard() {
         403
     );
 
+    // El tenant de plataforma no se puede suspender, cambiar de plan, tocar flags ni dar de baja,
+    // y no aparece en la lista de clientes.
+    let platform = "/v1/tenants/00000000-0000-0000-0000-000000000000";
+    for (m, path, body) in [
+        (
+            "POST",
+            format!("{platform}/suspend"),
+            json!({"reason": "x"}),
+        ),
+        ("POST", format!("{platform}/plan"), json!({"plan": "trial"})),
+        (
+            "PUT",
+            format!("{platform}/flags"),
+            json!({"flags": {"realtime_ws": false}}),
+        ),
+        (
+            "DELETE",
+            platform.to_string(),
+            json!({"confirm_slug": "platform"}),
+        ),
+    ] {
+        assert_eq!(
+            api.handle(call(m, &path, body, superadmin())).await.status,
+            403,
+            "{m} {path}"
+        );
+    }
+    let listed = api
+        .handle(call("GET", "/v1/tenants", Value::Null, superadmin()))
+        .await
+        .json();
+    assert!(
+        listed["tenants"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|t| t["slug"] != "platform")
+    );
+
     // Alta.
     assert_eq!(
         api.handle(call(

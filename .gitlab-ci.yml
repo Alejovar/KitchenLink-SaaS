@@ -209,6 +209,16 @@ plan_prod:
     expire_in: 2 days
     paths: [infra/terraform/envs/prod/plan.tfplan]
 
+# Sube el frontend estático al bucket del entorno e invalida la caché de CloudFront.
+# HTML sin caché (siempre la versión nueva); JS/CSS/imágenes con caché corta.
+.publish_frontend:
+  script:
+    - FRONT_BUCKET="$(terraform output -raw frontend_bucket)"
+    - FRONT_DIST="$(terraform output -raw frontend_distribution_id)"
+    - aws s3 sync "$CI_PROJECT_DIR/frontend/public" "s3://$FRONT_BUCKET" --delete --exclude "*.html" --cache-control "public,max-age=300"
+    - aws s3 sync "$CI_PROJECT_DIR/frontend/public" "s3://$FRONT_BUCKET" --delete --exclude "*" --include "*.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+    - aws cloudfront create-invalidation --distribution-id "$FRONT_DIST" --paths "/*" >/dev/null
+
 deploy_dev:
   extends: .aws_tf
   stage: deploy_dev
@@ -222,6 +232,7 @@ deploy_dev:
     - if: '$AWS_ROLE_ARN_DEV && $CI_COMMIT_BRANCH == "main"'
   script:
     - terraform apply -input=false plan.tfplan
+    - !reference [.publish_frontend, script]
 
 deploy_staging:
   extends: .aws_tf
@@ -237,6 +248,7 @@ deploy_staging:
       when: manual
   script:
     - terraform apply -input=false plan.tfplan
+    - !reference [.publish_frontend, script]
 
 deploy_prod:
   extends: .aws_tf
@@ -252,6 +264,7 @@ deploy_prod:
       when: manual
   script:
     - terraform apply -input=false plan.tfplan
+    - !reference [.publish_frontend, script]
 
 # Mueve el alias `live` a una versión ya publicada; el siguiente deploy lo vuelve a fijar.
 .rollback_template:

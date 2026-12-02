@@ -52,3 +52,5 @@ En otra terminal, con semilla recién cargada: `python3 tests/contract/run.py co
 - Rotar o revocar la llave SSH que quedó en el historial del repo base, y corregir en el PHP de producción el bypass del login facial y los descriptores públicos.
 - Terraform: migrar `hash_key` (deprecado en el proveedor AWS 6.x) a `key_schema` en las tablas DynamoDB.
 - Verificar en AWS la exportación diaria de auditoría a S3 Object Lock; aprobar con el dueño el plazo legal y cualquier cambio a COMPLIANCE. Configurar en GitLab los *protected environments* de staging y prod: los tres roles OIDC confían en `main`.
+
+**Consola de plataforma:** `/admin/` (superadmin) para dar de alta, cambiar de plan, suspender, exportar y dar de baja clientes; ver `frontend/README.md`.

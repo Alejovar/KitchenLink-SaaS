@@ -45,3 +45,16 @@ Los intervalos del reloj, escaneo facial y renovación del bloqueo de mesa sigue
 Los tickets de venta, precuenta, asistencia y reportes usan `ticket.html` o el renderizador JSON. El formato final de impresión requiere comparar visualmente con los tickets PHP originales. El TPV carga los ítems actuales mediante los alias `get_active_order_id.php` y `get_current_order.php`; el estado de precuenta del primer render usa `ACTIVE` y debe confirmarse mediante el backend antes de habilitar edición. El checador facial requiere una sesión de gerente o kiosco; en un dispositivo autenticado se puede abrir `/login.html?checador=1` para conservar el widget de checador. El backend debe admitir la identidad de kiosco. El alta facial presenta un aviso versión `v0-draft`, pendiente de revisión legal.
 
 Los handlers PHP de servidor (`src/api`, `login_handler.php`, `logout.php`, herramientas de despliegue y otros scripts de `src/php` no enumerados arriba) no se copiaron ni convirtieron a HTML. Los endpoints legados los atiende API Gateway. La navegación de tickets de reportes requiere datos reales para verificar el diseño y la compatibilidad de campos. Tampoco se comprobó el comportamiento de la CloudFront Function, la PWA instalada, WebSocket, IndexedDB ni el backend porque este entorno no dispone de infraestructura ni navegador de integración.
+
+## Consola de plataforma (`/admin/`)
+
+Panel del superadmin para administrar clientes (tenants). Módulos ES sin dependencias: `admin/admin.js` (vistas y enrutado por hash), `admin/ui.js` (DOM seguro, iconos, diálogos, formato) y `admin/admin.css`. Todo el contenido variable se inserta como texto; no hay `innerHTML` ni scripts inline (compatible con la CSP de CloudFront).
+
+| Vista | Contenido |
+|---|---|
+| Resumen | KPIs (clientes, activos, en gracia, suspendidos, ventas 24 h), altas de 30 días, estado de cuentas, clientes por plan, más activos y actividad reciente |
+| Clientes | Búsqueda, filtros por estado y plan, orden por columna, paginación, exportación CSV (protegida contra fórmulas) y menú de acciones; los eliminados se ocultan salvo filtro |
+| Ficha | Datos y suscripción, uso contra límites del plan, funciones (interruptores con guardado), auditoría con verificación de la cadena e historial de plataforma |
+| Actividad | Acciones recientes de operadores |
+
+Acciones: alta (contraseña inicial generada), cambio de plan, suspender (motivo obligatorio), reactivar, exportar y baja (exige escribir el subdominio). El tenant de plataforma no aparece y el API rechaza operar sobre él. Prueba: `tests/e2e/admin_check.js`. Acceso local: `/admin/` con `ops` / `test1234`.

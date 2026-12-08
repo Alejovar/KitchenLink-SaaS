@@ -97,7 +97,7 @@ impl FromStr for Plan {
     }
 }
 
-/// Precio de lista mensual en MXN, antes de IVA (propuesta comercial, ADR-0018). Se cobra por
+/// Precio de lista mensual en MXN, antes de IVA (aprobado, ADR-0018). Se cobra por
 /// sucursal activa: `min_branches` es el mínimo facturable y `max_branches` el tope del plan.
 /// `negotiable` = precio "desde" (Cadena se cotiza por contrato).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

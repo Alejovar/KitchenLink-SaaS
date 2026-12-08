@@ -40,17 +40,4 @@ En otra terminal, con semilla recién cargada: `python3 tests/contract/run.py co
 
 `cargo clippy --workspace --all-targets -- -D warnings`, `node --check` sobre JS, contratos y `tests/e2e/smoke.mjs`. `fmt_clippy` comprueba que `infra/terraform/routes.generated.json` coincida con `tools/routes/`. Hay [resultados locales de k6](tests/load/RESULTS-local.md) y un [modelo de volúmenes](docs/architecture/costos.md); carga y caos no se ejecutaron en AWS. El orden y gates de AWS están en [despliegue](docs/runbooks/despliegue.md); CI usa OIDC y requiere variables/roles previamente configurados.
 
-## Pendientes
-
-- Antes de crear recursos: AWS Budgets con alarma y estimado de costo aprobado. Luego aplicar en AWS y verificar en mx-central-1: arm64 en Lambda, RDS Proxy, EventBridge, Step Functions, tablas globales DynamoDB y emparejamiento Aurora Global con región secundaria; verificar precios y cuotas reales.
-- Integrar credencial renovable de sincronización del agente offline.
-- Revisar legalmente biometría, consentimiento, retención y transferencia internacional.
-- Confirmar con negocio precio de modificadores y validación de pagos en caja; contratar proveedor PAC para CFDI.
-- Comparar visualmente tickets impresos contra PHP.
-- Probar en AWS la ruta `$default` y el modo Cognito del puente ya implementado y probado localmente en `legacy-bridge/`.
-- Ejecutar carga y caos en AWS.
-- Rotar o revocar la llave SSH que quedó en el historial del repo base, y corregir en el PHP de producción el bypass del login facial y los descriptores públicos.
-- Terraform: migrar `hash_key` (deprecado en el proveedor AWS 6.x) a `key_schema` en las tablas DynamoDB.
-- Verificar en AWS la exportación diaria de auditoría a S3 Object Lock; aprobar con el dueño el plazo legal y cualquier cambio a COMPLIANCE. Configurar en GitLab los *protected environments* de staging y prod: los tres roles OIDC confían en `main`.
-
 **Consola de plataforma:** `/admin/` (superadmin) para dar de alta, cambiar de plan, suspender, exportar y dar de baja clientes; ver `frontend/README.md`.

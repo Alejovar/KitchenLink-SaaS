@@ -39,4 +39,4 @@ Precio de lista mensual en MXN **+ IVA**, cobrado **por sucursal activa**. Fuent
 
 ## Estado
 
-Propuesta comercial; requiere aprobación del dueño del producto antes de publicarse.
+Aceptada por el dueño del producto el 2026-12-08. Los precios de Parrot y Meniu provienen de fuentes secundarias; reconfirmarlos antes de usarlos en material comercial.

@@ -7,6 +7,7 @@
       <link rel="icon" href="/src/images/logos/kitchenlink-icon.svg" type="image/svg+xml"><link rel="icon" href="/src/images/logos/kitchenlink-icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/src/images/logos/kitchenlink-icon-180.png">
     <link rel="stylesheet" href="/src/css/cashier.css"> 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha384-5e2ESR8Ycmos6g3gAKr1Jvwye8sW4U1u/cAKulfVJnkakCcMqhOudbtPnvJ+nbv7" crossorigin="anonymous">
+<link rel="stylesheet" href="/src/css/dark/cashier.css?v=20261208e"><link rel="stylesheet" href="/src/css/dark/_inline.css?v=20261208e"><link rel="stylesheet" href="/src/css/kl-ui.css?v=20261208e"><script src="/src/js/kl/theme.js?v=20261208e"></script>
 <link rel="manifest" href="/manifest.webmanifest"></head>
 <body>
 
@@ -34,17 +35,17 @@
         </div>
     </aside>
 
-    <main class="content">
+    <main class="content cashier-page">
         <div id="liveClockContainer"></div>
         <h1>Gestión de Pagos</h1>
         <div class="cashier-container">
             <section class="account-list">
                 <h3>Cuentas Abiertas</h3>
-                <ul id="openAccountsList"><p>Cargando cuentas...</p></ul>
+                <ul id="openAccountsList"><li class="list-message">Cargando cuentas...</li></ul>
             </section>
             <section class="account-details">
                 <h3>Detalle de la Cuenta</h3>
-                <div id="accountDetailsContent"><p class="placeholder-text">Seleccione una cuenta para ver los detalles.</p></div>
+                <div id="accountDetailsContent"><div class="placeholder-text"><i class="fas fa-receipt" aria-hidden="true"></i><p>Seleccione una cuenta para ver los detalles.</p></div></div>
             </section>
         </div>
         <div class="footer-actions">
@@ -100,5 +101,5 @@
 <script src="/src/js/kl/bootstrap.js"></script><script src="/src/js/session_interceptor.js"></script>
 <script type="module" src="/src/js/cashier.js"></script>
 
-<script src="/src/js/kl/page.js"></script></body>
+<script src="/src/js/kl/page.js?v=20261208e"></script></body>
 </html>

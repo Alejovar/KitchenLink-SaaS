@@ -1,0 +1,30 @@
+/* GENERADO desde el <style> de php/manager_checador.html — no editar a mano. */
+:where(html[data-theme="dark"]) .summary-card {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .summary-card .label {
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .summary-card .value {
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .summary-card.entrada .value {
+  color: #71dfa0;
+}
+:where(html[data-theme="dark"]) .summary-card.salida  .value {
+  color: #ec7165;
+}
+:where(html[data-theme="dark"]) #btnKioskDeactivate {
+  background: #181b24;
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .export-btn {
+  border: 1px solid #3a3f50;
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .export-btn:hover {
+  background: #1e212d;
+}
+:where(html[data-theme="dark"]) .no-records {
+  color: #80879f;
+}

@@ -1,0 +1,243 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../reservations.css — no editar a mano. */
+:where(html[data-theme="dark"]) body {
+  background: #0f1117;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #211942;
+}
+:where(html[data-theme="dark"]) .sidebar ul li a {
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .sidebar ul li a.active {
+  background: #231a44;
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .sidebar .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .sidebar .user-avatar {
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .sidebar .user-name-text {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .sidebar .session-status-text {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .form-section,
+:where(html[data-theme="dark"]) .table-status,
+:where(html[data-theme="dark"]) .reservations-list {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .form-row input,
+:where(html[data-theme="dark"]) textarea {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .table-row {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) body {
+  background: #0f1117;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) h1,
+:where(html[data-theme="dark"]) h2,
+:where(html[data-theme="dark"]) h3 {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .form-section,
+:where(html[data-theme="dark"]) .table-status-container,
+:where(html[data-theme="dark"]) .reservations-list-container {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .form-row input,
+:where(html[data-theme="dark"]) .form-row select,
+:where(html[data-theme="dark"]) textarea {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .table-box {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .table-box.disponible {
+  background-color: #1e4421;
+  color: #80d084;
+}
+:where(html[data-theme="dark"]) .table-box.ocupado {
+  background-color: #42191f;
+  color: #e26f6f;
+}
+:where(html[data-theme="dark"]) .reservation-card {
+  border: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .summary-info .details {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .reservation-actions button,
+:where(html[data-theme="dark"]) .details-toggle {
+  border: 1px solid #3a3f50;
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .btn-confirm {
+  color: #80d084;
+  border-color: #2f6832;
+}
+:where(html[data-theme="dark"]) .btn-confirm:hover {
+  background-color: #1e4421;
+}
+:where(html[data-theme="dark"]) .btn-cancel {
+  color: #e26f6f;
+  border-color: #672c2c;
+}
+:where(html[data-theme="dark"]) .btn-cancel:hover {
+  background-color: #42191f;
+}
+:where(html[data-theme="dark"]) .reservation-details {
+  border-top: 1px dashed #3a3f50;
+  color: #c0c3cf;
+}
+:where(html[data-theme="dark"]) select[multiple] {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .custom-select-container {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .table-option {
+  border: 1px solid #3f4457;
+  background-color: #1e212d;
+  color: #c1c4d0;
+}
+:where(html[data-theme="dark"]) .btn-confirm.processing,
+:where(html[data-theme="dark"]) .btn-cancel.processing {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .btn-confirm.processing {
+  background-color: #1e4421 !important;
+  border-color: #2f6832 !important;
+}
+:where(html[data-theme="dark"]) .btn-cancel.processing {
+  background-color: #42191f !important;
+  border-color: #672c2c !important;
+}
+:where(html[data-theme="dark"]) .logout-btn {
+  background: #20232f;
+  color: #e26f6f;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .btn-icon.btn-success {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .btn-icon.btn-danger {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) body {
+  background: var(--kl-bg, #0f1117);
+}
+:where(html[data-theme="dark"]) .reservations-page,
+:where(html[data-theme="dark"]) .waitlist-page {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .reservations-page h1,
+:where(html[data-theme="dark"]) .reservations-page h3,
+:where(html[data-theme="dark"]) .waitlist-page h1,
+:where(html[data-theme="dark"]) .waitlist-page h3 {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .reservations-page .form-section,
+:where(html[data-theme="dark"]) .reservations-page .table-status-container,
+:where(html[data-theme="dark"]) .reservations-page .reservations-list-container {
+  background: var(--kl-surface, #181b24);
+  border: 1px solid var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .reservations-page .form-row input,
+:where(html[data-theme="dark"]) .reservations-page textarea,
+:where(html[data-theme="dark"]) .reservations-page #viewDate {
+  color: var(--kl-text, #d1d3dc);
+  background: var(--kl-surface, #181b24);
+  border: 1px solid var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .reservations-page .custom-select-container {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface, #181b24);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-selector-hint {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .reservations-page .selector-message {
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-option {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-option:hover {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-box {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-box.disponible {
+  background: var(--kl-success-soft, #1a452a);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-box.ocupado {
+  background: var(--kl-danger-soft, #431a21);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-box.reservada {
+  background: var(--kl-warning-soft, #47381b);
+}
+:where(html[data-theme="dark"]) .reservations-page .table-status-text {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .reservations-page .reservation-card {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface, #181b24);
+}
+:where(html[data-theme="dark"]) .reservations-page .card-header {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .reservations-page .reservation-time {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .reservations-page .card-status {
+  background: var(--kl-primary-soft, #281943);
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .reservations-page .status-completada {
+  background: var(--kl-success-soft, #1a452a);
+  color: var(--kl-success, #75dba2);
+}
+:where(html[data-theme="dark"]) .reservations-page .status-cancelada {
+  background: var(--kl-danger-soft, #431a21);
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .reservations-page .reservation-details {
+  color: var(--kl-muted, #a1a6b8);
+  border-top-color: var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .reservations-page .details-toggle,
+:where(html[data-theme="dark"]) .reservations-page .btn-edit-reservation {
+  color: var(--kl-primary, #9b6ce5);
+  border-color: var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .reservations-page .btn-edit-reservation:hover {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .reservations-page .btn-icon.btn-success {
+  color: var(--kl-success, #75dba2);
+}
+:where(html[data-theme="dark"]) .reservations-page .btn-icon.btn-danger {
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .reservations-page .btn-confirm.processing {
+  background: var(--kl-success-soft, #1a452a) !important;
+}
+:where(html[data-theme="dark"]) .reservations-page .btn-cancel.processing {
+  background: var(--kl-danger-soft, #431a21) !important;
+}

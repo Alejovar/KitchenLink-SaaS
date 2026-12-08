@@ -1,0 +1,99 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../modal_advanced_options.css — no editar a mano. */
+:where(html[data-theme="dark"]) .modal-content {
+  background: #181b24;
+  border: 1px solid #252b55;
+}
+:where(html[data-theme="dark"]) .modal-content label {
+  color: #827fd1;
+}
+:where(html[data-theme="dark"]) .modal-content input[type="password"],
+:where(html[data-theme="dark"]) .modal-content input[type="text"],
+:where(html[data-theme="dark"]) .modal-content input[type="number"] {
+  border: 1px solid #262a5a;
+}
+:where(html[data-theme="dark"]) .modal-actions .btn-secondary {
+  background-color: #192241;
+  color: #827fd1;
+  border: 1px solid #242f55;
+}
+:where(html[data-theme="dark"]) .modal-actions .btn-secondary:hover {
+  background-color: #1b2546;
+}
+:where(html[data-theme="dark"]) .error-message {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .advanced-options-menu {
+  border-right: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .advanced-options-menu .menu-item {
+  color: #7f79d8;
+}
+:where(html[data-theme="dark"]) .advanced-options-menu .menu-item:hover {
+  background-color: #192241;
+}
+:where(html[data-theme="dark"]) .product-list-container {
+  border: 1px solid #3a3f50;
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .product-item {
+  background-color: #181b24;
+  border: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .product-item:hover {
+  background-color: #192241;
+  border-color: #27315b;
+}
+:where(html[data-theme="dark"]) .product-item.selected {
+  background-color: #1b2546;
+  border-color: #2e336a;
+}
+:where(html[data-theme="dark"]) .product-item .selection-icon {
+  color: #6e67ea;
+}
+:where(html[data-theme="dark"]) .item-price {
+  color: #abafbf;
+}
+:where(html[data-theme="dark"]) .summary-text {
+  border-top: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .destination-selection {
+  border: 1px solid #353949;
+  background-color: #1d202b;
+}
+:where(html[data-theme="dark"]) #destinationTableSelect {
+  color: #cbced8;
+  background-color: #181b24;
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) #destinationTableSelect option[value=""] {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .product-list-container {
+  border: 1px solid #3a3f50;
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) #newServerSelect {
+  color: #cbced8;
+  background-color: #181b24;
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) #newServerSelect option[value=""] {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) #advancedOptionsModal .form-group :is(input, select, textarea) {
+  border: 1px solid #353949;
+  background: #181b24;
+  color: #c6c9d4;
+}
+:where(html[data-theme="dark"]) #advancedOptionsModal .product-item {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) #advancedOptionsModal .product-item:hover {
+  background: #1b1e29;
+}
+:where(html[data-theme="dark"]) #advancedOptionsModal .product-item.selected {
+  background: #2e1a43;
+}
+:where(html[data-theme="dark"]) #advancedOptionsModal .product-item .selection-icon {
+  color: #a852ff;
+}

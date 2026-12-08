@@ -746,3 +746,42 @@ h1, h3 {
     background-color: #ffaa00; /* Color de alerta */
 }
 
+
+/* Cashier account list and actions */
+body { background: var(--kl-bg, #f8f7fc); }
+.cashier-page { min-width: 0; padding-bottom: 100px; color: var(--kl-text, #251d35); }
+.cashier-page h1, .cashier-page h3 { color: var(--kl-text, #251d35); }
+.cashier-page .cashier-container { height: auto; min-height: calc(100vh - 260px); align-items: stretch; }
+.cashier-page .account-list { flex: 0 0 min(42%, 450px); min-width: 0; }
+.cashier-page .account-details { flex: 1; min-width: 0; }
+.cashier-page .account-list, .cashier-page .account-details { padding: 22px; background: var(--kl-surface, #fff); border: 1px solid var(--kl-border, #e7e2ee); border-radius: var(--kl-radius, 14px); box-shadow: var(--kl-shadow, 0 8px 24px rgba(35, 20, 61, .06)); }
+.cashier-page .account-item {
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 14px 16px; margin-bottom: 10px; border: 1px solid var(--kl-border, #e7e2ee);
+    border-radius: var(--kl-radius-sm, 10px); background: var(--kl-surface, #fff);
+    color: var(--kl-text, #251d35); transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.cashier-page .account-item:hover { border-color: var(--kl-primary, #6d28d9); background: var(--kl-primary-soft, #f1eafe); }
+.cashier-page .account-item.selected, .cashier-page .account-item.selected:hover { border-color: var(--kl-primary, #6d28d9); background: var(--kl-primary-soft, #f1eafe); box-shadow: 0 0 0 1px var(--kl-primary, #6d28d9); }
+.cashier-page .account-item.prebill-requested { background: var(--kl-warning-soft, #fff4df); border-color: var(--kl-warning, #a66700); }
+.cashier-page .account-item.prebill-requested.selected { background: var(--kl-primary-soft, #f1eafe); border-color: var(--kl-primary, #6d28d9); }
+.cashier-page .account-details-wrapper { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; width: 100%; }
+.cashier-page .account-info { min-width: 0; gap: 4px; }
+.cashier-page .account-info strong { font-size: 15px; color: var(--kl-text, #251d35); }
+.cashier-page .account-info span { color: var(--kl-muted, #746b80); font-size: 12px; line-height: 1.4; overflow-wrap: normal; }
+.cashier-page .account-total { white-space: nowrap; text-align: right; color: var(--kl-text, #251d35); font-size: 15px; font-weight: 700; }
+.cashier-page .account-actions-box { position: static; width: auto; height: auto; padding: 0; justify-content: flex-start; }
+.cashier-page .account-actions-box:empty { display: none; }
+.cashier-page .cancel-prebill-btn { position: static; transform: none; padding: 7px 10px; background: var(--kl-surface, #fff); color: var(--kl-danger, #c62828); border: 1px solid var(--kl-danger, #c62828); border-radius: var(--kl-radius-sm, 10px); font-size: 12px; }
+.cashier-page .cancel-prebill-btn:hover { background: var(--kl-danger-soft, #fcebee); }
+.cashier-page .list-message, .cashier-page .placeholder-text { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 180px; padding: 24px; color: var(--kl-muted, #746b80); text-align: center; font-size: 14px; }
+.cashier-page .list-message i, .cashier-page .placeholder-text i { font-size: 26px; color: var(--kl-primary, #6d28d9); }
+.cashier-page #accountDetailsContent { flex: 1; display: flex; flex-direction: column; }
+.cashier-page .footer-actions { left: 220px; background: var(--kl-surface, #fff); border-top-color: var(--kl-border, #e7e2ee); box-shadow: var(--kl-shadow, 0 8px 24px rgba(35, 20, 61, .06)); }
+.cashier-page .action-btn { min-height: 44px; padding: 10px 18px; background: var(--kl-surface, #fff); color: var(--kl-primary, #6d28d9); border: 1px solid var(--kl-primary, #6d28d9); border-radius: var(--kl-radius-sm, 10px); }
+.cashier-page .action-btn:hover:not(:disabled) { background: var(--kl-primary-soft, #f1eafe); }
+.cashier-page .action-btn.primary-btn { background: var(--kl-primary, #6d28d9); border-color: var(--kl-primary, #6d28d9); color: #fff; }
+.cashier-page .action-btn.primary-btn:hover:not(:disabled) { background: var(--kl-primary-hover, #5b21b6); }
+.cashier-page .action-btn:disabled { opacity: .48; cursor: not-allowed; background: var(--kl-surface-2, #f7f5fa); color: var(--kl-muted, #746b80); border-color: var(--kl-border, #e7e2ee); }
+@media (max-width: 900px) { .cashier-page .cashier-container { flex-direction: column; } .cashier-page .account-list { flex-basis: auto; } }
+@media (max-width: 620px) { .cashier-page { padding: 20px 20px 100px; } .cashier-page .footer-actions { left: 0; padding: 12px 20px; } .cashier-page .control-buttons { width: 100%; } .cashier-page .action-btn { flex: 1; min-width: 0; } }

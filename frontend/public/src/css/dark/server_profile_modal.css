@@ -1,0 +1,28 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../server_profile_modal.css — no editar a mano. */
+:where(html[data-theme="dark"]) .sp-card {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .sp-close-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .sp-badge {
+  color: #6fe2a7;
+  background: #1b462f;
+}
+:where(html[data-theme="dark"]) .sp-stat-card {
+  border: 1px solid #303443;
+}
+:where(html[data-theme="dark"]) .sp-shift-time {
+  border-top: 1px solid #2f3341;
+}
+:where(html[data-theme="dark"]) .sp-breakdown-wrap {
+  border: 1px solid #303443;
+  background: linear-gradient(180deg, #181b24 0%, #1a1d27 100%);
+}
+:where(html[data-theme="dark"]) .sp-breakdown-table th,
+:where(html[data-theme="dark"]) .sp-breakdown-table td {
+  border-bottom: 1px solid #2f3341;
+}
+:where(html[data-theme="dark"]) .sp-breakdown-table thead th {
+  background: #1d202b;
+}

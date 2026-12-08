@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         submitButton.classList.remove('btn-update'); // Quita la clase de estilo si se usó
         
         // Limpiar inputs ocultos y selecciones visuales
-        tableSelectorContainer.innerHTML = '<span style="color: #999; font-size: 14px; align-self: center;">Seleccione fecha y hora...</span>';
+        tableSelectorContainer.innerHTML = '<span class="table-selector-hint">Seleccione fecha y hora...</span>';
         hiddenTableInputsContainer.innerHTML = '';
     }
 
@@ -144,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const time = timeInput.value;
 
         // Limpiamos selecciones previas.
-        tableSelectorContainer.innerHTML = '<span style="color: #999; font-size: 14px; align-self: center;">Seleccione fecha y hora...</span>';
+        tableSelectorContainer.innerHTML = '<span class="table-selector-hint">Seleccione fecha y hora...</span>';
         hiddenTableInputsContainer.innerHTML = '';
 
         if (!date || !time) return;
@@ -166,11 +166,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     tableSelectorContainer.appendChild(optionDiv);
                 });
             } else {
-                tableSelectorContainer.innerHTML = '<span style="color: var(--color-alert); font-size: 14px; align-self: center;">No hay mesas disponibles para esta hora.</span>';
+                tableSelectorContainer.innerHTML = '<span class="table-selector-hint selector-message">No hay mesas disponibles para esta hora.</span>';
             }
         } catch (error) {
             console.error('Error al cargar mesas disponibles:', error);
-            tableSelectorContainer.innerHTML = '<span style="color: var(--color-alert); font-size: 14px; align-self: center;">Error al cargar datos.</span>';
+            tableSelectorContainer.innerHTML = '<span class="table-selector-hint selector-message">Error al cargar datos.</span>';
         }
     }
 

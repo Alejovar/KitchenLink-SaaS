@@ -1,0 +1,190 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../cashier.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .footer-actions {
+  background-color: #181b24;
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .account-list,
+:where(html[data-theme="dark"]) .account-details {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .placeholder-text {
+  color: #888ea5;
+}
+:where(html[data-theme="dark"]) .account-item {
+  background-color: #1c1f2a;
+  border: 1px solid #333847;
+}
+:where(html[data-theme="dark"]) .account-item:hover {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .account-item.selected {
+  background-color: #1f4951;
+}
+:where(html[data-theme="dark"]) .account-info span {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .order-items-list {
+  border-top: 1px solid #303442;
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .item-row.cancelled {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .modifier-text {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background-color: #191b25;
+}
+:where(html[data-theme="dark"]) .close-button {
+  color: #80879f;
+}
+:where(html[data-theme="dark"]) .close-button:hover,
+:where(html[data-theme="dark"]) .close-button:focus {
+  color: #ebecf0;
+}
+:where(html[data-theme="dark"]) .payment-summary {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .amount-prominent {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .amount-prominent.remaining {
+  color: #ec7165;
+}
+:where(html[data-theme="dark"]) .payment-input {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .method-btn {
+  border: 1px solid #353949;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .method-btn:hover {
+  background-color: #212532;
+}
+:where(html[data-theme="dark"]) #paymentsMadeList li {
+  background-color: #202330;
+}
+:where(html[data-theme="dark"]) .modal-footer {
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .tip-indicator {
+  color: #71dfa0;
+}
+:where(html[data-theme="dark"]) #totalTipSection {
+  border-top: 1px dashed #353949;
+}
+:where(html[data-theme="dark"]) .amount-prominent.tip-total {
+  color: #71dfa0;
+}
+:where(html[data-theme="dark"]) .discount-section input {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .total-row.discount span:last-child {
+  color: #ec7165;
+}
+:where(html[data-theme="dark"]) #removeDiscountBtn {
+  color: #ec7165;
+}
+:where(html[data-theme="dark"]) #removeDiscountBtn:hover {
+  color: #df7c71;
+}
+@media print {
+  :where(html[data-theme="dark"]) body {
+    color: #ebecf0;
+  }
+  :where(html[data-theme="dark"]) .ticket-comment-text {
+    color: #ebecf0;
+  }
+}
+:where(html[data-theme="dark"]) body {
+  background: var(--kl-bg, #0f1117);
+}
+:where(html[data-theme="dark"]) .cashier-page {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .cashier-page h1,
+:where(html[data-theme="dark"]) .cashier-page h3 {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-list,
+:where(html[data-theme="dark"]) .cashier-page .account-details {
+  background: var(--kl-surface, #181b24);
+  border: 1px solid var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-item {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface, #181b24);
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-item:hover {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-item.selected,
+:where(html[data-theme="dark"]) .cashier-page .account-item.selected:hover {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-item.prebill-requested {
+  background: var(--kl-warning-soft, #47381b);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-item.prebill-requested.selected {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-info strong {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-info span {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .cashier-page .account-total {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .cashier-page .cancel-prebill-btn {
+  background: var(--kl-surface, #181b24);
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .cashier-page .cancel-prebill-btn:hover {
+  background: var(--kl-danger-soft, #431a21);
+}
+:where(html[data-theme="dark"]) .cashier-page .list-message,
+:where(html[data-theme="dark"]) .cashier-page .placeholder-text {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .cashier-page .list-message i,
+:where(html[data-theme="dark"]) .cashier-page .placeholder-text i {
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .cashier-page .footer-actions {
+  background: var(--kl-surface, #181b24);
+  border-top-color: var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .cashier-page .action-btn {
+  background: var(--kl-surface, #181b24);
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .cashier-page .action-btn:hover:not(:disabled) {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .cashier-page .action-btn:disabled {
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-muted, #a1a6b8);
+  border-color: var(--kl-border, #323644);
+}

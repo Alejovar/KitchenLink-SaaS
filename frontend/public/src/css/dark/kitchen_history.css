@@ -1,0 +1,133 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../kitchen_history.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .table-status-container {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .table-card {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .footer-actions {
+  background-color: #181b24;
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .secondary-btn {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .form-group input {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .secondary-btnmodal {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .table-btn {
+  background-color: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .table-btn .table-number {
+  color: #c6c9d4;
+}
+:where(html[data-theme="dark"]) .table-info {
+  color: #b8bcca;
+}
+:where(html[data-theme="dark"]) .timer,
+:where(html[data-theme="dark"]) .client-count {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .timer i {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .client-count i {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .no-tables-msg,
+:where(html[data-theme="dark"]) .error-msg {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .error-msg {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .production-card {
+  background-color: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .card-meta {
+  border-bottom: 1px solid #2f3240;
+}
+:where(html[data-theme="dark"]) .product-name {
+  color: #c6c9d4;
+}
+:where(html[data-theme="dark"]) .item-notes {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .production-card {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .production-card.status-ready {
+  background-color: #1a4426;
+}
+:where(html[data-theme="dark"]) .card-header {
+  border-bottom: 1px dashed #353949;
+}
+:where(html[data-theme="dark"]) .item-notes {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .status-text-pending {
+  color: #ffd452;
+}
+:where(html[data-theme="dark"]) .status-text-preparing {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .status-text-ready {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .product-name.item-done {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .time-separator {
+  color: #959baf;
+  border-top: 1px dashed #353949;
+}
+:where(html[data-theme="dark"]) .product-item.status-pendiente:hover,
+:where(html[data-theme="dark"]) .product-item.status-en-preparacion:hover {
+  background-color: #1f222e;
+}
+:where(html[data-theme="dark"]) .product-item.status-en-preparacion .product-name {
+  color: #ffdc52;
+}
+:where(html[data-theme="dark"]) .product-item.status-listo .product-name {
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .product-item {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) #historyDate {
+  background-color: #181b24;
+  border: 1px solid #3a3f50;
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .date-selector-wrapper::after {
+  color: #8872df;
+}
+:where(html[data-theme="dark"]) .item-modifier {
+  color: #ab66ea;
+}

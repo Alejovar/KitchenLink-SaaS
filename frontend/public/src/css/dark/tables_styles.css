@@ -1,0 +1,64 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../tables_styles.css — no editar a mano. */
+:where(html[data-theme="dark"]) body {
+  background-color: #0f1117;
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background-color: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .nav-link {
+  color: #868da4;
+}
+:where(html[data-theme="dark"]) .nav-link.active,
+:where(html[data-theme="dark"]) .nav-link:hover {
+  color: #b271e0;
+}
+:where(html[data-theme="dark"]) .nav-link-bottom {
+  color: #868da4;
+}
+:where(html[data-theme="dark"]) .table-card {
+  background-color: #1d202b;
+  border: 1px solid #3b2557;
+}
+:where(html[data-theme="dark"]) .table-card i {
+  color: #b271e0;
+}
+:where(html[data-theme="dark"]) .table-number {
+  color: #c3c6d2;
+}
+:where(html[data-theme="dark"]) .table-people {
+  color: #abafbf;
+}
+:where(html[data-theme="dark"]) .footer-bar {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .alert-item {
+  color: #e46d6d;
+}
+:where(html[data-theme="dark"]) .btn-secondary {
+  background-color: #311c49;
+  color: #b271e0;
+}
+:where(html[data-theme="dark"]) .btn-secondary:hover {
+  background-color: #392056;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .close-button {
+  color: #80879f;
+}
+:where(html[data-theme="dark"]) .close-button:hover,
+:where(html[data-theme="dark"]) .close-button:focus {
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .modal-content h2 {
+  color: #c3c6d2;
+}
+:where(html[data-theme="dark"]) .form-group label {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .form-group input[type="number"] {
+  border: 1px solid #353949;
+}

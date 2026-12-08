@@ -1,0 +1,180 @@
+/* ==========================================================================
+   KitchenLink UI — capa común de diseño (ADR-0025)
+   Se carga DESPUÉS de la hoja de cada pantalla. Define los tokens --kl-* (claro y oscuro) y
+   unifica sidebar, reloj, títulos, campos, tablas y modales. Los selectores llevan
+   `html[data-theme]` para ganar a las hojas heredadas y a las generadas en css/dark/.
+   ========================================================================== */
+:root, html[data-theme="light"] {
+  --kl-bg: #f4f5fa;
+  --kl-surface: #ffffff;
+  --kl-surface-2: #f6f5fb;
+  --kl-surface-3: #eeecf6;
+  --kl-border: #e5e3ee;
+  --kl-text: #1e2130;
+  --kl-muted: #6b7083;
+  --kl-primary: #6d28d9;
+  --kl-primary-hover: #5b21b6;
+  --kl-primary-soft: #f1eafe;
+  --kl-primary-text: #5b21b6;
+  --kl-grad: linear-gradient(135deg, #8b1cff 0%, #4f46e5 100%);
+  --kl-success: #16a34a; --kl-success-soft: #e8f7ee;
+  --kl-warning: #d97706; --kl-warning-soft: #fdf3e3;
+  --kl-danger: #dc2626;  --kl-danger-soft: #fdecec;
+  --kl-radius: 14px; --kl-radius-sm: 10px;
+  --kl-shadow: 0 1px 2px rgba(17, 12, 46, .04), 0 6px 18px rgba(17, 12, 46, .06);
+  --kl-shadow-lg: 0 18px 50px rgba(17, 12, 46, .18);
+  --kl-ring: 0 0 0 3px rgba(109, 40, 217, .18);
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --kl-bg: #0f1117;
+  --kl-surface: #181b24;
+  --kl-surface-2: #1f2330;
+  --kl-surface-3: #272b3a;
+  --kl-border: #2c3142;
+  --kl-text: #e8e9f1;
+  --kl-muted: #9ca1b4;
+  --kl-primary: #8b5cf6;
+  --kl-primary-hover: #7c3aed;
+  --kl-primary-soft: #2a2148;
+  --kl-primary-text: #c4b5fd;
+  --kl-grad: linear-gradient(135deg, #8b1cff 0%, #5b50f0 100%);
+  --kl-success: #22c55e; --kl-success-soft: #13291d;
+  --kl-warning: #f59e0b; --kl-warning-soft: #2e2413;
+  --kl-danger: #f87171;  --kl-danger-soft: #341a1d;
+  --kl-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  --kl-shadow-lg: 0 18px 50px rgba(0, 0, 0, .55);
+  --kl-ring: 0 0 0 3px rgba(139, 92, 246, .3);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+html[data-theme] body { background: var(--kl-bg); color: var(--kl-text); }
+html[data-theme] body, html[data-theme] .main-container { transition: background-color .25s ease, color .25s ease; }
+html[data-theme] .content { background: transparent; }
+html[data-theme] .content > h1, html[data-theme] main.content h1:first-of-type {
+  color: var(--kl-text); font-weight: 700; letter-spacing: -.02em;
+}
+html[data-theme] ::selection { background: rgba(139, 28, 255, .25); }
+html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #2f3446; border-radius: 8px; border: 2px solid var(--kl-bg); }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- Sidebar ---------- */
+html[data-theme] .sidebar {
+  width: 236px; background: var(--kl-surface); border-right: 1px solid var(--kl-border);
+  padding: 18px 14px 14px; gap: 12px; justify-content: flex-start;
+}
+html[data-theme] .sidebar > div:first-child { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+html[data-theme] .kl-brand {
+  display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; margin-bottom: 8px;
+  border-bottom: 1px solid var(--kl-border);
+}
+html[data-theme] .kl-brand img { width: 36px; height: 36px; flex: none; }
+html[data-theme] .kl-brand strong { display: block; font-size: 1.05rem; font-weight: 800; letter-spacing: -.02em; color: var(--kl-text); line-height: 1.1; }
+html[data-theme] .kl-brand span { display: block; font-size: .72rem; font-weight: 600; color: var(--kl-muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; }
+html[data-theme] .sidebar ul li { margin: 3px 0; }
+html[data-theme] .sidebar ul li a {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--kl-radius-sm);
+  color: var(--kl-muted); font-weight: 600; font-size: .92rem; line-height: 1.25;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+html[data-theme] .sidebar ul li a i { width: 18px; margin: 0; text-align: center; font-size: .95rem; flex: none; }
+html[data-theme] .sidebar ul li a:hover { background: var(--kl-surface-2); color: var(--kl-text); }
+html[data-theme] .sidebar ul li a.active {
+  background: var(--kl-grad); color: #fff; box-shadow: 0 6px 16px rgba(109, 40, 217, .28);
+}
+html[data-theme] .sidebar ul li a.active i { color: #fff; }
+html[data-theme] .sidebar .user-info {
+  border-top: 0; margin-top: 0; padding: 10px; border-radius: 12px; background: var(--kl-surface-2);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+html[data-theme] .sidebar .user-details { min-width: 0; display: flex; align-items: center; gap: 10px; }
+html[data-theme] .sidebar .user-avatar {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--kl-grad); color: #fff; font-size: .95rem; margin: 0;
+}
+html[data-theme] .sidebar .user-text-container { min-width: 0; }
+html[data-theme] .sidebar .user-name-text { color: var(--kl-text); font-weight: 700; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme] .sidebar .session-status-text { color: var(--kl-muted); font-size: .72rem; }
+html[data-theme] .sidebar .logout-btn {
+  width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 9px;
+  background: var(--kl-surface); color: var(--kl-danger); border: 1px solid var(--kl-border);
+}
+html[data-theme] .sidebar .logout-btn:hover { background: var(--kl-danger-soft); }
+
+/* Herramientas del pie del sidebar: conexión + tema */
+html[data-theme] .kl-side-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px; }
+html[data-theme] .kl-conn { display: inline-flex; align-items: center; gap: 7px; font-size: .74rem; font-weight: 600; color: var(--kl-muted); white-space: nowrap; }
+html[data-theme] .kl-conn::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--kl-muted); }
+html[data-theme] .kl-conn[data-state="online"]::before { background: var(--kl-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kl-success) 22%, transparent); }
+html[data-theme] .kl-conn[data-state="offline"]::before { background: var(--kl-warning); }
+html[data-theme] .kl-conn .kl-pending { color: var(--kl-warning); }
+html[data-theme] .kl-theme-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--kl-border); background: var(--kl-surface); color: var(--kl-text);
+  font: 600 .74rem 'Montserrat', sans-serif; cursor: pointer; transition: background-color .15s ease;
+}
+html[data-theme] .kl-theme-btn:hover { background: var(--kl-surface-2); }
+html[data-theme] .kl-theme-btn:focus-visible { outline: none; box-shadow: var(--kl-ring); }
+html[data-theme] .kl-theme-btn i { color: var(--kl-primary); }
+
+/* Indicador flotante (solo pantallas sin sidebar, p. ej. la comanda) */
+html[data-theme] .kl-status-float {
+  position: fixed; left: 12px; bottom: 12px; z-index: 9998; padding: 6px 12px; border-radius: 999px;
+  background: var(--kl-surface); border: 1px solid var(--kl-border); box-shadow: var(--kl-shadow);
+}
+
+/* ---------- Reloj superior ---------- */
+html[data-theme] .kl-clock {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin: 0 0 22px; padding: 12px 20px; border-radius: var(--kl-radius);
+  background: var(--kl-surface); border: 1px solid var(--kl-border); box-shadow: var(--kl-shadow);
+  color: var(--kl-text); font-family: 'Montserrat', sans-serif; text-align: left; letter-spacing: 0;
+}
+html[data-theme] .kl-clock-date { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: .95rem; color: var(--kl-muted); }
+html[data-theme] .kl-clock-date i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--kl-primary-soft); color: var(--kl-primary); font-size: .9rem; }
+html[data-theme] .kl-clock-time { font-weight: 800; font-size: 1.45rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--kl-text); }
+html[data-theme] .kl-clock-time small { font-size: .62em; font-weight: 700; color: var(--kl-muted); margin-left: 1px; }
+/* Variante compacta dentro de encabezados (comanda) */
+html[data-theme] .kl-clock.kl-clock--compact { margin: 0; padding: 8px 16px; box-shadow: none; background: var(--kl-surface-2); }
+html[data-theme] .kl-clock.kl-clock--compact .kl-clock-date i { width: 28px; height: 28px; }
+html[data-theme] .kl-clock.kl-clock--compact .kl-clock-time { font-size: 1.2rem; }
+
+/* ---------- Campos de formulario ---------- */
+html[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+html[data-theme] select, html[data-theme] textarea {
+  background-color: var(--kl-surface); color: var(--kl-text); border-color: var(--kl-border);
+  border-radius: var(--kl-radius-sm);
+}
+html[data-theme] input:focus, html[data-theme] select:focus, html[data-theme] textarea:focus {
+  outline: none; border-color: var(--kl-primary); box-shadow: var(--kl-ring);
+}
+html[data-theme] ::placeholder { color: var(--kl-muted); opacity: .8; }
+
+/* ---------- Tablas ---------- */
+html[data-theme] .content table th { background-color: var(--kl-surface-2); color: var(--kl-muted); border-color: var(--kl-border); }
+html[data-theme] .content table td { border-color: var(--kl-border); }
+html[data-theme="dark"] .content table tr:hover td { background-color: var(--kl-surface-2); }
+
+/* ---------- Modales y diálogos ---------- */
+html[data-theme] .modal-content, html[data-theme] .app-dialog {
+  background-color: var(--kl-surface); color: var(--kl-text); border-color: var(--kl-border);
+}
+html[data-theme="dark"] .modal-content h1, html[data-theme="dark"] .modal-content h2,
+html[data-theme="dark"] .modal-content h3, html[data-theme="dark"] .modal-content h4 { color: var(--kl-text); }
+
+/* ---------- Botón flotante "+" y barra inferior ---------- */
+html[data-theme] .footer-actions { background-color: var(--kl-surface); border-top-color: var(--kl-border); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] * { transition: none !important; }
+}
+
+/* ---------- Comanda (TPV) ---------- */
+html[data-theme] .order-time-separator.time-continues { border-top-style: dashed; color: var(--kl-primary-text); background: var(--kl-primary-soft); }
+
+/* ---------- Ajustes puntuales ---------- */
+/* Variables heredadas de cada pantalla: el morado base es poco legible sobre fondo oscuro. */
+html[data-theme="dark"] { --color-primary: #8b5cf6; --color-accent-purple: #a78bfa; }
+html[data-theme="dark"] #kioskCard { border-color: var(--kl-border) !important; }

@@ -1,0 +1,84 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../manager_waste.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+  --color-success: #80d084;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .waste-tabs-container {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .waste-tabs-header {
+  border-bottom: 2px solid #313543;
+  background: #1b1e29;
+}
+:where(html[data-theme="dark"]) .waste-tab-link.active {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .form-control {
+  border: 1px solid #353949;
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .order-card {
+  border: 2px solid #343848;
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .item-row {
+  border: 1px solid #313543;
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .item-row:hover {
+  background: #1b1e29;
+}
+:where(html[data-theme="dark"]) .waste-form-row {
+  border-top: 1px solid #313543;
+}
+:where(html[data-theme="dark"]) .waste-table tbody tr {
+  border-bottom: 1px solid #313543;
+}
+:where(html[data-theme="dark"]) .reason-expired {
+  background: #461b1b;
+  color: #e26f6f;
+}
+:where(html[data-theme="dark"]) .reason-kitchen_error {
+  background: #46351b;
+  color: #ff8f52;
+}
+:where(html[data-theme="dark"]) .reason-waiter_error {
+  background: #44401a;
+  color: #f8a359;
+}
+:where(html[data-theme="dark"]) .reason-damaged {
+  background: #1b3446;
+  color: #63a4ee;
+}
+:where(html[data-theme="dark"]) .reason-other {
+  background: #20232f;
+  color: #aaafbf;
+}
+:where(html[data-theme="dark"]) .summary-item {
+  background: #181b24;
+  border: 1px solid #313543;
+}
+:where(html[data-theme="dark"]) .msg-success {
+  background: #1e4421;
+}
+:where(html[data-theme="dark"]) .msg-error {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .loading-spinner::before {
+  border: 3px solid #353949;
+}

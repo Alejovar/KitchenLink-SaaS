@@ -591,7 +591,7 @@ pub async fn cleanup_tables(s: Arc<AppState>, r: Req) -> Result<Reply> {
 pub async fn waitlist(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (_, ctx) = hostess(&r)?;
     let rows = scoped(&ctx,
-        "SELECT id, customer_name, number_of_people, customer_phone FROM waiting_list WHERE tenant_id = :tenant AND branch_id = :branch ORDER BY created_at ASC")?
+        "SELECT id, customer_name, number_of_people, customer_phone, created_at FROM waiting_list WHERE tenant_id = :tenant AND branch_id = :branch ORDER BY created_at ASC")?
         .fetch_json(s.db.pool()).await?;
     Ok(Reply::raw(200, Value::Array(rows)))
 }

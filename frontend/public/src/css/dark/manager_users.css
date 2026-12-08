@@ -1,0 +1,178 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../manager_users.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .table-status-container {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .table-card {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .footer-actions {
+  background-color: #181b24;
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .secondary-btn {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .form-group input {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .secondary-btnmodal {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .table-btn {
+  background-color: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .table-btn .table-number {
+  color: #c6c9d4;
+}
+:where(html[data-theme="dark"]) .table-info {
+  color: #b8bcca;
+}
+:where(html[data-theme="dark"]) .timer,
+:where(html[data-theme="dark"]) .client-count {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .timer i {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .client-count i {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .no-tables-msg,
+:where(html[data-theme="dark"]) .error-msg {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .error-msg {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .toast-alert i {
+  color: #72dfa0;
+}
+:where(html[data-theme="dark"]) .server-name {
+  color: #ebecf0;
+}
+:where(html[data-theme="dark"]) .users-container {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) table.users-table th {
+  background-color: #1c1f2a;
+  color: #c4c7d2;
+  border-bottom: 2px solid #303442;
+}
+:where(html[data-theme="dark"]) table.users-table td {
+  color: #b5b9c7;
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) table.users-table tbody tr:hover {
+  background-color: #1a1d27;
+}
+:where(html[data-theme="dark"]) .role-gerente {
+  background-color: #1b3446;
+  color: #63a4ee;
+  border: 1px solid #28455e;
+}
+:where(html[data-theme="dark"]) .role-mesero {
+  background-color: #1e4421;
+  color: #80d084;
+  border: 1px solid #2b5e2c;
+}
+:where(html[data-theme="dark"]) .role-cajero {
+  background-color: #46351b;
+  color: #ffa052;
+  border: 1px solid #5f4929;
+}
+:where(html[data-theme="dark"]) .role-cocina {
+  background-color: #42191f;
+  color: #e26f6f;
+  border: 1px solid #59262b;
+}
+:where(html[data-theme="dark"]) .btn-icon {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .btn-icon:hover {
+  background-color: #1f232f;
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .btn-icon.edit:hover {
+  color: #6cb4e5;
+  background-color: #1b3446;
+}
+:where(html[data-theme="dark"]) .btn-icon.toggle:hover {
+  color: #eda463;
+  background-color: #46351b;
+}
+:where(html[data-theme="dark"]) .form-note {
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .cancel-btn {
+  background-color: #1f232f;
+  color: #b8bcca;
+  border: 1px solid #333847;
+}
+:where(html[data-theme="dark"]) .cancel-btn:hover {
+  background-color: #232735;
+  color: #d3d6de;
+}
+:where(html[data-theme="dark"]) .search-input {
+  border: 1px solid #343848;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .search-icon {
+  color: #7c839c;
+}
+:where(html[data-theme="dark"]) .toggle-password {
+  color: #7c839c;
+}
+:where(html[data-theme="dark"]) select.form-control {
+  background-color: #181b24;
+  border: 1px solid #333746;
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) select.form-control:hover {
+  border-color: #404558;
+  background-color: #1a1d27;
+}
+:where(html[data-theme="dark"]) .face-modal-content {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .face-modal-header p {
+  color: #9ea3b6;
+}
+:where(html[data-theme="dark"]) .face-modal-body .face-video-wrapper {
+  border: 1px solid #323644;
+}
+:where(html[data-theme="dark"]) .face-modal-body .face-status {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .face-btn {
+  border: 1px solid #323644;
+  background: #1b1e29;
+  color: #c0c3cf;
+}
+:where(html[data-theme="dark"]) .face-btn.danger {
+  background: #1c1f2a;
+  border-color: #5a2727;
+  color: #e86868;
+}

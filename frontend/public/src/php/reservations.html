@@ -7,6 +7,7 @@
       <link rel="icon" href="/src/images/logos/kitchenlink-icon.svg" type="image/svg+xml"><link rel="icon" href="/src/images/logos/kitchenlink-icon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/src/images/logos/kitchenlink-icon-180.png">
     <link rel="stylesheet" href="/src/css/reservations.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha384-blOohCVdhjmtROpu8+CfTnUWham9nkX7P7OZQMst+RUnhtoY/9qemFAkIKOYxDI3" crossorigin="anonymous">
+<link rel="stylesheet" href="/src/css/dark/reservations.css?v=20261208e"><link rel="stylesheet" href="/src/css/dark/_inline.css?v=20261208e"><link rel="stylesheet" href="/src/css/kl-ui.css?v=20261208e"><script src="/src/js/kl/theme.js?v=20261208e"></script>
 <link rel="manifest" href="/manifest.webmanifest"></head>
 <body>
 
@@ -33,17 +34,17 @@
         </div>
     </aside>
 
-    <main class="content">
+    <main class="content reservations-page">
         <h1>Gestión de Mesas y Reservaciones</h1>
         <section class="form-section">
             <h3>Nueva reservación</h3>
             <form id="reservaForm">
-                <div class="form-row">
+                <div class="form-row reservation-schedule">
                     <input type="date" name="reservation_date" required>
                     <input type="time" name="reservation_time" step="900" required>
                     
                     <div class="custom-select-container" id="tableSelectorContainer">
-                        <span style="color: #999; font-size: 14px; align-self: center;">Seleccione fecha y hora...</span>
+                        <span class="table-selector-hint">Seleccione fecha y hora...</span>
                     </div>
                 </div>
                 <div class="form-row">
@@ -55,8 +56,7 @@
                 
                 <div id="hiddenTableInputs"></div>
                 
-                <br><br>
-                <button type="submit">Registrar reservación</button>
+                <button type="submit" class="reservation-submit">Registrar reservación</button>
             </form>
         </section>
         <div class="main-view">
@@ -76,5 +76,5 @@
     </main>
     <script src="/src/js/kl/bootstrap.js"></script><script src="/src/js/session_interceptor.js"></script>
     <script src="/src/js/reservations.js"></script>
-<script src="/src/js/kl/page.js"></script></body>
+<script src="/src/js/kl/page.js?v=20261208e"></script></body>
 </html>

@@ -1,0 +1,315 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../manager_menu.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .table-status-container {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .table-card {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .footer-actions {
+  background-color: #181b24;
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .secondary-btn {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .form-group input {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .secondary-btnmodal {
+  background-color: #232735;
+}
+:where(html[data-theme="dark"]) .table-btn {
+  background-color: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .table-btn .table-number {
+  color: #c6c9d4;
+}
+:where(html[data-theme="dark"]) .table-info {
+  color: #b8bcca;
+}
+:where(html[data-theme="dark"]) .timer,
+:where(html[data-theme="dark"]) .client-count {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .timer i {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .client-count i {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .no-tables-msg,
+:where(html[data-theme="dark"]) .error-msg {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .error-msg {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .toast-alert i {
+  color: #72dfa0;
+}
+:where(html[data-theme="dark"]) .server-name {
+  color: #ebecf0;
+}
+:where(html[data-theme="dark"]) .users-container {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) table.users-table th {
+  background-color: #1c1f2a;
+  color: #c4c7d2;
+  border-bottom: 2px solid #303442;
+}
+:where(html[data-theme="dark"]) table.users-table td {
+  color: #b5b9c7;
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) table.users-table tbody tr:hover {
+  background-color: #1a1d27;
+}
+:where(html[data-theme="dark"]) .role-gerente {
+  background-color: #1b3446;
+  color: #63a4ee;
+  border: 1px solid #28455e;
+}
+:where(html[data-theme="dark"]) .role-mesero {
+  background-color: #1e4421;
+  color: #80d084;
+  border: 1px solid #2b5e2c;
+}
+:where(html[data-theme="dark"]) .role-cajero {
+  background-color: #46351b;
+  color: #ffa052;
+  border: 1px solid #5f4929;
+}
+:where(html[data-theme="dark"]) .role-cocina {
+  background-color: #42191f;
+  color: #e26f6f;
+  border: 1px solid #59262b;
+}
+:where(html[data-theme="dark"]) .btn-icon {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .btn-icon:hover {
+  background-color: #1f232f;
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .btn-icon.edit:hover {
+  color: #6cb4e5;
+  background-color: #1b3446;
+}
+:where(html[data-theme="dark"]) .btn-icon.toggle:hover {
+  color: #eda463;
+  background-color: #46351b;
+}
+:where(html[data-theme="dark"]) .form-note {
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .cancel-btn {
+  background-color: #1f232f;
+  color: #b8bcca;
+  border: 1px solid #333847;
+}
+:where(html[data-theme="dark"]) .cancel-btn:hover {
+  background-color: #232735;
+  color: #d3d6de;
+}
+:where(html[data-theme="dark"]) .search-input {
+  border: 1px solid #343848;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .search-icon {
+  color: #7c839c;
+}
+:where(html[data-theme="dark"]) .toggle-password {
+  color: #7c839c;
+}
+:where(html[data-theme="dark"]) select.form-control {
+  background-color: #181b24;
+  border: 1px solid #333746;
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) select.form-control:hover {
+  border-color: #404558;
+  background-color: #1a1d27;
+}
+:where(html[data-theme="dark"]) .stock-ok {
+  background: #1d4e35;
+  color: #cbced8;
+  border: 1px solid #2b6449;
+}
+:where(html[data-theme="dark"]) .stock-low {
+  background: #50461e;
+  color: #f09761;
+}
+:where(html[data-theme="dark"]) .stock-out {
+  background: #461b1b;
+  color: #e56c6c;
+  border: 1px solid #622a2a;
+}
+:where(html[data-theme="dark"]) .categories-panel {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .panel-header {
+  border-bottom: 1px solid #303442;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .panel-header h3 {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .category-item-row {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .category-item-row:hover {
+  background-color: #1c1f2a;
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .category-item-row.active {
+  background-color: #231a44;
+  color: #7954fd;
+  border-color: #32275b;
+}
+:where(html[data-theme="dark"]) .btn-cat-edit {
+  background: #181b24;
+  border: 1px solid #353949;
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .btn-cat-edit:hover {
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .products-panel {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .panel-header-products {
+  border-bottom: 1px solid #303442;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .category-info h3 {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .mini-search input {
+  border: 1px solid #343848;
+  background: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .mini-search input:focus {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .mini-search i {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .products-grid {
+  background-color: #1b1e29;
+}
+:where(html[data-theme="dark"]) .product-card {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .product-card:hover {
+  border-color: #3e4456;
+}
+:where(html[data-theme="dark"]) .product-card.inactive {
+  background-color: #1c1f2a;
+  border-color: #303442;
+}
+:where(html[data-theme="dark"]) .prod-name {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .prod-price {
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .prod-details {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .prod-details i {
+  color: #838aa1;
+}
+:where(html[data-theme="dark"]) .prod-footer {
+  border-top: 1px solid #2f3341;
+}
+:where(html[data-theme="dark"]) .btn-icon.edit {
+  background: #1d202b;
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .btn-icon.edit:hover {
+  background: #1c2f49;
+}
+:where(html[data-theme="dark"]) .slider:before {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .stock-ok {
+  background: #1d4e35;
+  color: #cbced8;
+  border: 1px solid #2b6449;
+}
+:where(html[data-theme="dark"]) .stock-low {
+  background: #423a19;
+  color: #f09761;
+}
+:where(html[data-theme="dark"]) .stock-out {
+  background: #1c1f2a;
+  color: #e56c6c;
+  border: 1px solid #622a2a;
+}
+:where(html[data-theme="dark"]) .empty-state {
+  color: #838aa1;
+}
+:where(html[data-theme="dark"]) .modal-header-custom {
+  background: #1c1f2a;
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .mod-groups-col {
+  border-right: 1px solid #303442;
+  background: #1b1e29;
+}
+:where(html[data-theme="dark"]) .mod-options-col {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .col-header {
+  border-bottom: 1px solid #303442;
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .col-header h4 {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .mod-list-item {
+  background: #181b24;
+  border: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .mod-list-item.active {
+  background: #231a44;
+}
+:where(html[data-theme="dark"]) .option-item {
+  border-bottom: 1px solid #2f3341;
+}
+:where(html[data-theme="dark"]) .option-name {
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .option-price {
+  color: #72dfa0;
+}
+:where(html[data-theme="dark"]) .empty-state-small {
+  color: #8b91a7;
+}

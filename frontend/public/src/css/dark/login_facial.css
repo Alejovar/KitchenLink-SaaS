@@ -1,0 +1,184 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../login_facial.css — no editar a mano. */
+:where(html[data-theme="dark"]) .btn-toggle-checador {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(43, 46, 59, 0.70);
+}
+:where(html[data-theme="dark"]) .btn-toggle-checador:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+:where(html[data-theme="dark"]) .face-hint {
+  color: #abafbf;
+}
+:where(html[data-theme="dark"]) .btn-switch-mode {
+  border: 1px solid #3a3f50;
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .btn-switch-mode:hover {
+  background: #1f232f;
+}
+:where(html[data-theme="dark"]) .checador-card {
+  background: #181b24;
+  border: 1px solid #362557;
+}
+:where(html[data-theme="dark"]) .checador-title {
+  color: #c4c7d2;
+}
+:where(html[data-theme="dark"]) .checador-title i {
+  color: #a852ff;
+}
+:where(html[data-theme="dark"]) .checador-subtitle {
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .checador-manual input {
+  background: #222633;
+}
+:where(html[data-theme="dark"]) .checador-comment-area textarea {
+  border: 1px solid #323644;
+  color: #c0c3cf;
+}
+:where(html[data-theme="dark"]) .checador-comment-label {
+  color: #a0a5b7;
+}
+:where(html[data-theme="dark"]) .checador-mode-switch {
+  color: #a852ff;
+}
+:where(html[data-theme="dark"]) .checador-result.success {
+  background: #1b4630;
+  color: #70e1a2;
+}
+:where(html[data-theme="dark"]) .checador-result.error {
+  background: #431e1a;
+  color: #df7c71;
+}
+:where(html[data-theme="dark"]) .historial-row {
+  border-bottom: 1px solid #2f3341;
+}
+:where(html[data-theme="dark"]) .historial-row:hover {
+  background: #1a1d27;
+}
+:where(html[data-theme="dark"]) .checador-historial p {
+  color: #868da4;
+}
+:where(html[data-theme="dark"]) .checador-history {
+  background: #1a1d28;
+  border: 1px solid #372455;
+}
+:where(html[data-theme="dark"]) .checador-history-header {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .checador-history-actions input[type="date"] {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .comentary-btn {
+  color: #a852ff;
+}
+:where(html[data-theme="dark"]) .comentary-btn:hover {
+  color: #9b6ce4;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-shell {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-header {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-header h3 {
+  color: #d0d2db;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-header button {
+  color: #abafbf;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-card {
+  border: 1px dashed #373c4c;
+  background: linear-gradient(180deg, #181b24, #1b1e29);
+}
+:where(html[data-theme="dark"]) .attendance-ticket-brand h4 {
+  color: #d9dbe2;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-brand span {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-row {
+  color: #d0d2db;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-row strong {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .ticket-comment-text {
+  color: #9c6ee3;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-comment {
+  background: #1b1e29;
+  color: #9c6ee3;
+}
+:where(html[data-theme="dark"]) .ticket-header h1 {
+  color: #d9dbe2;
+}
+:where(html[data-theme="dark"]) .ticket-header p {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .ticket-summary-payments {
+  border: 1px dashed #373c4c;
+  background: linear-gradient(180deg, #181b24, #1b1e29);
+}
+:where(html[data-theme="dark"]) .summary-separator,
+:where(html[data-theme="dark"]) .summary-separator-bold {
+  color: #8d93a9;
+}
+:where(html[data-theme="dark"]) .summary-separator-bold {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .total-row {
+  color: #d0d2db;
+}
+:where(html[data-theme="dark"]) .ticket-footer {
+  color: #a1a6b8;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-actions {
+  border-top: 1px solid #303442;
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .attendance-ticket-actions .close-btn {
+  background: #1e222e;
+  color: #d0d2db;
+}
+@media print {
+  :where(html[data-theme="dark"]) .attendance-ticket-modal {
+    background: #181b24;
+  }
+}
+:where(html[data-theme="dark"]) .historial-row {
+  border-bottom: 1px solid #2f3341;
+  color: #c0c3cf;
+}
+:where(html[data-theme="dark"]) .historial-row .badge-entrada {
+  color: #71dfa0;
+}
+:where(html[data-theme="dark"]) .historial-row .badge-salida {
+  color: #ec7165;
+}
+:where(html[data-theme="dark"]) .mgr-attendance-filter select,
+:where(html[data-theme="dark"]) .mgr-attendance-filter input[type="date"] {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .attendance-table th {
+  background: #231a44;
+  color: #7954fd;
+}
+:where(html[data-theme="dark"]) .attendance-table td {
+  border-bottom: 1px solid #2f3341;
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .attendance-table tr:hover td {
+  background: #1b1e29;
+}
+:where(html[data-theme="dark"]) .badge-type.entrada {
+  background: #1b4630;
+  color: #70e1a2;
+}
+:where(html[data-theme="dark"]) .badge-type.salida {
+  background: #431e1a;
+  color: #df7c71;
+}
+:where(html[data-theme="dark"]) .badge-method {
+  color: #8b91a7;
+}

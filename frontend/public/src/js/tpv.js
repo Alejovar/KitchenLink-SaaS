@@ -418,8 +418,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             const isEditable = !item.sentTimestamp;
 
             if (isTime) {
-                itemDiv.className = `order-time-separator ${isEditable ? 'time-pending' : 'time-sent'}`;
-                itemDiv.innerHTML = `<span>${esc(item.name)}</span>`;
+                // Al reabrir una comanda, lo nuevo se agrega al último tiempo enviado: su separador
+                // pendiente lleva el mismo número, así que se muestra como continuación, no repetido.
+                const prevTime = currentOrder.slice(0, index).findLast(i => i.type === 'time');
+                const continues = isEditable && prevTime && prevTime.sentTimestamp && prevTime.name === item.name;
+                itemDiv.className = `order-time-separator ${isEditable ? 'time-pending' : 'time-sent'}${continues ? ' time-continues' : ''}`;
+                itemDiv.innerHTML = continues
+                    ? `<span>${esc(item.name.replace(/---\s*$/, ''))}· por enviar ---</span>`
+                    : `<span>${esc(item.name)}</span>`;
                 if (!isEditable) {
                     itemDiv.classList.add('time-permanent');
                 } else if (item.name.includes('Tiempo 1')) {

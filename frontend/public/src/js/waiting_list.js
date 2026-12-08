@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clients.forEach(client => waitingListContainer.appendChild(createClientCard(client)));
             } else {
                 // Si no hay clientes, muestra un mensaje informativo.
-                waitingListContainer.innerHTML = '<p style="text-align: center; color: #888;">No hay nadie en la lista de espera.</p>';
+                waitingListContainer.innerHTML = '<div class="waitlist-empty"><i class="fas fa-list-ol" aria-hidden="true"></i><p>No hay nadie en la lista de espera.</p></div>';
             }
             // Llama a la función para actualizar el tiempo de espera estimado.
             updateEstimatedTime(clients.length);
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Si ocurre un error en el `try` (ej: fallo de red), lo muestra en la consola.
             console.error("Error al cargar la lista de espera:", error);
             // Muestra un mensaje de error al usuario en la interfaz.
-            waitingListContainer.innerHTML = '<p style="color: red; text-align: center;">No se pudo cargar la lista.</p>';
+            waitingListContainer.innerHTML = '<div class="waitlist-empty waitlist-error"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><p>No se pudo cargar la lista.</p></div>';
         }
     }
 
@@ -228,6 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
         // Crea el HTML para el teléfono solo si el cliente proporcionó uno.
         const phoneHtml = client.customer_phone ? `<div class="details phone"><i class="fas fa-phone-alt"></i> ${esc(client.customer_phone)}</div>` : '';
         
+        // La BD guarda UTC sin zona: se marca como UTC para que la espera no salga desfasada.
+        const arrival = client.created_at ? new Date(String(client.created_at).trim().replace(' ', 'T').replace(/Z?$/, 'Z')) : null;
+        const waitMinutes = arrival && !Number.isNaN(arrival.getTime())
+            ? Math.max(0, Math.floor((Date.now() - arrival.getTime()) / 60000)) : null;
+        const waitLabel = waitMinutes === null ? 'Tiempo no disponible' : `${waitMinutes} min en espera`;
         // Define la estructura interna de la tarjeta usando un template string.
         card.innerHTML = `
             <div class="client-info">
@@ -236,11 +241,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="name">${esc(client.customer_name)}</div>
                     <div class="details"><i class="fas fa-users"></i> Mesa para ${esc(client.number_of_people)}</div>
                     ${phoneHtml}
+                    <div class="details wait-time"><i class="fas fa-clock"></i> ${waitLabel}</div>
                 </div>
             </div>
             <div class="client-actions">
-                <button class="btn-seat" title="Sentar cliente"><i class="fas fa-check"></i></button>
-                <button class="btn-cancel" title="Cancelar registro"><i class="fas fa-times"></i></button>
+                <button class="btn-seat" title="Sentar cliente"><i class="fas fa-check"></i> Sentar</button>
+                <button class="btn-cancel" title="Cancelar registro"><i class="fas fa-times"></i> Cancelar</button>
             </div>
         `;
         return card;

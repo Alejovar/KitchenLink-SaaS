@@ -1,0 +1,124 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../tpv.css — no editar a mano. */
+html[data-theme="dark"] {
+  --tpv-bg: #1c1f2a;
+  --color-text-dark: #c6c9d4;
+  --color-active-bg: #231a44;
+}
+:where(html[data-theme="dark"]) .tpv-header {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .category-sidebar {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .category-item:hover {
+  background-color: #212532;
+}
+:where(html[data-theme="dark"]) .product-grid-area {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .product-item-btn {
+  background-color: #1d202b;
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .product-item-btn:hover {
+  background-color: #2b2f40;
+}
+:where(html[data-theme="dark"]) .order-summary-area {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .order-controls {
+  background-color: #212532;
+  border-top: 1px solid #353949;
+  border-bottom: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .quantity-control input[type="number"] {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .order-time-separator {
+  color: #b5b9c7;
+  background-color: #232735;
+  border-top: 1px dashed #3a3f50;
+  border-bottom: 1px dashed #3a3f50;
+}
+:where(html[data-theme="dark"]) .order-item {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .order-item:hover {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) .order-item .item-comment {
+  color: #abafbf;
+}
+:where(html[data-theme="dark"]) .order-item .item-comment .fa-sticky-note {
+  color: #52a5ff;
+}
+:where(html[data-theme="dark"]) .btn-remove:hover {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) #commentModal textarea {
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .modifier-option {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .item-locked {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) #productSearchInput {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .search-icon {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .search-results-dropdown {
+  background: #181b24;
+  border: 1px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .search-result-item {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .search-result-item:hover {
+  background-color: #1d202b;
+}
+:where(html[data-theme="dark"]) .result-price {
+  color: #a852ff;
+}
+:where(html[data-theme="dark"]) .order-item.locked-item {
+  background-color: #212532;
+  color: #959baf;
+}
+:where(html[data-theme="dark"]) .order-item .item-locked {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .product-item-btn.product-agotado {
+  background-color: #212532;
+  color: #8b91a7;
+  border: 1px dashed #3a3f50;
+}
+:where(html[data-theme="dark"]) .agotado-overlay {
+  color: #df7c71;
+}
+:where(html[data-theme="dark"]) .tpv-stock-badge {
+  background-color: #443b1a;
+  color: #e1cd70;
+  border: 1px solid #64552b;
+}
+:where(html[data-theme="dark"]) .modifier-option.agotado {
+  background-color: #1e212d;
+  color: #959baf;
+  border: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .modifier-stock-info {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) .product-item-btn.product-agotado {
+  background-color: #212532;
+  color: #8b91a7;
+  border: 1px dashed #353949;
+}
+:where(html[data-theme="dark"]) .agotado-overlay {
+  color: #df7c71;
+}

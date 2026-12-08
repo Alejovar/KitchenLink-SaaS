@@ -1,0 +1,95 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../pending_orders.css — no editar a mano. */
+html[data-theme="dark"] {
+  --color-active-bg: #231a44;
+  --color-background: #0f1117;
+  --color-text-dark: #c4c7d2;
+  --color-text-menu: #cbced8;
+  --color-text-light: #a2a7b9;
+  --color-gray-soft: #20232f;
+}
+:where(html[data-theme="dark"]) .sidebar {
+  background: #181b24;
+  border-right: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .user-info {
+  border-top: 1px solid #343848;
+}
+:where(html[data-theme="dark"]) .logout-btn:hover {
+  background: #441a1a;
+}
+:where(html[data-theme="dark"]) .order-card {
+  background-color: #181b24;
+  border-left: 5px solid #3a3f50;
+}
+:where(html[data-theme="dark"]) .order-card-header {
+  border-bottom: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .order-card-header h2 {
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .order-card-header .time-ago {
+  color: #8b91a7;
+}
+:where(html[data-theme="dark"]) .status-item.status-ready .status-text {
+  background-color: #1e4421;
+  color: #86ca89;
+}
+:where(html[data-theme="dark"]) .status-item.status-in-progress .status-text {
+  background-color: #46351b;
+  color: #ffb952;
+}
+:where(html[data-theme="dark"]) .status-item.status-completed .status-text {
+  background-color: #1e212d;
+  color: #aeb2c2;
+}
+:where(html[data-theme="dark"]) .no-orders {
+  color: #a0a5b7;
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .btn-detail {
+  background-color: #181b24;
+  color: #a852ff;
+}
+:where(html[data-theme="dark"]) .btn-detail:hover {
+  background-color: #371a44;
+}
+:where(html[data-theme="dark"]) .details-panel {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .details-header {
+  background-color: #1e212d;
+  border-bottom: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .details-footer {
+  border-top: 1px solid #303442;
+}
+:where(html[data-theme="dark"]) .status-item.status-none .status-text {
+  color: #a2a7b9;
+}
+:where(html[data-theme="dark"]) #detailItemsList thead {
+  background-color: #1c1f2a;
+}
+:where(html[data-theme="dark"]) #detailItemsList th,
+:where(html[data-theme="dark"]) #detailItemsList td {
+  border-bottom: 1px solid #303443;
+}
+:where(html[data-theme="dark"]) .status-state.status-ready {
+  background-color: #214f2c;
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .status-state.status-preparing {
+  background-color: #4d421d;
+  color: #fad057;
+}
+:where(html[data-theme="dark"]) .status-state.status-pending {
+  background-color: #4c1d21;
+  color: #dd747e;
+}
+:where(html[data-theme="dark"]) .status-area.status-kitchen {
+  background-color: #292d3d;
+  color: #c5c8d3;
+}
+:where(html[data-theme="dark"]) .status-area.status-bar {
+  background-color: #1d354e;
+  color: #52a5ff;
+}

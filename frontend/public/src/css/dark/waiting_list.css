@@ -1,0 +1,133 @@
+/* GENERADO por frontend/scripts/gen_dark_css.py desde ../waiting_list.css — no editar a mano. */
+:where(html[data-theme="dark"]) .form-section {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .estimated-time {
+  background-color: #192241;
+  color: #6e67ea;
+}
+:where(html[data-theme="dark"]) #waitingList .client-card {
+  background-color: #181b24;
+}
+:where(html[data-theme="dark"]) .client-avatar {
+  background-color: #2c3143;
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .client-details .name {
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .client-details .details {
+  color: #a0a5b7;
+}
+:where(html[data-theme="dark"]) .client-actions button {
+  color: #b5b9c7;
+}
+:where(html[data-theme="dark"]) .client-actions button:hover {
+  background-color: #212532;
+}
+:where(html[data-theme="dark"]) .btn-call {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .btn-remove {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .form-section input {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .client-actions .btn-seat {
+  color: #73dd8b;
+}
+:where(html[data-theme="dark"]) .client-actions .btn-seat:hover {
+  background-color: #1d4423;
+}
+:where(html[data-theme="dark"]) .client-actions .btn-cancel {
+  color: #e56b77;
+}
+:where(html[data-theme="dark"]) .client-actions .btn-cancel:hover {
+  background-color: #441a22;
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background: #181b24;
+}
+:where(html[data-theme="dark"]) .modal-close {
+  color: #80879f;
+}
+:where(html[data-theme="dark"]) .modal-table-box {
+  border: 1px solid #353949;
+}
+:where(html[data-theme="dark"]) .modal-actions .btn-secondary {
+  background-color: #222633;
+  color: #cbced8;
+}
+:where(html[data-theme="dark"]) .waitlist-page .form-section,
+:where(html[data-theme="dark"]) .waitlist-page .waitlist-display-container {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface, #181b24);
+}
+:where(html[data-theme="dark"]) .waitlist-page .estimated-time {
+  background: var(--kl-primary-soft, #281943);
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .waitlist-page .form-section input {
+  border: 1px solid var(--kl-border, #323644);
+  color: var(--kl-text, #d1d3dc);
+  background: var(--kl-surface, #181b24);
+}
+:where(html[data-theme="dark"]) .waitlist-page #waitingList .client-card {
+  border: 1px solid var(--kl-border, #323644);
+  background: var(--kl-surface, #181b24);
+}
+:where(html[data-theme="dark"]) .waitlist-page #waitingList .client-card:hover {
+  background: var(--kl-primary-soft, #281943);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-avatar {
+  background: var(--kl-primary-soft, #281943);
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-details .name {
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-details .details {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-details .details i {
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-actions button {
+  border: 1px solid var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-actions .btn-cancel {
+  background: var(--kl-surface, #181b24);
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .waitlist-page .client-actions .btn-cancel:hover {
+  background: var(--kl-danger-soft, #431a21);
+}
+:where(html[data-theme="dark"]) .waitlist-page .waitlist-empty {
+  border: 1px dashed var(--kl-border, #323644);
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .waitlist-page .waitlist-empty i {
+  color: var(--kl-primary, #9b6ce5);
+}
+:where(html[data-theme="dark"]) .waitlist-page .waitlist-error i {
+  color: var(--kl-danger, #e26f6f);
+}
+:where(html[data-theme="dark"]) .modal-content {
+  background: var(--kl-surface, #181b24);
+  color: var(--kl-text, #d1d3dc);
+  border: 1px solid var(--kl-border, #323644);
+}
+:where(html[data-theme="dark"]) .modal-close {
+  color: var(--kl-muted, #a1a6b8);
+}
+:where(html[data-theme="dark"]) .modal-table-box {
+  border-color: var(--kl-border, #323644);
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-text, #d1d3dc);
+}
+:where(html[data-theme="dark"]) .modal-actions .btn-secondary {
+  background: var(--kl-surface-2, #1d202b);
+  color: var(--kl-text, #d1d3dc);
+}

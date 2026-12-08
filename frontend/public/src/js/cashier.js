@@ -126,7 +126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderOpenAccounts(accounts) {
         openAccountsList.innerHTML = '';
         if (accounts.length === 0) {
-            openAccountsList.innerHTML = '<p>No se encontraron cuentas abiertas.</p>';
+            openAccountsList.innerHTML = '<li class="list-message"><i class="fas fa-receipt" aria-hidden="true"></i><span>No se encontraron cuentas abiertas.</span></li>';
             return;
         }
         accounts.forEach(account => {
@@ -427,7 +427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // Continuar con el cierre del modal y la actualización de la interfaz
                 closePaymentModal();
                 fetchOpenAccounts();
-                accountDetailsContent.innerHTML = '<p class="placeholder-text">Seleccione una cuenta para ver los detalles.</p>';
+                accountDetailsContent.innerHTML = '<div class="placeholder-text"><i class="fas fa-receipt" aria-hidden="true"></i><p>Seleccione una cuenta para ver los detalles.</p></div>';
                 btnProcessPayment.disabled = true;
                 btnPrintTicket.disabled = true;
             } else {

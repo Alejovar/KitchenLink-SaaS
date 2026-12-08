@@ -21,6 +21,10 @@ variable "vpc_cidr" {
 variable "subnet_ids" {
   type = list(string)
 }
+variable "enable_data_api" {
+  type    = bool
+  default = false
+}
 variable "min_acu" {
   type = number
 }
@@ -107,6 +111,7 @@ module "data" {
   vpc_cidr                = var.vpc_cidr
   subnet_ids              = var.subnet_ids
   min_acu                 = var.min_acu
+  enable_data_api         = var.enable_data_api
   max_acu                 = var.max_acu
   enable_rds_proxy        = var.enable_rds_proxy
   deletion_protection     = var.deletion_protection
@@ -121,6 +126,9 @@ output "db_endpoint" {
 }
 output "db_secret_arn" {
   value = module.data.db_secret_arn
+}
+output "db_cluster_arn" {
+  value = module.data.db_cluster_arn
 }
 output "db_cluster_id" {
   value = module.data.db_cluster_id

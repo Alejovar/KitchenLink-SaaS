@@ -10,6 +10,8 @@
 //!   los demás, los propios.
 //! - Enrolamiento facial con consentimiento explícito y versión del aviso de privacidad.
 
+pub mod kiosk;
+
 use chrono_tz::Tz;
 use kl_authz::{Permission, Principal};
 use kl_biometric::store::FaceStore;
@@ -17,12 +19,14 @@ use kl_biometric::{Descriptor, MatchResult};
 use kl_core::{AppError, Result, Role};
 use kl_db::{Db, TenantCtx, scoped};
 use kl_http::{Reply, Req, Router, opts};
-use serde_json::{Value, json};
+use serde_json::json;
 use std::sync::Arc;
 
 pub struct AppState {
     pub db: Db,
     pub faces: FaceStore,
+    /// Checador sin sesión (manual y modo kiosco). `None` en pruebas que no lo usan.
+    pub kiosk: Option<kiosk::KioskDeps>,
 }
 
 pub fn router(state: AppState) -> Router<AppState> {
@@ -35,6 +39,25 @@ pub fn router(state: AppState) -> Router<AppState> {
             record_manual,
         )
         .post("/v1/attendance/face/match", opts(), record_face)
+        // Checador de la pantalla de login (sin sesión de usuario). Ver `kiosk`.
+        .post(
+            "/v1/attendance/kiosk/record",
+            opts().public(),
+            kiosk::record_manual,
+        )
+        .post("/v1/attendance/kiosk/face", opts().public(), kiosk::face)
+        .get(
+            "/v1/attendance/kiosk/status",
+            opts().public(),
+            kiosk::status,
+        )
+        .post(
+            "/v1/attendance/kiosk/deactivate",
+            opts().public(),
+            kiosk::deactivate,
+        )
+        .post("/v1/attendance/kiosk/activate", opts(), kiosk::activate)
+        .post("/v1/attendance/kiosk/revoke-all", opts(), kiosk::revoke_all)
         .get(
             "/v1/attendance",
             opts()
@@ -206,8 +229,35 @@ pub async fn record_face(s: Arc<AppState>, r: Req) -> Result<Reply> {
         ));
     }
     let ctx = TenantCtx::from_principal(p);
-    let probe = Descriptor::from_json(r.field("descriptor").unwrap_or(&Value::Null))?;
-    let user_id = match s.faces.identify(&ctx, &probe).await? {
+    let probe = frames(&r)?;
+    identify_and_record(
+        &s,
+        &ctx,
+        &probe,
+        &kind(&r),
+        &r.str("comment").unwrap_or_default(),
+    )
+    .await
+}
+
+/// Cuadros del intento: `descriptors` (varios, votación) o `descriptor` (uno).
+pub(crate) fn frames(r: &Req) -> Result<Vec<Descriptor>> {
+    Descriptor::many_from_request(
+        r.field("descriptors"),
+        r.field("descriptor"),
+        kl_biometric::MAX_FRAMES,
+    )
+}
+
+/// Identifica el rostro contra las plantillas del tenant/sucursal de `ctx` y registra.
+async fn identify_and_record(
+    s: &AppState,
+    ctx: &TenantCtx,
+    probe: &[Descriptor],
+    kind: &str,
+    comment: &str,
+) -> Result<Reply> {
+    let user_id = match s.faces.identify_frames(ctx, probe).await? {
         MatchResult::Match { user_id, .. } => user_id,
         MatchResult::Ambiguous => {
             return Err(AppError::unauthorized(
@@ -217,7 +267,7 @@ pub async fn record_face(s: Arc<AppState>, r: Req) -> Result<Reply> {
         MatchResult::NoMatch => return Err(AppError::unauthorized("Rostro no reconocido.")),
     };
     let name = scoped(
-        &ctx,
+        ctx,
         "SELECT name FROM users WHERE tenant_id = :tenant AND id = ?",
     )?
     .bind(user_id)
@@ -225,16 +275,7 @@ pub async fn record_face(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .await?
     .and_then(|u| u["name"].as_str().map(str::to_string))
     .unwrap_or_default();
-    record(
-        &s,
-        &ctx,
-        user_id,
-        &name,
-        &kind(&r),
-        "FACIAL",
-        &r.str("comment").unwrap_or_default(),
-    )
-    .await
+    record(s, ctx, user_id, &name, kind, "FACIAL", comment).await
 }
 
 pub async fn list(s: Arc<AppState>, r: Req) -> Result<Reply> {
@@ -330,11 +371,17 @@ pub async fn enroll(s: Arc<AppState>, r: Req) -> Result<Reply> {
             "Se requiere el consentimiento expreso del empleado (aviso de privacidad).",
         ));
     }
-    let d = Descriptor::from_json(r.field("descriptor").unwrap_or(&Value::Null))?;
+    let samples = Descriptor::many_from_request(
+        r.field("descriptors"),
+        r.field("descriptor"),
+        kl_biometric::MAX_SAMPLES,
+    )?;
     s.faces
-        .enroll(&ctx, user_id, &d, &notice, p.user_id.0)
+        .enroll(&ctx, user_id, &samples, &notice, p.user_id.0)
         .await?;
-    Ok(Reply::message("Rostro registrado correctamente"))
+    Ok(Reply::ok(json!({
+        "message": "Rostro registrado correctamente", "samples": samples.len(),
+    })))
 }
 
 pub async fn delete_face(s: Arc<AppState>, r: Req) -> Result<Reply> {

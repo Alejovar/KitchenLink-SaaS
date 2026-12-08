@@ -9,10 +9,11 @@
 //! por `TenantCtx::system` con el tenant que se está operando.
 
 pub mod data;
+pub mod quotes;
 
 use async_trait::async_trait;
 use kl_authz::{Permission, Principal};
-use kl_core::{AppError, BranchId, EventType, Plan, Result, Role, TenantId};
+use kl_core::{AppError, BranchId, EventType, Plan, Result, TenantId};
 use kl_db::{Db, PlatformQuery, PlatformToken, ScopedQuery, TenantCtx, scoped};
 use kl_ddb::{Directory, TenantEntry};
 use kl_http::{Reply, Req, Router, opts};
@@ -75,6 +76,29 @@ impl Identity for NoIdentity {
     }
 }
 
+/// Freno de formularios públicos de la landing (registro y cotizaciones): por IP y global.
+#[async_trait]
+pub trait SignupLimiter: Send + Sync {
+    async fn allow(&self, ip: &str) -> Result<()>;
+    /// Solicitudes de cotización de equipo. Sin límite por omisión (pruebas).
+    async fn allow_quote(&self, _ip: &str) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// Sin límite (pruebas y desarrollo local).
+pub struct NoSignupLimit;
+
+#[async_trait]
+impl SignupLimiter for NoSignupLimit {
+    async fn allow(&self, _: &str) -> Result<()> {
+        Ok(())
+    }
+}
+
+/// Días de prueba gratis de un alta pública.
+pub const TRIAL_DAYS: i64 = 14;
+
 pub struct AppState {
     pub db: Db,
     pub directory: Arc<Directory>,
@@ -82,6 +106,8 @@ pub struct AppState {
     pub identity: Arc<dyn Identity>,
     pub store: Arc<dyn Store>,
     pub events: Arc<kl_events::Publisher>,
+    pub signup_limiter: Arc<dyn SignupLimiter>,
+    pub quotes: Arc<dyn quotes::QuoteStore>,
 }
 
 pub fn router(state: AppState) -> Router<AppState> {
@@ -103,12 +129,34 @@ pub fn router(state: AppState) -> Router<AppState> {
         .get("/v1/tenants/{id}/flags", opts(), get_flags)
         .put("/v1/tenants/{id}/flags", opts(), put_flags)
         .get("/v1/tenants/{id}/audit", opts(), audit)
+        // Registro público desde la landing (sin sesión): prueba gratis autoservicio.
+        .get("/v1/tenants/signup/plans", opts().public(), signup_plans)
+        .get("/v1/tenants/signup/check", opts().public(), signup_check)
+        .get("/v1/tenants/signup/status", opts().public(), signup_status)
+        .post("/v1/tenants/signup", opts().public(), signup)
+        // Cotizador de equipo: catálogo y solicitud públicos; bandeja solo para superadmin.
+        .get(
+            "/v1/tenants/quotes/catalog",
+            opts().public(),
+            quotes::catalog,
+        )
+        .post(
+            "/v1/tenants/quotes/requests",
+            opts().public(),
+            quotes::request,
+        )
+        .get("/v1/tenants/quotes/requests", opts(), quotes::list)
+        .put(
+            "/v1/tenants/quotes/requests/{qid}",
+            opts(),
+            quotes::set_status,
+        )
         .get("/v1/tenants/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
         })
 }
 
-fn admin(r: &Req) -> Result<(&Principal, PlatformToken)> {
+pub(crate) fn admin(r: &Req) -> Result<(&Principal, PlatformToken)> {
     let p = r.principal()?;
     Ok((p, PlatformToken::from_principal(p)?))
 }
@@ -193,18 +241,52 @@ pub async fn get_one(s: Arc<AppState>, r: Req) -> Result<Reply> {
     ))
 }
 
+/// Datos de un alta (consola de superadmin o registro público).
+struct NewTenant {
+    name: String,
+    slug: String,
+    plan: Plan,
+    admin_username: String,
+    admin_name: String,
+    admin_email: String,
+    admin_password: String,
+}
+
 pub async fn create(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let (p, t) = admin(&r)?;
-    let name = r.str("name").unwrap_or_default().trim().to_string();
-    let slug = r
-        .str("slug")
-        .unwrap_or_default()
-        .trim()
-        .to_ascii_lowercase();
-    let plan: Plan = r.str("plan").unwrap_or_else(|| "trial".into()).parse()?;
-    let admin_username = r.str("admin_username").unwrap_or_else(|| "gerente".into());
-    let admin_email = r.str("admin_email").unwrap_or_default();
-    let admin_password = r.str("admin_password").unwrap_or_default();
+    let nt = NewTenant {
+        name: r.str("name").unwrap_or_default().trim().to_string(),
+        slug: r
+            .str("slug")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase(),
+        plan: r.str("plan").unwrap_or_else(|| "trial".into()).parse()?,
+        admin_username: r.str("admin_username").unwrap_or_else(|| "gerente".into()),
+        admin_name: "Gerente".into(),
+        admin_email: r.str("admin_email").unwrap_or_default(),
+        admin_password: r.str("admin_password").unwrap_or_default(),
+    };
+    provision(&s, &t, &p.name, nt, json!({})).await
+}
+
+/// Valida y arranca el flujo de alta. Lo usan el superadmin y el registro público.
+async fn provision(
+    s: &AppState,
+    t: &PlatformToken,
+    actor: &str,
+    nt: NewTenant,
+    extra_audit: Value,
+) -> Result<Reply> {
+    let NewTenant {
+        name,
+        slug,
+        plan,
+        admin_username,
+        admin_name,
+        admin_email,
+        admin_password,
+    } = nt;
     if name.is_empty() || name.chars().count() > 150 {
         return Err(AppError::bad_request("Nombre inválido."));
     }
@@ -218,10 +300,13 @@ pub async fn create(s: Arc<AppState>, r: Req) -> Result<Reply> {
             "La contraseña inicial del gerente debe tener al menos 8 caracteres.",
         ));
     }
-    if !admin_email.is_empty() && !admin_email.contains('@') {
+    if !admin_email.is_empty() && !valid_email(&admin_email) {
         return Err(AppError::bad_request("Correo inválido."));
     }
-    let exists = PlatformQuery::new(&t, "SELECT tenant_id FROM tenants WHERE slug = ?")
+    if admin_name.trim().is_empty() || admin_name.chars().count() > 100 {
+        return Err(AppError::bad_request("Nombre del responsable inválido."));
+    }
+    let exists = PlatformQuery::new(t, "SELECT tenant_id FROM tenants WHERE slug = ?")
         .bind(slug.as_str())
         .fetch_one_json(s.db.pool())
         .await?;
@@ -238,15 +323,19 @@ pub async fn create(s: Arc<AppState>, r: Req) -> Result<Reply> {
         .map_err(|e| AppError::internal(e.to_string()))?;
     // La contraseña viaja solo como hash dentro del flujo (nunca en claro en Step Functions).
     let input = json!({"tenant_id": tenant_id, "slug": slug, "name": name, "plan": plan.as_str(), "cell": "c1",
-        "admin_username": admin_username, "admin_email": admin_email, "admin_password_hash": pw_hash,
-        "requested_by": p.name});
+        "admin_username": admin_username, "admin_name": admin_name.trim(), "admin_email": admin_email,
+        "admin_password_hash": pw_hash, "requested_by": actor});
+    let mut details = json!({"slug": slug, "plan": plan.as_str()});
+    if let (Some(d), Some(extra)) = (details.as_object_mut(), extra_audit.as_object()) {
+        d.extend(extra.clone());
+    }
     platform_audit(
         &s.db,
-        &t,
-        &p.name,
+        t,
+        actor,
         "tenant.create_requested",
         Some(tenant_id),
-        json!({"slug": slug, "plan": plan.as_str()}),
+        details,
     )
     .await?;
     let execution = s.workflows.start_provisioning(input).await?;
@@ -256,6 +345,128 @@ pub async fn create(s: Arc<AppState>, r: Req) -> Result<Reply> {
         )
         .status(202),
     )
+}
+
+pub(crate) fn valid_email(e: &str) -> bool {
+    let e = e.trim();
+    match e.split_once('@') {
+        Some((user, host)) => {
+            !user.is_empty()
+                && host.contains('.')
+                && !host.starts_with('.')
+                && !host.ends_with('.')
+                && e.len() <= 254
+                && !e.chars().any(|c| c.is_whitespace() || c == '<' || c == '>')
+        }
+        None => false,
+    }
+}
+
+/// Catálogo público de planes (precios en MXN sin IVA, límites y días de prueba).
+pub async fn signup_plans(_: Arc<AppState>, _: Req) -> Result<Reply> {
+    let plans: Vec<Value> = Plan::ALL
+        .iter()
+        .map(|p| json!({"plan": p.as_str(), "price": p.price(), "limits": p.limits()}))
+        .collect();
+    Ok(Reply::ok(
+        json!({"currency": "MXN", "tax_included": false, "trial_days": TRIAL_DAYS, "plans": plans}),
+    )
+    .header("cache-control", "public, max-age=300"))
+}
+
+/// ¿Está libre el subdominio? (no revela nada más que lo que ya es público por DNS).
+pub async fn signup_check(s: Arc<AppState>, r: Req) -> Result<Reply> {
+    let slug = r
+        .str("slug")
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if !valid_slug(&slug) {
+        return Ok(Reply::ok(
+            json!({"slug": slug, "available": false, "reason": "invalid"}),
+        ));
+    }
+    let taken = s.directory.by_slug(&slug).await?.is_some();
+    Ok(Reply::ok(
+        json!({"slug": slug, "available": !taken, "reason": if taken { "taken" } else { "" }}),
+    ))
+}
+
+/// Estado del alta para la pantalla de espera (PROVISIONING → ACTIVE).
+pub async fn signup_status(s: Arc<AppState>, r: Req) -> Result<Reply> {
+    let slug = r
+        .str("slug")
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    let status = match s.directory.by_slug(&slug).await? {
+        Some(e) => e.status,
+        None => "PENDING".into(),
+    };
+    Ok(Reply::ok(json!({"slug": slug, "status": status})))
+}
+
+/// IP del visitante: CloudFront la pasa en `cloudfront-viewer-address` (`ip:puerto`).
+pub(crate) fn client_ip(r: &Req) -> String {
+    r.headers
+        .get("cloudfront-viewer-address")
+        .and_then(|v| {
+            v.rsplit_once(':')
+                .map(|(ip, _)| ip.trim_matches(['[', ']']).to_string())
+        })
+        .or_else(|| r.source_ip.clone())
+        .unwrap_or_else(|| "unknown".into())
+}
+
+/// Registro público: crea el restaurante en plan Prueba con su usuario gerente.
+pub async fn signup(s: Arc<AppState>, r: Req) -> Result<Reply> {
+    // Campo trampa: los humanos no lo ven; los bots suelen llenarlo.
+    if !r.str("website").unwrap_or_default().is_empty() {
+        return Err(AppError::bad_request("Solicitud inválida."));
+    }
+    if r.field("accept_terms").and_then(Value::as_bool) != Some(true) {
+        return Err(AppError::bad_request(
+            "Debes aceptar los términos y el aviso de privacidad.",
+        ));
+    }
+    let email = r.str("email").unwrap_or_default().trim().to_string();
+    if !valid_email(&email) {
+        return Err(AppError::bad_request("Correo inválido."));
+    }
+    let interest = r.str("plan_interest").unwrap_or_else(|| "pro".into());
+    let interest: Plan = interest.parse().unwrap_or(Plan::Pro);
+    s.signup_limiter.allow(&client_ip(&r)).await?;
+    let t = PlatformToken::system("registro público (prueba gratis)");
+    let nt = NewTenant {
+        name: r
+            .str("restaurant_name")
+            .unwrap_or_default()
+            .trim()
+            .to_string(),
+        slug: r
+            .str("slug")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase(),
+        plan: Plan::Trial,
+        admin_username: "gerente".into(),
+        admin_name: r.str("owner_name").unwrap_or_default(),
+        admin_email: email,
+        admin_password: r.str("password").unwrap_or_default(),
+    };
+    let slug = nt.slug.clone();
+    provision(
+        &s,
+        &t,
+        "signup",
+        nt,
+        json!({"source": "landing", "plan_interest": interest.as_str()}),
+    )
+    .await?;
+    Ok(Reply::ok(json!({
+        "slug": slug, "status": "PROVISIONING", "username": "gerente", "trial_days": TRIAL_DAYS,
+    }))
+    .status(202))
 }
 
 pub async fn set_status(s: Arc<AppState>, r: Req, status: &'static str) -> Result<Reply> {
@@ -704,8 +915,9 @@ pub async fn run_step(d: &StepDeps, step: &str, mut input: Value) -> Result<Valu
                 .bind(tenant.to_string()).bind(sv(&input, "slug")?).bind(sv(&input, "name")?).bind(sv(&input, "plan")?)
                 .bind(sv(&input, "cell")?).bind(input["admin_email"].as_str().map(str::to_string)).execute(d.db.pool()).await?;
             scoped(&ctx, "INSERT IGNORE INTO branches (tenant_id, branch_id, name) VALUES (:tenant, 1, 'Matriz')")?.execute(d.db.pool()).await?;
-            scoped(&ctx, "INSERT IGNORE INTO subscriptions (tenant_id, status, plan) VALUES (:tenant, 'trialing', ?)")?
-                .bind(sv(&input, "plan")?).execute(d.db.pool()).await?;
+            // La prueba gratis vence a los TRIAL_DAYS días (informativo para facturación).
+            scoped(&ctx, "INSERT IGNORE INTO subscriptions (tenant_id, status, plan, current_period_end) VALUES (:tenant, 'trialing', ?, IF(? = 'trial', UTC_TIMESTAMP() + INTERVAL ? DAY, NULL))")?
+                .bind(sv(&input, "plan")?).bind(sv(&input, "plan")?).bind(TRIAL_DAYS).execute(d.db.pool()).await?;
         }
         "CreateCognitoAdmin" => {
             let username = sv(&input, "admin_username")?;
@@ -718,13 +930,22 @@ pub async fn run_step(d: &StepDeps, step: &str, mut input: Value) -> Result<Valu
             .await?;
             let id = match existing {
                 Some(u) => u["id"].as_i64().unwrap_or(0),
-                None => scoped(&ctx, "INSERT INTO users (tenant_id, branch_id, user, password, name, rol_id, status) VALUES (:tenant, 1, ?, ?, 'Gerente', 1, 'ACTIVO')")?
-                    .bind(username.as_str()).bind(sv(&input, "admin_password_hash")?).execute(d.db.pool()).await?.1 as i64,
+                None => scoped(&ctx, "INSERT INTO users (tenant_id, branch_id, user, password, name, rol_id, status) VALUES (:tenant, 1, ?, ?, ?, 1, 'ACTIVO')")?
+                    .bind(username.as_str()).bind(sv(&input, "admin_password_hash")?)
+                    .bind(input["admin_name"].as_str().unwrap_or("Gerente").to_string())
+                    .execute(d.db.pool()).await?.1 as i64,
             };
             // En Cognito el primer login usa el trigger de migración (valida contra el hash de la BD),
             // así no hace falta mover la contraseña en claro por el flujo.
             d.identity
-                .create_admin(&sv(&input, "slug")?, &username, tenant, id, "Gerente", "")
+                .create_admin(
+                    &sv(&input, "slug")?,
+                    &username,
+                    tenant,
+                    id,
+                    input["admin_name"].as_str().unwrap_or("Gerente"),
+                    "",
+                )
                 .await?;
             input["admin_user_id"] = json!(id);
         }
@@ -956,51 +1177,19 @@ pub struct CognitoIdentity {
 
 #[async_trait]
 impl Identity for CognitoIdentity {
+    /// No crea nada en Cognito. Un usuario creado aquí quedaría en FORCE_CHANGE_PASSWORD y sin
+    /// contraseña, y como ya existe, Cognito nunca invocaría el trigger de migración: el gerente
+    /// no podría entrar. El primer login lo hace `UserMigration_Authentication`, que valida contra
+    /// el hash bcrypt de la BD y fija los atributos (tenant, sucursal, rol). Ver ADR-0004.
     async fn create_admin(
         &self,
-        slug: &str,
-        username: &str,
-        tenant: TenantId,
-        user_id: i64,
-        name: &str,
+        _slug: &str,
+        _username: &str,
+        _tenant: TenantId,
+        _user_id: i64,
+        _name: &str,
         _password: &str,
     ) -> Result<()> {
-        use aws_sdk_cognitoidentityprovider::types::AttributeType;
-        let a = |n: &str, v: String| {
-            AttributeType::builder()
-                .name(n)
-                .value(v)
-                .build()
-                .expect("attr")
-        };
-        let full = format!("{slug}#{username}");
-        if self
-            .client
-            .admin_get_user()
-            .user_pool_id(&self.pool)
-            .username(&full)
-            .send()
-            .await
-            .is_ok()
-        {
-            return Ok(());
-        }
-        // Sin contraseña: el primer login la valida el trigger de migración contra la BD.
-        // Se crea el usuario solo para reservar el nombre y fijar atributos; si se prefiere que lo
-        // cree la migración, este paso puede omitirse (ver ADR-0004).
-        self.client
-            .admin_create_user()
-            .user_pool_id(&self.pool)
-            .username(&full)
-            .user_attributes(a("custom:tenant_id", tenant.to_string()))
-            .user_attributes(a("custom:branch_id", "1".into()))
-            .user_attributes(a("custom:role", Role::Manager.as_str().into()))
-            .user_attributes(a("custom:legacy_user_id", user_id.to_string()))
-            .user_attributes(a("name", name.to_string()))
-            .message_action(aws_sdk_cognitoidentityprovider::types::MessageActionType::Suppress)
-            .send()
-            .await
-            .map_err(|e| AppError::internal(format!("cognito: {e}")))?;
         Ok(())
     }
 

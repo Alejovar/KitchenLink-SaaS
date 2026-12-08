@@ -95,7 +95,7 @@
       faceapi.draw.drawFaceLandmarks(faceRegCanvas, resized);
 
       lastDescriptor = detection.descriptor;
-      setStatus('✓ Rostro detectado. Pulsa "Capturar Rostro".', '#27ae60');
+      setStatus('✓ Rostro detectado. Pulsa "Capturar Rostro": se tomarán 5 fotos con ángulos distintos.', '#27ae60');
     }, 800);
   }
 
@@ -135,8 +135,32 @@
     if (!targetUserId) return;
     if (!document.getElementById('faceConsent')?.checked) { setStatus('Debes aceptar el aviso de privacidad.', '#e74c3c'); return; }
 
-    setStatus('Guardando...', '#7f00ff');
     btnCapture.disabled = true;
+    // Varias muestras (frente, izquierda, derecha, barbilla arriba, frente): mejor reconocimiento
+    // con distinta postura y luz. face_capture.js comprueba la calidad de cada una.
+    if (faceRegInterval) { clearInterval(faceRegInterval); faceRegInterval = null; }
+    let descriptors;
+    try {
+      descriptors = await window.KLFace.captureSamples(faceRegVideo, {
+        onStatus: (text, cls) => setStatus(text, cls === 'warning' ? '#e67e22' : '#7f00ff'),
+        onDetection: (det) => {
+          faceRegCanvas.width  = faceRegVideo.videoWidth;
+          faceRegCanvas.height = faceRegVideo.videoHeight;
+          const ds = { width: faceRegVideo.videoWidth, height: faceRegVideo.videoHeight };
+          faceapi.matchDimensions(faceRegCanvas, ds);
+          const ctx = faceRegCanvas.getContext('2d');
+          ctx.clearRect(0, 0, faceRegCanvas.width, faceRegCanvas.height);
+          faceapi.draw.drawFaceLandmarks(faceRegCanvas, faceapi.resizeResults(det, ds));
+        },
+        shouldStop: () => !cameraStream,
+      });
+    } catch (e) {
+      setStatus('✗ ' + e.message, '#e74c3c');
+      btnCapture.disabled = false;
+      if (cameraStream) startPreviewLoop();
+      return;
+    }
+    setStatus('Guardando...', '#7f00ff');
 
     try {
       const res  = await fetch('/v1/attendance/face/enroll', {
@@ -144,7 +168,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           user_id:    targetUserId,
-          descriptor: Array.from(lastDescriptor),
+          descriptors,
           consent: { accepted: true, notice_version: "v0-draft" }
         })
       });
@@ -160,6 +184,7 @@
         }, 1200);
       } else {
         setStatus('✗ ' + data.message, '#e74c3c');
+        if (cameraStream) startPreviewLoop();
       }
     } catch (e) {
       setStatus('Error de conexión.', '#e74c3c');

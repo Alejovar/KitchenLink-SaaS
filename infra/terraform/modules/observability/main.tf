@@ -123,11 +123,12 @@ resource "aws_cloudwatch_metric_alarm" "dynamodb_throttles" {
   tags                = var.tags
 }
 resource "aws_cloudwatch_metric_alarm" "dlq" {
-  for_each            = toset(var.dlq_arns)
-  alarm_name          = "${var.prefix}-dlq-${substr(md5(each.key), 0, 8)}"
+  # count (no for_each): los ARN de las colas no se conocen hasta el apply, su cantidad sí.
+  count               = length(var.dlq_arns)
+  alarm_name          = "${var.prefix}-dlq-${count.index}"
   namespace           = "AWS/SQS"
   metric_name         = "ApproximateNumberOfMessagesVisible"
-  dimensions          = { QueueName = element(split(":", each.key), 5) }
+  dimensions          = { QueueName = element(split(":", var.dlq_arns[count.index]), 5) }
   statistic           = "Maximum"
   period              = 60
   evaluation_periods  = 1

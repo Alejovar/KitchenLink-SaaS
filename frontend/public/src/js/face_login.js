@@ -92,55 +92,71 @@ const escFaceLogin = window.KL.esc;
   // ──────────────────────────────────────────────
   // LOOP DE DETECCIÓN
   // ──────────────────────────────────────────────
-  function startScan() {
+  // Calidad, parpadeo y 3 cuadros (face_capture.js); el servidor vota entre los cuadros.
+  let scanning = false;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function drawLandmarks(detection) {
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const displaySize = { width: video.videoWidth, height: video.videoHeight };
+    faceapi.matchDimensions(canvas, displaySize);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    faceapi.draw.drawFaceLandmarks(canvas, faceapi.resizeResults(detection, displaySize));
+  }
+
+  async function startScan() {
+    if (scanning) return;
+    scanning = true;
     const wrapper = document.querySelector('.face-video-wrapper');
-    const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
-
-    scanInterval = setInterval(async () => {
-      if (isAuthenticating || !video.srcObject) return;
-
-      const detection = await faceapi
-        .detectSingleFace(video, opts)
-        .withFaceLandmarks(true)
-        .withFaceDescriptor();
-
-      if (!detection) {
-        setStatus('camera', 'Buscando rostro...', '');
-        wrapper?.classList.remove('scanning', 'success');
-        return;
+    try {
+      while (video.srcObject && !isAuthenticating) {
+        const pin = document.getElementById('facePin')?.value || '';
+        // Primero el PIN: así el parpadeo no se desperdicia.
+        if (pin.length < 4) { setStatus('key', 'Escribe tu PIN y mira a la cámara', ''); await sleep(400); continue; }
+        try {
+          wrapper?.classList.add('scanning');
+          const descriptors = await window.KLFace.capture(video, {
+            frames: 3,
+            liveness: true,
+            timeoutMs: 20000,
+            onStatus: (text, cls) => setStatus(cls === 'warning' ? 'exclamation-circle' : 'camera', text, cls),
+            onDetection: drawLandmarks,
+            shouldStop: () => !video.srcObject,
+          });
+          isAuthenticating = true;
+          if (await authenticateByFace(descriptors, pin)) return;
+        } catch (e) {
+          if (video.srcObject) faceError.textContent = e.message;
+        }
+        wrapper?.classList.remove('scanning');
+        await sleep(1500);
       }
-
-      // Dibujar landmarks en canvas
-      canvas.width  = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const displaySize = { width: video.videoWidth, height: video.videoHeight };
-      faceapi.matchDimensions(canvas, displaySize);
-      const resized = faceapi.resizeResults(detection, displaySize);
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      faceapi.draw.drawFaceLandmarks(canvas, resized);
-
-      clearInterval(scanInterval); scanInterval = null; isAuthenticating = true;
-      await authenticateByFace(Array.from(detection.descriptor));
-    }, SCAN_INTERVAL);
+    } finally { scanning = false; }
   }
 
   // ──────────────────────────────────────────────
   // AUTENTICACIÓN POR FACE → servidor
   // ──────────────────────────────────────────────
-  async function authenticateByFace(descriptor) {
-    const pin = document.getElementById('facePin')?.value;
-    if (!pin) { faceError.textContent = 'Ingresa tu PIN'; isAuthenticating = false; startScan(); return; }
+  /** true si inició sesión (redirige). Si falla, borra el PIN para no repetir un PIN equivocado. */
+  async function authenticateByFace(descriptors, pin) {
     try {
       const KL = await window.KL.ready;
       const c = await KL.config();
-      const res = await fetch('/v1/auth/face-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tenant: c.tenant_slug, descriptor, pin }) });
+      const res = await fetch('/v1/auth/face-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tenant: c.tenant_slug, descriptors, pin }) });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'Rostro o PIN no reconocido');
       KL.auth.saveSession(data);
       if (!/^\/(?!\/)/.test(data.redirect)) throw new Error('Destino de acceso inválido');
       location.href = data.redirect;
-    } catch (error) { faceError.textContent = error.message; isAuthenticating = false; startScan(); }
+      return true;
+    } catch (error) {
+      faceError.textContent = error.message;
+      const pinEl = document.getElementById('facePin');
+      if (pinEl) pinEl.value = '';
+      isAuthenticating = false;
+      return false;
+    }
   }
 
   // ──────────────────────────────────────────────

@@ -24,3 +24,7 @@ chrono.workspace = true
 chrono-tz = "0.10"
 lambda_http.workspace = true
 bcrypt = "0.17"
+kl-ddb.workspace = true
+
+[dev-dependencies]
+aws-sdk-dynamodb.workspace = true

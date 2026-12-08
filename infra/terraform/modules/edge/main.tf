@@ -22,7 +22,9 @@ variable "domain" {
   type = string
 }
 variable "hosted_zone_id" {
-  type = string
+  description = "Zona de Route 53. Vacío = el DNS vive fuera de AWS (p. ej. Cloudflare): usar el output dns_records."
+  type        = string
+  default     = ""
 }
 variable "legacy_php_origin" {
   type = string
@@ -168,14 +170,16 @@ resource "aws_lambda_permission" "http" {
   for_each      = toset(values(local.http_routes))
   statement_id  = "HttpApi${replace(each.key, "-", "")}"
   action        = "lambda:InvokeFunction"
-  function_name = var.lambda_arns[each.key]
+  function_name = trimsuffix(var.lambda_arns[each.key], ":live")
+  qualifier     = "live"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*"
 }
 resource "aws_lambda_permission" "http_authorizer" {
   statement_id  = "HttpApiAuthorizer"
   action        = "lambda:InvokeFunction"
-  function_name = var.lambda_arns["kl-authorizer"]
+  function_name = trimsuffix(var.lambda_arns["kl-authorizer"], ":live")
+  qualifier     = "live"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/authorizers/${aws_apigatewayv2_authorizer.http.id}"
 }
@@ -224,14 +228,16 @@ resource "aws_apigatewayv2_stage" "ws" {
 resource "aws_lambda_permission" "ws" {
   statement_id  = "WebSocketRoutes"
   action        = "lambda:InvokeFunction"
-  function_name = var.lambda_arns["kl-realtime-ws"]
+  function_name = trimsuffix(var.lambda_arns["kl-realtime-ws"], ":live")
+  qualifier     = "live"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.ws.execution_arn}/*/*"
 }
 resource "aws_lambda_permission" "ws_authorizer" {
   statement_id  = "WebSocketAuthorizer"
   action        = "lambda:InvokeFunction"
-  function_name = var.lambda_arns["kl-authorizer"]
+  function_name = trimsuffix(var.lambda_arns["kl-authorizer"], ":live")
+  qualifier     = "live"
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.ws.execution_arn}/authorizers/${aws_apigatewayv2_authorizer.ws.id}"
 }
@@ -334,12 +340,17 @@ resource "aws_wafv2_web_acl" "frontend" {
   tags = var.tags
 }
 
+locals {
+  use_route53 = var.domain != "" && var.hosted_zone_id != ""
+}
+
 resource "aws_acm_certificate" "frontend" {
-  count             = var.domain == "" ? 0 : 1
-  provider          = aws.us_east_1
-  domain_name       = "*.${var.domain}"
-  validation_method = "DNS"
-  tags              = var.tags
+  count                     = var.domain == "" ? 0 : 1
+  provider                  = aws.us_east_1
+  domain_name               = "*.${var.domain}"
+  subject_alternative_names = [var.domain]
+  validation_method         = "DNS"
+  tags                      = var.tags
 }
 resource "aws_acm_certificate" "api" {
   count             = var.domain == "" ? 0 : 1
@@ -354,7 +365,7 @@ resource "aws_acm_certificate" "ws" {
   tags              = var.tags
 }
 resource "aws_route53_record" "validation_frontend" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = tolist(aws_acm_certificate.frontend[0].domain_validation_options)[0].resource_record_name
   type    = tolist(aws_acm_certificate.frontend[0].domain_validation_options)[0].resource_record_type
@@ -362,7 +373,7 @@ resource "aws_route53_record" "validation_frontend" {
   records = [tolist(aws_acm_certificate.frontend[0].domain_validation_options)[0].resource_record_value]
 }
 resource "aws_route53_record" "validation_api" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = tolist(aws_acm_certificate.api[0].domain_validation_options)[0].resource_record_name
   type    = tolist(aws_acm_certificate.api[0].domain_validation_options)[0].resource_record_type
@@ -370,7 +381,7 @@ resource "aws_route53_record" "validation_api" {
   records = [tolist(aws_acm_certificate.api[0].domain_validation_options)[0].resource_record_value]
 }
 resource "aws_route53_record" "validation_ws" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = tolist(aws_acm_certificate.ws[0].domain_validation_options)[0].resource_record_name
   type    = tolist(aws_acm_certificate.ws[0].domain_validation_options)[0].resource_record_type
@@ -381,17 +392,17 @@ resource "aws_acm_certificate_validation" "frontend" {
   count                   = var.domain == "" ? 0 : 1
   provider                = aws.us_east_1
   certificate_arn         = aws_acm_certificate.frontend[0].arn
-  validation_record_fqdns = [aws_route53_record.validation_frontend[0].fqdn]
+  validation_record_fqdns = local.use_route53 ? aws_route53_record.validation_frontend[*].fqdn : null
 }
 resource "aws_acm_certificate_validation" "api" {
   count                   = var.domain == "" ? 0 : 1
   certificate_arn         = aws_acm_certificate.api[0].arn
-  validation_record_fqdns = [aws_route53_record.validation_api[0].fqdn]
+  validation_record_fqdns = local.use_route53 ? aws_route53_record.validation_api[*].fqdn : null
 }
 resource "aws_acm_certificate_validation" "ws" {
   count                   = var.domain == "" ? 0 : 1
   certificate_arn         = aws_acm_certificate.ws[0].arn
-  validation_record_fqdns = [aws_route53_record.validation_ws[0].fqdn]
+  validation_record_fqdns = local.use_route53 ? aws_route53_record.validation_ws[*].fqdn : null
 }
 
 # Políticas administradas de AWS (por nombre, no por id copiado a mano).
@@ -479,7 +490,7 @@ resource "aws_cloudfront_distribution" "frontend" {
   enabled             = true
   is_ipv6_enabled     = true
   default_root_object = "index.html"
-  aliases             = var.domain == "" ? [] : ["*.${var.domain}"]
+  aliases             = var.domain == "" ? [] : ["*.${var.domain}", var.domain]
   web_acl_id          = var.enable_waf ? aws_wafv2_web_acl.frontend[0].arn : null
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
@@ -535,16 +546,9 @@ resource "aws_cloudfront_distribution" "frontend" {
       function_arn = aws_cloudfront_function.rewrite.arn
     }
   }
-  custom_error_response {
-    error_code         = 403
-    response_code      = 200
-    response_page_path = "/index.html"
-  }
-  custom_error_response {
-    error_code         = 404
-    response_code      = 200
-    response_page_path = "/index.html"
-  }
+  # Sin custom_error_response: aplica a TODA la distribución (también /v1/* y /src/api/*) y
+  # convertía los 403/404 del API en index.html con 200, ocultando errores de autorización.
+  # El frontend no necesita respaldo SPA (router con hash + función rewrite para .php/.html).
   restrictions {
     geo_restriction {
       restriction_type = "none"
@@ -595,7 +599,7 @@ resource "aws_apigatewayv2_api_mapping" "ws" {
   domain_name = aws_apigatewayv2_domain_name.ws[0].id
 }
 resource "aws_route53_record" "frontend" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = "*.${var.domain}"
   type    = "A"
@@ -606,7 +610,7 @@ resource "aws_route53_record" "frontend" {
   }
 }
 resource "aws_route53_record" "api" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = "api-${var.cell}.${var.domain}"
   type    = "A"
@@ -617,7 +621,7 @@ resource "aws_route53_record" "api" {
   }
 }
 resource "aws_route53_record" "ws" {
-  count   = var.domain == "" ? 0 : 1
+  count   = local.use_route53 ? 1 : 0
   zone_id = var.hosted_zone_id
   name    = "ws-${var.cell}.${var.domain}"
   type    = "A"
@@ -647,4 +651,24 @@ output "frontend_domain" {
 }
 output "http_api_id" {
   value = aws_apigatewayv2_api.http.id
+}
+
+# Registros para un DNS externo (Cloudflare) cuando no hay zona de Route 53. Son DOS salidas a
+# propósito: la validación depende solo de los certificados; los destinos dependen de CloudFront y
+# API Gateway, que a su vez esperan la validación (una sola salida crearía un ciclo de espera).
+# Claves estáticas (conocidas en el plan); los valores pueden ser desconocidos hasta el apply.
+output "dns_validation_records" {
+  value = var.domain == "" ? {} : {
+    validation_frontend = { name = tolist(aws_acm_certificate.frontend[0].domain_validation_options)[0].resource_record_name, type = "CNAME", value = tolist(aws_acm_certificate.frontend[0].domain_validation_options)[0].resource_record_value }
+    validation_api      = { name = tolist(aws_acm_certificate.api[0].domain_validation_options)[0].resource_record_name, type = "CNAME", value = tolist(aws_acm_certificate.api[0].domain_validation_options)[0].resource_record_value }
+    validation_ws       = { name = tolist(aws_acm_certificate.ws[0].domain_validation_options)[0].resource_record_name, type = "CNAME", value = tolist(aws_acm_certificate.ws[0].domain_validation_options)[0].resource_record_value }
+  }
+}
+output "dns_records" {
+  value = var.domain == "" ? {} : {
+    frontend_wildcard = { name = "*.${var.domain}", type = "CNAME", value = aws_cloudfront_distribution.frontend.domain_name }
+    frontend_apex     = { name = var.domain, type = "CNAME", value = aws_cloudfront_distribution.frontend.domain_name }
+    api               = { name = "api-${var.cell}.${var.domain}", type = "CNAME", value = aws_apigatewayv2_domain_name.api[0].domain_name_configuration[0].target_domain_name }
+    ws                = { name = "ws-${var.cell}.${var.domain}", type = "CNAME", value = aws_apigatewayv2_domain_name.ws[0].domain_name_configuration[0].target_domain_name }
+  }
 }

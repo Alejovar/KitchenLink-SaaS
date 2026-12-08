@@ -18,6 +18,13 @@ resource "aws_budgets_budget" "monthly" {
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
 
+  # Con créditos promocionales el costo neto es $0: sin esto la alarma nunca sonaría
+  # aunque los créditos se estén consumiendo.
+  cost_types {
+    include_credit = false
+    include_refund = false
+  }
+
   dynamic "notification" {
     for_each = {
       actual_50    = ["ACTUAL", 50]

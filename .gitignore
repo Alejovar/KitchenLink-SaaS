@@ -20,3 +20,7 @@ infra/.tfcache/
 *.p12
 .idea/
 .vscode/
+*.tfvars
+!*.tfvars.example
+*.plan
+*.tfplan

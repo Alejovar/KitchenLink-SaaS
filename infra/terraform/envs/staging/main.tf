@@ -44,12 +44,17 @@ locals {
   common_env = {
     KL_ENV                      = local.env
     KL_CELL_ID                  = var.cell
+    KL_DOMAIN                   = var.domain
     KL_DB_SECRET_ARN            = module.cell.db_secret_arn
+    KL_DB_HOST                  = module.cell.db_endpoint
+    KL_DB_PORT                  = "3306"
+    KL_DB_NAME                  = "kitchenlink"
     KL_DDB_CONNECTIONS          = module.cell.tables.connections
     KL_DDB_SESSIONS             = module.cell.tables.sessions
     KL_DDB_IDEMPOTENCY          = module.cell.tables.idempotency
     KL_DDB_DIRECTORY            = module.cell.tables.directory
     KL_DDB_USAGE                = module.cell.tables.usage
+    KL_DDB_LEADS                = module.cell.tables.leads
     KL_EVENT_BUS                = "${local.prefix}-bus"
     KL_COGNITO_USER_POOL_ID     = module.cell.user_pool_id
     KL_COGNITO_CLIENT_ID        = module.cell.client_id
@@ -61,6 +66,7 @@ locals {
     KL_KMS_BIOMETRIC_KEY_ID     = module.cell.biometric_kms_arn
     KL_STRIPE_SECRET_ARN        = aws_secretsmanager_secret.stripe.arn
     KL_TENANT_PROVISION_SFN_ARN = module.cell.provision_arn
+    KL_TENANT_OFFBOARD_SFN_ARN  = module.cell.offboard_arn
     RUST_LOG                    = "info"
   }
   logs_policy        = [{ Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "arn:${data.aws_partition.current.partition}:logs:${var.region}:${local.account}:log-group:/aws/lambda/${local.prefix}-*:log-stream:*" }]
@@ -76,13 +82,13 @@ locals {
     kl-authorizer      = concat(local.directory_read, [{ Effect = "Allow", Action = "dynamodb:GetItem", Resource = module.cell.table_arns.sessions }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:UpdateItem"], Resource = module.cell.table_arns.usage }])
     kl-auth            = concat(local.db_policy, local.sessions_policy, local.directory_read, [{ Effect = "Allow", Action = ["cognito-idp:InitiateAuth", "cognito-idp:AdminInitiateAuth", "cognito-idp:AdminRespondToAuthChallenge", "cognito-idp:AdminGetUser", "cognito-idp:AdminCreateUser", "cognito-idp:AdminSetUserPassword", "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminDisableUser", "cognito-idp:AdminEnableUser", "cognito-idp:AdminUserGlobalSignOut"], Resource = module.cell.user_pool_arn }, { Effect = "Allow", Action = ["dynamodb:PutItem", "dynamodb:DeleteItem"], Resource = module.cell.table_arns.sessions }, { Effect = "Allow", Action = ["kms:Decrypt", "kms:GenerateDataKey"], Resource = module.cell.biometric_kms_arn }])
     kl-auth-triggers   = concat(local.db_policy, local.sessions_policy, local.directory_read, [{ Effect = "Allow", Action = ["dynamodb:DeleteItem"], Resource = module.cell.table_arns.sessions }])
-    kl-tenants         = concat(local.db_policy, local.event_policy, [{ Effect = "Allow", Action = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminGetUser", "cognito-idp:AdminDeleteUser"], Resource = module.cell.user_pool_arn }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem"], Resource = module.cell.table_arns.directory }, { Effect = "Allow", Action = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"], Resource = "${module.cell.bucket_arn}/*/exports/*" }, { Effect = "Allow", Action = "s3:PutObject", Resource = "${module.cell.audit_bucket_arn}/audit/*" }, { Effect = "Allow", Action = "kms:GenerateDataKey", Resource = module.cell.data_kms_arn }, { Effect = "Allow", Action = "states:StartExecution", Resource = [module.cell.provision_arn, module.cell.offboard_arn] }], var.enable_route53_tenant_records ? [{ Effect = "Allow", Action = "route53:ChangeResourceRecordSets", Resource = "arn:aws:route53:::hostedzone/${var.hosted_zone_id}" }] : [])
+    kl-tenants         = concat(local.db_policy, local.event_policy, [{ Effect = "Allow", Action = ["cognito-idp:AdminCreateUser", "cognito-idp:AdminUpdateUserAttributes", "cognito-idp:AdminGetUser", "cognito-idp:AdminDeleteUser", "cognito-idp:ListUsers"], Resource = module.cell.user_pool_arn }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem"], Resource = module.cell.table_arns.directory }, { Effect = "Allow", Action = "dynamodb:UpdateItem", Resource = module.cell.table_arns.usage }, { Effect = "Allow", Action = ["dynamodb:PutItem", "dynamodb:Query", "dynamodb:UpdateItem"], Resource = module.cell.table_arns.leads }, { Effect = "Allow", Action = ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"], Resource = "${module.cell.bucket_arn}/*/exports/*" }, { Effect = "Allow", Action = "s3:PutObject", Resource = "${module.cell.audit_bucket_arn}/audit/*" }, { Effect = "Allow", Action = "kms:GenerateDataKey", Resource = module.cell.data_kms_arn }, { Effect = "Allow", Action = "states:StartExecution", Resource = [module.cell.provision_arn, module.cell.offboard_arn] }], var.enable_route53_tenant_records ? [{ Effect = "Allow", Action = "route53:ChangeResourceRecordSets", Resource = "arn:aws:route53:::hostedzone/${var.hosted_zone_id}" }] : [])
     kl-orders          = concat(local.db_policy, local.event_policy, local.sessions_policy)
     kl-kitchen         = concat(local.db_policy, local.event_policy)
     kl-cashier         = concat(local.db_policy, local.event_policy)
     kl-inventory       = concat(local.db_policy, local.event_policy)
     kl-reservations    = concat(local.db_policy, local.event_policy)
-    kl-attendance      = concat(local.db_policy, [{ Effect = "Allow", Action = ["kms:Decrypt", "kms:GenerateDataKey"], Resource = module.cell.biometric_kms_arn }])
+    kl-attendance      = concat(local.db_policy, local.sessions_policy, local.directory_read, [{ Effect = "Allow", Action = ["kms:Decrypt", "kms:GenerateDataKey"], Resource = module.cell.biometric_kms_arn }, { Effect = "Allow", Action = "dynamodb:UpdateItem", Resource = module.cell.table_arns.usage }])
     kl-billing         = concat(local.db_policy, local.directory_read, [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.stripe.arn }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"], Resource = module.cell.table_arns.idempotency }])
     kl-realtime-ws     = concat(local.connections_policy, local.sessions_policy, local.ws_policy)
     kl-realtime-fanout = concat(local.connections_policy, local.ws_policy, local.sqs_fanout)
@@ -256,7 +262,8 @@ resource "aws_cloudwatch_event_target" "sweeper" {
 resource "aws_lambda_permission" "sweeper" {
   statement_id  = "EventBridgeOutbox"
   action        = "lambda:InvokeFunction"
-  function_name = module.compute.arns["kl-outbox-sweeper"]
+  function_name = trimsuffix(module.compute.arns["kl-outbox-sweeper"], ":live")
+  qualifier     = "live"
   principal     = "events.amazonaws.com"
   source_arn    = module.cell.sweeper_rule_arn
 }
@@ -286,7 +293,8 @@ resource "aws_lambda_permission" "scheduled" {
   for_each      = local.scheduled_tasks
   statement_id  = "EventBridge-${each.key}"
   action        = "lambda:InvokeFunction"
-  function_name = module.compute.arns[each.value.lambda]
+  function_name = trimsuffix(module.compute.arns[each.value.lambda], ":live")
+  qualifier     = "live"
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.scheduled[each.key].arn
 }

@@ -4,9 +4,11 @@
 //! |------------------------|--------------------------------------|-----|
 //! | `KL_DDB_SESSIONS`      | `USER#{tenant}#{user}`               | sesión única (`session_version`) |
 //! |                        | `OVR#{tenant}#{user}`                | autorización de gerente (TTL 5 min) |
+//! |                        | `KIOSK#{sha256(token)}` / `KIOSKVER#{tenant}` | dispositivos checador (modo kiosco) |
 //! | `KL_DDB_DIRECTORY`     | `SLUG#{slug}` / `TENANT#{id}`        | directorio de tenants (célula, estado, plan) |
 //! | `KL_DDB_USAGE`         | `RL#{tenant}#{ventana}`              | rate limit por tenant (TTL) |
 //! | `KL_DDB_CONNECTIONS`   | `{connectionId}` (GSI `topic-index`) | conexiones WebSocket (TTL) |
+//! | `KL_DDB_LEADS`         | `QUOTE` + sk `{id}`                  | cotizaciones de equipo (TTL 1 año) |
 //!
 //! En local se usa DynamoDB Local con `AWS_ENDPOINT_URL=http://127.0.0.1:38000`.
 
@@ -357,6 +359,37 @@ impl RateLimiter {
         Ok(Self::new(ddb, env_table("KL_DDB_USAGE")?))
     }
 
+    /// Contador genérico de ventana fija (`key` ya trae su prefijo, p. ej. `SIGNUP#ip#…`).
+    /// A diferencia de [`check`](Self::check), falla CERRADO: si DynamoDB no responde se niega,
+    /// porque se usa para proteger altas públicas (crean usuarios y datos).
+    pub async fn hit(&self, key: &str, window_secs: i64, max: i64) -> Result<()> {
+        let now = chrono::Utc::now().timestamp();
+        let window = now / window_secs;
+        let res = self
+            .ddb
+            .client
+            .update_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("{key}#{window}")))
+            .update_expression("ADD hits :one SET expires_at = :ttl")
+            .condition_expression("attribute_not_exists(hits) OR hits < :max")
+            .expression_attribute_values(":one", n(1))
+            .expression_attribute_values(":ttl", n((window + 2) * window_secs))
+            .expression_attribute_values(":max", n(max))
+            .send()
+            .await;
+        match res {
+            Ok(_) => Ok(()),
+            Err(e) => {
+                let svc = e.into_service_error();
+                if !svc.is_conditional_check_failed_exception() {
+                    tracing::warn!(error = %svc, "contador no disponible (fail-closed)");
+                }
+                Err(AppError::too_many_requests())
+            }
+        }
+    }
+
     /// `Ok(())` si se permite; `TooManyRequests` si se excedió.
     pub async fn check(&self, t: TenantId, plan: Plan) -> Result<()> {
         let lim = plan.limits();
@@ -567,6 +600,242 @@ pub fn meta_str(meta: &HashMap<String, AttributeValue>, k: &str) -> Option<Strin
 
 pub fn meta_num(meta: &HashMap<String, AttributeValue>, k: &str) -> Option<i64> {
     get_n(meta, k)
+}
+
+/// Dispositivos en modo kiosco (checador facial sin sesión de usuario). Tabla `sessions`.
+///
+/// El gerente activa un dispositivo y recibe un token aleatorio de 256 bits que se guarda solo en
+/// ese navegador; aquí se guarda su SHA-256. El token solo identifica tenant y sucursal para el
+/// checador: no da acceso a ninguna otra API. Caduca a los `ttl` segundos y se revoca en bloque
+/// subiendo la versión del tenant (`KIOSKVER#`).
+#[derive(Clone)]
+pub struct Kiosks {
+    ddb: Ddb,
+    table: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct KioskDevice {
+    pub tenant_id: TenantId,
+    pub branch_id: i64,
+    pub label: String,
+}
+
+pub fn kiosk_hash(token: &str) -> String {
+    use sha2::{Digest, Sha256};
+    hex::encode(Sha256::digest(token.as_bytes()))
+}
+
+impl Kiosks {
+    pub fn new(ddb: Ddb, table: String) -> Self {
+        Self { ddb, table }
+    }
+    pub fn from_env(ddb: Ddb) -> Result<Self> {
+        Ok(Self::new(ddb, env_table("KL_DDB_SESSIONS")?))
+    }
+
+    async fn version(&self, t: TenantId) -> Result<i64> {
+        let out = self
+            .ddb
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("KIOSKVER#{t}")))
+            .consistent_read(true)
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(out.item().and_then(|i| get_n(i, "ver")).unwrap_or(0))
+    }
+
+    /// Devuelve el token en claro (solo esta vez).
+    pub async fn activate(
+        &self,
+        t: TenantId,
+        branch_id: i64,
+        by_user: i64,
+        label: &str,
+        ttl_secs: i64,
+    ) -> Result<String> {
+        let token = hex::encode(rand::random::<[u8; 32]>());
+        let now = chrono::Utc::now().timestamp();
+        self.ddb
+            .client
+            .put_item()
+            .table_name(&self.table)
+            .item("pk", s(format!("KIOSK#{}", kiosk_hash(&token))))
+            .item("tenant_id", s(t.to_string()))
+            .item("branch_id", n(branch_id))
+            .item("ver", n(self.version(t).await?))
+            .item("label", s(label))
+            .item("created_by", n(by_user))
+            .item("created_at", n(now))
+            .item("expires_at", n(now + ttl_secs))
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(token)
+    }
+
+    /// `None` si el token no existe, caducó o fue revocado.
+    pub async fn resolve(&self, token: &str) -> Result<Option<KioskDevice>> {
+        if token.len() != 64 || !token.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Ok(None);
+        }
+        let out = self
+            .ddb
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("KIOSK#{}", kiosk_hash(token))))
+            .consistent_read(true)
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        let Some(it) = out.item() else {
+            return Ok(None);
+        };
+        let now = chrono::Utc::now().timestamp();
+        if get_n(it, "expires_at").unwrap_or(0) <= now {
+            return Ok(None);
+        }
+        let Some(t) = get_s(it, "tenant_id").and_then(|x| x.parse::<TenantId>().ok()) else {
+            return Ok(None);
+        };
+        if get_n(it, "ver").unwrap_or(-1) != self.version(t).await? {
+            return Ok(None);
+        }
+        Ok(Some(KioskDevice {
+            tenant_id: t,
+            branch_id: get_n(it, "branch_id").unwrap_or(1),
+            label: get_s(it, "label").unwrap_or_default(),
+        }))
+    }
+
+    pub async fn deactivate(&self, token: &str) -> Result<()> {
+        self.ddb
+            .client
+            .delete_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("KIOSK#{}", kiosk_hash(token))))
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(())
+    }
+
+    /// Invalida todos los kioscos del tenant.
+    pub async fn revoke_all(&self, t: TenantId) -> Result<()> {
+        self.ddb
+            .client
+            .update_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("KIOSKVER#{t}")))
+            .update_expression("ADD ver :one")
+            .expression_attribute_values(":one", n(1))
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(())
+    }
+}
+
+/// Solicitudes de cotización de equipo (tabla `leads`, pk `QUOTE`, sk = id ordenable por fecha).
+/// El documento se guarda como JSON en `doc`; `status` y `note` los edita la consola.
+#[derive(Clone)]
+pub struct Leads {
+    ddb: Ddb,
+    table: String,
+}
+
+pub const LEADS_PK: &str = "QUOTE";
+pub const LEADS_TTL_SECS: i64 = 365 * 86_400;
+
+impl Leads {
+    pub fn new(ddb: Ddb, table: String) -> Self {
+        Self { ddb, table }
+    }
+    pub fn from_env(ddb: Ddb) -> Result<Self> {
+        Ok(Self::new(ddb, env_table("KL_DDB_LEADS")?))
+    }
+
+    pub async fn put(&self, id: &str, status: &str, doc: &serde_json::Value) -> Result<()> {
+        let ttl = chrono::Utc::now().timestamp() + LEADS_TTL_SECS;
+        self.ddb
+            .client
+            .put_item()
+            .table_name(&self.table)
+            .item("pk", s(LEADS_PK))
+            .item("sk", s(id))
+            .item("status", s(status))
+            .item("doc", s(doc.to_string()))
+            .item("expires_at", n(ttl))
+            .condition_expression("attribute_not_exists(sk)")
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(())
+    }
+
+    /// Las más recientes primero.
+    pub async fn list(&self, limit: i32) -> Result<Vec<serde_json::Value>> {
+        let out = self
+            .ddb
+            .client
+            .query()
+            .table_name(&self.table)
+            .key_condition_expression("pk = :pk")
+            .expression_attribute_values(":pk", s(LEADS_PK))
+            .scan_index_forward(false)
+            .limit(limit)
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(out
+            .items()
+            .iter()
+            .map(|it| {
+                let mut v: serde_json::Value = get_s(it, "doc")
+                    .and_then(|d| serde_json::from_str(&d).ok())
+                    .unwrap_or_else(|| serde_json::json!({}));
+                v["id"] = get_s(it, "sk").unwrap_or_default().into();
+                v["status"] = get_s(it, "status").unwrap_or_default().into();
+                v["note"] = get_s(it, "note").unwrap_or_default().into();
+                v["updated_at"] = get_s(it, "updated_at").unwrap_or_default().into();
+                v
+            })
+            .collect())
+    }
+
+    /// `false` si la cotización no existe.
+    pub async fn set_status(&self, id: &str, status: &str, note: &str) -> Result<bool> {
+        let res = self
+            .ddb
+            .client
+            .update_item()
+            .table_name(&self.table)
+            .key("pk", s(LEADS_PK))
+            .key("sk", s(id))
+            .update_expression("SET #st = :st, note = :note, updated_at = :now")
+            .condition_expression("attribute_exists(sk)")
+            .expression_attribute_names("#st", "status")
+            .expression_attribute_values(":st", s(status))
+            .expression_attribute_values(":note", s(note))
+            .expression_attribute_values(":now", s(chrono::Utc::now().to_rfc3339()))
+            .send()
+            .await;
+        match res {
+            Ok(_) => Ok(true),
+            Err(e) => {
+                let svc = e.into_service_error();
+                if svc.is_conditional_check_failed_exception() {
+                    Ok(false)
+                } else {
+                    Err(ddb_err(svc))
+                }
+            }
+        }
+    }
 }
 
 #[cfg(test)]

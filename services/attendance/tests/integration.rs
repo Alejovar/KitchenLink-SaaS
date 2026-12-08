@@ -54,6 +54,7 @@ async fn checador_flow() {
     let r = kl_attendance::router(kl_attendance::AppState {
         db: db.clone(),
         faces: FaceStore::new(db.clone(), Box::new(LocalKeys::new(&[3u8; 32]))),
+        kiosk: None,
     });
     let ctx = kl_db::TenantCtx::system(A.parse().unwrap(), BranchId(1), "test");
     kl_db::scoped(
@@ -182,4 +183,276 @@ async fn checador_flow() {
         .status,
         401
     );
+}
+
+fn ddb(ep: &str) -> kl_ddb::Ddb {
+    let conf = aws_sdk_dynamodb::Config::builder()
+        .behavior_version(aws_sdk_dynamodb::config::BehaviorVersion::latest())
+        .region(aws_sdk_dynamodb::config::Region::new("mx-central-1"))
+        .endpoint_url(ep)
+        .credentials_provider(aws_sdk_dynamodb::config::Credentials::new(
+            "local", "local", None, None, "t",
+        ))
+        .build();
+    kl_ddb::Ddb {
+        client: aws_sdk_dynamodb::Client::from_conf(conf),
+    }
+}
+
+/// Checador sin sesión: manual con usuario/contraseña y facial con token de kiosco.
+#[tokio::test]
+async fn kiosk_and_public_manual() {
+    let (Ok(url), Ok(ep)) = (
+        std::env::var("KL_TEST_DATABASE_URL"),
+        std::env::var("KL_TEST_DDB_ENDPOINT"),
+    ) else {
+        return;
+    };
+    let db = kl_db::Db::connect(&url).await.unwrap();
+    let d = ddb(&ep);
+    // Contadores de intentos de esta ventana (para poder repetir la prueba).
+    let w = chrono::Utc::now().timestamp() / 600;
+    for k in [
+        "ATTMAN#USER#demo#barra",
+        "ATTMAN#USER#demo#nadie",
+        "ATTMAN#IP#unknown",
+    ] {
+        d.client
+            .delete_item()
+            .table_name("kl-local-usage")
+            .key(
+                "pk",
+                aws_sdk_dynamodb::types::AttributeValue::S(format!("{k}#{w}")),
+            )
+            .send()
+            .await
+            .unwrap();
+    }
+    let r = kl_attendance::router(kl_attendance::AppState {
+        db: db.clone(),
+        faces: FaceStore::new(db.clone(), Box::new(LocalKeys::new(&[3u8; 32]))),
+        kiosk: Some(kl_attendance::kiosk::KioskDeps {
+            directory: std::sync::Arc::new(kl_ddb::Directory::new(
+                d.clone(),
+                "kl-local-directory".into(),
+            )),
+            kiosks: kl_ddb::Kiosks::new(d.clone(), "kl-local-sessions".into()),
+            limiter: kl_ddb::RateLimiter::new(d.clone(), "kl-local-usage".into()),
+        }),
+    });
+    let ctx = kl_db::TenantCtx::system(A.parse().unwrap(), BranchId(1), "test");
+    kl_db::scoped(
+        &ctx,
+        "DELETE FROM attendance_records WHERE tenant_id = :tenant AND user_id IN (5, 6)",
+    )
+    .unwrap()
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let anon = HashMap::new;
+    let mgr = || who(1, Role::Manager, Plan::Pro);
+    let kiosk_call = |method: &str, path: &str, body: Value, token: Option<&str>| {
+        let mut headers: HashMap<String, String> =
+            [("content-type".to_string(), "application/json".to_string())].into();
+        if let Some(t) = token {
+            headers.insert("x-kiosk-token".into(), t.into());
+        }
+        HttpRequest {
+            method: method.into(),
+            path: path.into(),
+            headers,
+            body: (!body.is_null()).then(|| body.to_string().into_bytes()),
+            ..Default::default()
+        }
+    };
+
+    // Manual sin sesión: el restaurante sale del subdominio y el empleado de su contraseña.
+    let manual = |user: &str, pw: &str, kind: &str| json!({"tenant": "demo", "username": user, "password": pw, "type": kind, "comment": "kiosco"});
+    let bad = call(
+        &r,
+        anon(),
+        "POST",
+        "/v1/attendance/kiosk/record",
+        manual("barra", "mala", "ENTRADA"),
+    )
+    .await;
+    assert_eq!(bad.status, 401);
+    let unknown = call(
+        &r,
+        anon(),
+        "POST",
+        "/v1/attendance/kiosk/record",
+        manual("nadie", "test1234", "ENTRADA"),
+    )
+    .await;
+    assert_eq!(unknown.status, 401);
+    let ok = call(
+        &r,
+        anon(),
+        "POST",
+        "/v1/attendance/kiosk/record",
+        manual("barra", "test1234", "ENTRADA"),
+    )
+    .await;
+    assert_eq!(ok.status, 200, "{}", ok.body);
+    assert_eq!(ok.json()["user_id"], 5);
+    assert_eq!(ok.json()["method"], "MANUAL");
+    let twice = call(
+        &r,
+        anon(),
+        "POST",
+        "/v1/attendance/kiosk/record",
+        manual("barra", "test1234", "ENTRADA"),
+    )
+    .await;
+    assert_eq!(twice.json()["code"], "ALREADY_IN");
+    let mut plat = manual("ops", "x", "ENTRADA");
+    plat["tenant"] = json!("platform");
+    assert_eq!(
+        call(&r, anon(), "POST", "/v1/attendance/kiosk/record", plat)
+            .await
+            .status,
+        401
+    );
+
+    // Facial sin token: no hay identificación anónima.
+    let face: Vec<f64> = (0..128)
+        .map(|i| ((i as f64) * 0.53 + 2.0).cos() * 0.2)
+        .collect();
+    let no_token = r
+        .handle(kiosk_call(
+            "POST",
+            "/v1/attendance/kiosk/face",
+            json!({"descriptor": face, "type": "ENTRADA"}),
+            None,
+        ))
+        .await;
+    assert_eq!(no_token.status, 401);
+
+    // Solo el gerente activa, y solo con un plan que incluya reconocimiento facial.
+    assert_eq!(
+        call(
+            &r,
+            who(2, Role::Waiter, Plan::Pro),
+            "POST",
+            "/v1/attendance/kiosk/activate",
+            json!({})
+        )
+        .await
+        .status,
+        403
+    );
+    assert_ne!(
+        call(
+            &r,
+            who(1, Role::Manager, Plan::Starter),
+            "POST",
+            "/v1/attendance/kiosk/activate",
+            json!({})
+        )
+        .await
+        .status,
+        201
+    );
+    let act = call(
+        &r,
+        mgr(),
+        "POST",
+        "/v1/attendance/kiosk/activate",
+        json!({"label": "Tablet entrada"}),
+    )
+    .await;
+    assert_eq!(act.status, 201, "{}", act.body);
+    let token = act.json()["token"].as_str().unwrap().to_string();
+    let st = r
+        .handle(kiosk_call(
+            "GET",
+            "/v1/attendance/kiosk/status",
+            Value::Null,
+            Some(&token),
+        ))
+        .await
+        .json();
+    assert_eq!(
+        (st["active"].as_bool(), st["label"].as_str()),
+        (Some(true), Some("Tablet entrada"))
+    );
+
+    // Enrolar a "caja" (6) con varias muestras y checar con el token usando varios cuadros.
+    call(&r, mgr(), "DELETE", "/v1/attendance/face/6", Value::Null).await;
+    let shift = |d: f64| face.iter().map(|x| x + d).collect::<Vec<f64>>();
+    let other: Vec<f64> = (0..128)
+        .map(|i| ((i as f64) * 0.91 + 5.0).sin() * 0.2)
+        .collect();
+    let mixed = call(&r, mgr(), "POST", "/v1/attendance/face/enroll",
+        json!({"user_id": 6, "descriptors": [face, other], "consent": {"accepted": true, "notice_version": "v0-draft"}})).await;
+    assert_eq!(
+        mixed.status, 400,
+        "muestras de dos personas: {}",
+        mixed.body
+    );
+    let en = call(&r, mgr(), "POST", "/v1/attendance/face/enroll",
+        json!({"user_id": 6, "descriptors": [face, shift(0.004), shift(-0.004)], "consent": {"accepted": true, "notice_version": "v0-draft"}})).await;
+    assert_eq!(en.status, 200, "{}", en.body);
+    assert_eq!(en.json()["samples"], 3);
+    // Cuadros que no coinciden con nadie no alcanzan mayoría.
+    let weak = r
+        .handle(kiosk_call(
+            "POST",
+            "/v1/attendance/kiosk/face",
+            json!({"descriptors": [shift(0.002), other, other], "type": "ENTRADA"}),
+            Some(&token),
+        ))
+        .await;
+    assert_eq!(weak.status, 401, "{}", weak.body);
+    let hit = r
+        .handle(kiosk_call(
+            "POST",
+            "/v1/attendance/kiosk/face",
+            json!({"descriptors": [shift(0.002), shift(-0.001), face], "type": "ENTRADA"}),
+            Some(&token),
+        ))
+        .await;
+    assert_eq!(hit.status, 200, "{}", hit.body);
+    assert_eq!(
+        (
+            hit.json()["user_id"].as_i64(),
+            hit.json()["method"].as_str()
+        ),
+        (Some(6), Some("FACIAL"))
+    );
+
+    // Revocar todos: el token deja de servir.
+    assert_eq!(
+        call(
+            &r,
+            mgr(),
+            "POST",
+            "/v1/attendance/kiosk/revoke-all",
+            json!({})
+        )
+        .await
+        .status,
+        200
+    );
+    let st = r
+        .handle(kiosk_call(
+            "GET",
+            "/v1/attendance/kiosk/status",
+            Value::Null,
+            Some(&token),
+        ))
+        .await
+        .json();
+    assert_eq!(st["active"], false);
+    let after = r
+        .handle(kiosk_call(
+            "POST",
+            "/v1/attendance/kiosk/face",
+            json!({"descriptor": face, "type": "SALIDA"}),
+            Some(&token),
+        ))
+        .await;
+    assert_eq!(after.status, 401);
+    call(&r, mgr(), "DELETE", "/v1/attendance/face/6", Value::Null).await;
 }

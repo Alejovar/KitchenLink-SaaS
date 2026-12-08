@@ -429,6 +429,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     db.clone(),
                     Box::new(kl_biometric::store::LocalKeys::from_env()?),
                 ),
+                kiosk: Some(kl_attendance::kiosk::KioskDeps {
+                    directory: directory.clone(),
+                    kiosks: kl_ddb::Kiosks::new(d.clone(), "kl-local-sessions".into()),
+                    limiter: kl_ddb::RateLimiter::new(d.clone(), "kl-local-usage".into()),
+                }),
             }),
         ),
         svc(
@@ -456,6 +461,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 identity: Arc::new(kl_tenants::NoIdentity),
                 store: store.clone(),
                 events: events.clone(),
+                signup_limiter: Arc::new(kl_tenants::NoSignupLimit),
+                quotes: Arc::new(kl_tenants::quotes::MemoryQuotes::default()),
             }),
         ),
         svc(

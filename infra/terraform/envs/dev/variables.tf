@@ -28,8 +28,14 @@ variable "notification_email" {
   type = string
 }
 variable "min_acu" {
-  type    = number
-  default = 0.5
+  description = "0 = Aurora se pausa sin uso (dev). La primera conexión tras la pausa tarda ~15 s."
+  type        = number
+  default     = 0
+}
+variable "endpoint_az_count" {
+  description = "Zonas con endpoints de interfaz; dev usa 1 para reducir costo."
+  type        = number
+  default     = 1
 }
 variable "max_acu" {
   type    = number
@@ -40,8 +46,10 @@ variable "enable_rds_proxy" {
   default = false
 }
 variable "interface_endpoints" {
-  type    = set(string)
-  default = ["secretsmanager", "kms"]
+  type = set(string)
+  # Servicios que llaman las Lambdas dentro de la VPC (no hay NAT): secretos/KMS (kl-db, biometría),
+  # EventBridge (outbox), SQS (reportes), Cognito (auth/tenants) y Step Functions (tenants).
+  default = ["secretsmanager", "kms", "events", "sqs", "cognito-idp", "states"]
 }
 variable "lambda_artifacts_dir" {
   type    = string
@@ -149,4 +157,14 @@ variable "audit_retention_days" {
   description = "Retención Object Lock de la auditoría. Placeholder: confirmar plazo legal/fiscal."
   type        = number
   default     = 30
+}
+variable "cloudflare_zone_id" {
+  description = "Zone ID de Cloudflare (no es secreto). Vacío = sin registros DNS gestionados."
+  type        = string
+  default     = ""
+}
+variable "dns_manage_apex" {
+  description = "true = el dominio raíz apunta a CloudFront (reemplaza lo que haya ahí)."
+  type        = bool
+  default     = false
 }

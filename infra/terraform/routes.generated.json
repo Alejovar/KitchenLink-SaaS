@@ -2,6 +2,7 @@
   "extra_public_routes": {
     "GET /config.json": "kl-directory",
     "GET /v1/attendance/health": "kl-attendance",
+    "GET /v1/attendance/kiosk/status": "kl-attendance",
     "GET /v1/auth/health": "kl-auth",
     "GET /v1/billing/health": "kl-billing",
     "GET /v1/cashier/health": "kl-cashier",
@@ -13,10 +14,19 @@
     "GET /v1/reports/health": "kl-reports-api",
     "GET /v1/reservations/health": "kl-reservations",
     "GET /v1/tenants/health": "kl-tenants",
+    "GET /v1/tenants/quotes/catalog": "kl-tenants",
+    "GET /v1/tenants/signup/check": "kl-tenants",
+    "GET /v1/tenants/signup/plans": "kl-tenants",
+    "GET /v1/tenants/signup/status": "kl-tenants",
+    "POST /v1/attendance/kiosk/deactivate": "kl-attendance",
+    "POST /v1/attendance/kiosk/face": "kl-attendance",
+    "POST /v1/attendance/kiosk/record": "kl-attendance",
     "POST /v1/auth/face-login": "kl-auth",
     "POST /v1/auth/login": "kl-auth",
     "POST /v1/auth/refresh": "kl-auth",
-    "POST /v1/billing/stripe/webhook": "kl-billing"
+    "POST /v1/billing/stripe/webhook": "kl-billing",
+    "POST /v1/tenants/quotes/requests": "kl-tenants",
+    "POST /v1/tenants/signup": "kl-tenants"
   },
   "migrated_legacy_routes": {
     "ANY /src/api/add_reservation.php": "kl-reservations",
@@ -151,6 +161,7 @@
     "GET /v1/reservations/{id}": "kl-reservations",
     "GET /v1/tenants": "kl-tenants",
     "GET /v1/tenants/metrics": "kl-tenants",
+    "GET /v1/tenants/quotes/requests": "kl-tenants",
     "GET /v1/tenants/{id}": "kl-tenants",
     "GET /v1/tenants/{id}/audit": "kl-tenants",
     "GET /v1/tenants/{id}/flags": "kl-tenants",
@@ -158,6 +169,8 @@
     "POST /v1/attendance/face/enroll": "kl-attendance",
     "POST /v1/attendance/face/legacy": "kl-attendance",
     "POST /v1/attendance/face/match": "kl-attendance",
+    "POST /v1/attendance/kiosk/activate": "kl-attendance",
+    "POST /v1/attendance/kiosk/revoke-all": "kl-attendance",
     "POST /v1/attendance/record": "kl-attendance",
     "POST /v1/auth/logout": "kl-auth",
     "POST /v1/auth/users": "kl-auth",
@@ -205,6 +218,7 @@
     "POST /v1/tenants/{id}/plan": "kl-tenants",
     "POST /v1/tenants/{id}/reactivate": "kl-tenants",
     "POST /v1/tenants/{id}/suspend": "kl-tenants",
+    "PUT /v1/tenants/quotes/requests/{qid}": "kl-tenants",
     "PUT /v1/tenants/{id}/flags": "kl-tenants"
   }
 }

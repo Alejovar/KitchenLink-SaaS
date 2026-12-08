@@ -13,6 +13,11 @@ variable "azs" {
 variable "interface_endpoints" {
   type = set(string)
 }
+variable "endpoint_az_count" {
+  description = "Zonas con endpoint de interfaz (cobro por hora y zona). 0 = todas."
+  type        = number
+  default     = 0
+}
 variable "tags" {
   type = map(string)
 }
@@ -72,7 +77,7 @@ resource "aws_vpc_endpoint" "interface" {
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.region}.${each.key}"
   vpc_endpoint_type   = "Interface"
-  subnet_ids          = aws_subnet.private[*].id
+  subnet_ids          = var.endpoint_az_count > 0 ? slice(aws_subnet.private[*].id, 0, var.endpoint_az_count) : aws_subnet.private[*].id
   security_group_ids  = [aws_security_group.endpoints.id]
   private_dns_enabled = true
   tags                = merge(var.tags, { Name = "${var.prefix}-${each.key}-endpoint" })

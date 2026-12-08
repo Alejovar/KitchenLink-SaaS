@@ -1,5 +1,5 @@
 // KitchenLink · Consola de plataforma (superadmin).
-// Rutas: #/overview · #/tenants · #/tenants/{id}[/{tab}] · #/activity
+// Rutas: #/overview · #/tenants · #/tenants/{id}[/{tab}] · #/quotes · #/activity
 import {
   h, clear, icon, toast, modal, runBusy, menu, debounce, slugify, randomPassword, skeleton, empty, errorBox,
   downloadText, badge, planBadge, fmtDate, fmtDateTime, fmtRelative, fmtNum, fmtMoney, parseDate,
@@ -65,6 +65,7 @@ function shell() {
         h('div', { class: 'nav-label' }, 'General'),
         navItem('#/overview', 'grid', 'Resumen'),
         navItem('#/tenants', 'building', 'Clientes', 'navTenants'),
+        navItem('#/quotes', 'csv', 'Cotizaciones', 'navQuotes'),
         navItem('#/activity', 'activity', 'Actividad')),
       h('div', { class: 'side-foot' },
         h('div', { class: 'avatar' }, initials),
@@ -749,6 +750,98 @@ async function activityView(view) {
   } catch (e) { view.lastChild.replaceWith(errorBox(e, () => activityView(view))); }
 }
 
+// ── Vista: cotizaciones de equipo (landing /equipo/) ─────────────────────────────────────
+const QUOTE_STATUS = {
+  NEW: ['Nueva', 'info'],
+  CONTACTED: ['Contactado', 'warn'],
+  WON: ['Ganada', 'ok'],
+  LOST: ['Perdida', 'muted'],
+};
+const KIT_LABEL = { basico: 'Kit Básico', completo: 'Kit Completo', cadena: 'Kit Cadena', personalizado: 'Personalizado' };
+
+async function quotesView(view) {
+  setCrumbs('Plataforma', 'Cotizaciones');
+  const filter = h('select', { class: 'select', id: 'qStatus', 'aria-label': 'Filtrar por estado' },
+    h('option', { value: '' }, 'Todos los estados'),
+    Object.entries(QUOTE_STATUS).map(([k, v]) => h('option', { value: k, selected: k === state.quoteFilter }, v[0])));
+  const body = h('div', {}, skeleton(5));
+  const counter = h('span', {});
+  clear(view,
+    h('div', { class: 'page-head' },
+      h('div', {}, h('h1', {}, 'Cotizaciones de equipo'), h('p', {}, 'Solicitudes enviadas desde kitchenlink.site/equipo. Totales estimados con IVA (precios de referencia).'))),
+    h('section', { class: 'card' },
+      h('div', { class: 'toolbar' }, filter, h('div', { style: { flex: '1' } }),
+        h('button', { class: 'icon-btn', title: 'Actualizar', 'aria-label': 'Actualizar', onclick: e => runBusy(e.currentTarget, load) }, icon('refresh', 16))),
+      body,
+      h('div', { class: 'table-foot' }, counter)));
+
+  let all = [];
+  const render = () => {
+    const rows = all.filter(q => !state.quoteFilter || q.status === state.quoteFilter);
+    counter.textContent = `${fmtNum(rows.length)} de ${fmtNum(all.length)} solicitudes`;
+    if (!all.length) return clear(body, empty('Aún no hay solicitudes', 'Cuando alguien pida una cotización desde la landing aparecerá aquí.'));
+    if (!rows.length) return clear(body, empty('Sin resultados', 'Ninguna solicitud tiene ese estado.'));
+    clear(body, h('div', { class: 'table-wrap' }, h('table', { class: 'data', id: 'quotesTable' },
+      h('thead', {}, h('tr', {}, ['Negocio', 'Estado', 'Paquete', 'Sucursales', 'Total estimado', 'Recibida'].map((c, i) =>
+        h('th', { scope: 'col', class: i >= 3 && i <= 4 ? 'num' : '' }, c)))),
+      h('tbody', {}, rows.map(q => h('tr', { class: 'clickable', dataset: { id: q.id }, onclick: () => quoteDialog(q, load) },
+        h('td', {}, h('div', { class: 'cell-main' }, h('div', {}, h('strong', {}, q.business || '—'),
+          h('span', {}, [q.name, q.email, q.city].filter(Boolean).join(' · '))))),
+        h('td', {}, badge(QUOTE_STATUS, q.status)),
+        h('td', {}, KIT_LABEL[q.kit] || q.kit || '—'),
+        h('td', { class: 'num' }, fmtNum(q.config?.branches ?? 1)),
+        h('td', { class: 'num' }, fmtMoney0(q.total_mxn || 0)),
+        h('td', { title: fmtDateTime(q.created_at) }, fmtRelative(q.created_at))))))));
+  };
+  async function load() {
+    try { all = (await api('/tenants/quotes/requests')).quotes || []; render(); }
+    catch (e) { clear(body, errorBox(e, load)); }
+  }
+  filter.addEventListener('change', () => { state.quoteFilter = filter.value; render(); });
+  await load();
+}
+
+function quoteDialog(q, after) {
+  const c = q.config || {};
+  const status = h('select', { class: 'select', id: 'qdStatus' },
+    Object.entries(QUOTE_STATUS).map(([k, v]) => h('option', { value: k, selected: k === q.status }, v[0])));
+  const note = h('textarea', { class: 'input', id: 'qdNote', maxlength: 500, placeholder: 'Ej. Se envió cotización formal por correo' });
+  note.value = q.note || '';
+  const kv = (k, v) => h('div', { class: 'kv' }, h('span', { class: 'muted' }, k), h('strong', {}, v || '—'));
+  const mail = q.email ? h('a', { href: `mailto:${q.email}?subject=${encodeURIComponent('Cotización de equipo KitchenLink')}` }, q.email) : '—';
+  modal({
+    title: q.business || 'Cotización',
+    subtitle: `${KIT_LABEL[q.kit] || q.kit || ''} · recibida ${fmtDateTime(q.created_at)}`,
+    size: 'lg',
+    body: [
+      h('div', { class: 'kv-grid' },
+        kv('Contacto', q.name), h('div', { class: 'kv' }, h('span', { class: 'muted' }, 'Correo'), h('strong', {}, mail)),
+        kv('Teléfono', q.phone), kv('Ciudad', q.city),
+        kv('Por sucursal', `${c.waiters ?? 0} meseros · ${c.kitchen ?? 0} cocina · ${c.bar ?? 0} barra · ${c.registers ?? 0} caja(s)`),
+        kv('Sucursales', String(c.branches ?? 1))),
+      q.comments ? h('p', { class: 'quote-comments' }, q.comments) : null,
+      h('div', { class: 'table-wrap' }, h('table', { class: 'data' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Pieza'), h('th', { class: 'num' }, 'Cant.'), h('th', { class: 'num' }, 'Unitario'), h('th', { class: 'num' }, 'Importe'))),
+        h('tbody', {}, (q.lines || []).map(l => h('tr', {},
+          h('td', {}, h('div', { class: 'cell-main' }, h('div', {}, h('strong', {}, l.name), h('span', {}, l.model)))),
+          h('td', { class: 'num' }, fmtNum(l.qty)), h('td', { class: 'num' }, fmtMoney0(l.unit_mxn)), h('td', { class: 'num' }, fmtMoney0(l.total_mxn))))),
+        h('tfoot', {}, h('tr', {}, h('th', { colspan: 3 }, `Total estimado con IVA (rango ${fmtMoney0(q.range_mxn?.[0] || 0)} – ${fmtMoney0(q.range_mxn?.[1] || 0)})`),
+          h('th', { class: 'num' }, fmtMoney0(q.total_mxn || 0)))))),
+      h('p', { class: 'muted' }, `Precios de referencia consultados el ${q.prices_checked_on || '—'}.`),
+      field('Estado', status), field('Nota interna', note),
+    ],
+    actions: [
+      { label: 'Cerrar', close: true },
+      { label: 'Guardar', tone: 'primary', id: 'qdSave', onClick: async close => {
+        await api(`/tenants/quotes/requests/${encodeURIComponent(q.id)}`, { method: 'PUT', body: { status: status.value, note: note.value.trim() } });
+        close();
+        toast('Cotización actualizada');
+        await after();
+      } },
+    ],
+  });
+}
+
 // ── Enrutador ────────────────────────────────────────────────────────────────────────────
 function route() {
   const view = document.getElementById('view');
@@ -762,6 +855,7 @@ function route() {
   if (m) return tenantDetail(view, m[1].toLowerCase(), m[2]);
   if (section === 'tenants') return tenantsView(view);
   if (section === 'activity') return activityView(view);
+  if (section === 'quotes') return quotesView(view);
   if (section !== 'overview') { location.hash = '#/overview'; return; }
   return overview(view);
 }

@@ -23,6 +23,13 @@ pub const DIM: usize = 128;
 pub const DEFAULT_THRESHOLD: f32 = 0.5;
 /// Margen mínimo entre el mejor y el segundo mejor candidato para evitar confusiones.
 pub const DEFAULT_MARGIN: f32 = 0.05;
+/// Muestras por empleado (ángulos/luz distintos). 7 × 512 B + 16 B de etiqueta caben en
+/// `face_templates.ciphertext varbinary(4096)`: no requiere cambio de esquema.
+pub const MAX_SAMPLES: usize = 7;
+/// Cuadros por intento de identificación (votación).
+pub const MAX_FRAMES: usize = 5;
+/// Las muestras de un enrolamiento deben parecerse entre sí (misma persona).
+pub const ENROLL_CONSISTENCY: f32 = 0.6;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Descriptor(pub [f32; DIM]);
@@ -46,6 +53,24 @@ impl Descriptor {
             return Err(AppError::bad_request("Descriptor facial inválido."));
         }
         Ok(Self(out))
+    }
+
+    /// `descriptors: [[..], ..]` (nuevo) o `descriptor: [..]` (un solo cuadro, compatibilidad).
+    pub fn many_from_request(
+        descriptors: Option<&serde_json::Value>,
+        descriptor: Option<&serde_json::Value>,
+        max: usize,
+    ) -> Result<Vec<Self>> {
+        let out: Vec<Self> = match descriptors.and_then(|v| v.as_array()) {
+            Some(list) => list.iter().map(Self::from_json).collect::<Result<_>>()?,
+            None => vec![Self::from_json(
+                descriptor.unwrap_or(&serde_json::Value::Null),
+            )?],
+        };
+        if out.is_empty() || out.len() > max {
+            return Err(AppError::bad_request("Descriptor facial inválido."));
+        }
+        Ok(out)
     }
 
     pub fn from_json(v: &serde_json::Value) -> Result<Self> {
@@ -124,6 +149,56 @@ pub fn best_match(
     }
 }
 
+/// Varios cuadros del mismo intento: cada uno vota con `best_match` contra la galería (que puede
+/// tener varias muestras por empleado). Se acepta solo si una mayoría estricta de cuadros elige al
+/// mismo empleado y ningún cuadro elige a otro; si hay desacuerdo o empate se pide reintentar.
+pub fn vote(
+    probes: &[Descriptor],
+    gallery: &[(i64, Descriptor)],
+    threshold: f32,
+    margin: f32,
+) -> MatchResult {
+    let results: Vec<MatchResult> = probes
+        .iter()
+        .map(|p| best_match(p, gallery, threshold, margin))
+        .collect();
+    let mut users: Vec<(i64, f32)> = results
+        .iter()
+        .filter_map(|r| match r {
+            MatchResult::Match { user_id, distance } => Some((*user_id, *distance)),
+            _ => None,
+        })
+        .collect();
+    if users.is_empty() {
+        return if results.contains(&MatchResult::Ambiguous) {
+            MatchResult::Ambiguous
+        } else {
+            MatchResult::NoMatch
+        };
+    }
+    let first = users[0].0;
+    if users.iter().any(|(u, _)| *u != first) {
+        return MatchResult::Ambiguous;
+    }
+    if users.len() * 2 <= probes.len() {
+        return MatchResult::NoMatch;
+    }
+    users.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    MatchResult::Match {
+        user_id: first,
+        distance: users[users.len() / 2].1,
+    }
+}
+
+/// ¿Las muestras de un enrolamiento son de la misma persona?
+pub fn consistent(samples: &[Descriptor], max_distance: f32) -> bool {
+    samples.iter().enumerate().all(|(i, a)| {
+        samples[i + 1..]
+            .iter()
+            .all(|b| a.distance(b) <= max_distance)
+    })
+}
+
 /// Plantilla cifrada.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sealed {
@@ -137,6 +212,22 @@ fn aad(tenant: &str, user_id: i64) -> Vec<u8> {
 }
 
 pub fn seal(key: &[u8; 32], tenant: &str, user_id: i64, d: &Descriptor) -> Result<Sealed> {
+    seal_many(key, tenant, user_id, std::slice::from_ref(d))
+}
+
+/// Cifra 1..=MAX_SAMPLES descriptores concatenados en una sola plantilla.
+pub fn seal_many(
+    key: &[u8; 32],
+    tenant: &str,
+    user_id: i64,
+    samples: &[Descriptor],
+) -> Result<Sealed> {
+    if samples.is_empty() || samples.len() > MAX_SAMPLES {
+        return Err(AppError::bad_request(
+            "Número de muestras faciales inválido.",
+        ));
+    }
+    let msg: Vec<u8> = samples.iter().flat_map(|d| d.to_bytes()).collect();
     let cipher =
         Aes256Gcm::new_from_slice(key).map_err(|_| AppError::internal("llave inválida"))?;
     let mut nonce = [0u8; 12];
@@ -145,7 +236,7 @@ pub fn seal(key: &[u8; 32], tenant: &str, user_id: i64, d: &Descriptor) -> Resul
         .encrypt(
             &Nonce::from(nonce),
             Payload {
-                msg: &d.to_bytes(),
+                msg: &msg,
                 aad: &aad(tenant, user_id),
             },
         )
@@ -156,7 +247,8 @@ pub fn seal(key: &[u8; 32], tenant: &str, user_id: i64, d: &Descriptor) -> Resul
     })
 }
 
-pub fn open(key: &[u8; 32], tenant: &str, user_id: i64, s: &Sealed) -> Result<Descriptor> {
+/// Descifra la plantilla: una o varias muestras (las antiguas tienen una).
+pub fn open(key: &[u8; 32], tenant: &str, user_id: i64, s: &Sealed) -> Result<Vec<Descriptor>> {
     if s.nonce.len() != 12 {
         return Err(AppError::internal("nonce inválido"));
     }
@@ -173,7 +265,12 @@ pub fn open(key: &[u8; 32], tenant: &str, user_id: i64, s: &Sealed) -> Result<De
             },
         )
         .map_err(|_| AppError::internal("plantilla no descifrable (llave o datos alterados)"))?;
-    Descriptor::from_bytes(&pt)
+    if pt.is_empty() || pt.len() % (DIM * 4) != 0 || pt.len() / (DIM * 4) > MAX_SAMPLES {
+        return Err(AppError::internal("plantilla corrupta"));
+    }
+    pt.chunks_exact(DIM * 4)
+        .map(Descriptor::from_bytes)
+        .collect()
 }
 
 #[cfg(test)]
@@ -242,12 +339,73 @@ mod tests {
         let key = [7u8; 32];
         let d = desc(2.0);
         let s = seal(&key, "t1", 5, &d).unwrap();
-        assert_eq!(open(&key, "t1", 5, &s).unwrap(), d);
+        assert_eq!(open(&key, "t1", 5, &s).unwrap(), vec![d.clone()]);
         // Atada a tenant y usuario: no se puede reutilizar para otro.
         assert!(open(&key, "t1", 6, &s).is_err());
         assert!(open(&key, "t2", 5, &s).is_err());
         assert!(open(&[8u8; 32], "t1", 5, &s).is_err());
         // Nonce aleatorio: dos cifrados del mismo descriptor difieren.
         assert_ne!(seal(&key, "t1", 5, &d).unwrap().ciphertext, s.ciphertext);
+    }
+
+    #[test]
+    fn multiple_samples_roundtrip() {
+        let key = [9u8; 32];
+        let samples = vec![desc(1.0), nudge(&desc(1.0), 0.01), nudge(&desc(1.0), -0.01)];
+        let s = seal_many(&key, "t1", 5, &samples).unwrap();
+        assert!(s.ciphertext.len() <= 4096);
+        assert_eq!(open(&key, "t1", 5, &s).unwrap(), samples);
+        let max = vec![desc(1.0); MAX_SAMPLES];
+        assert!(seal_many(&key, "t1", 5, &max).unwrap().ciphertext.len() <= 4096);
+        assert!(seal_many(&key, "t1", 5, &vec![desc(1.0); MAX_SAMPLES + 1]).is_err());
+        assert!(seal_many(&key, "t1", 5, &[]).is_err());
+    }
+
+    #[test]
+    fn voting_across_frames() {
+        let a = desc(1.0);
+        let b = desc(4.0);
+        let gallery = vec![(1, a.clone()), (1, nudge(&a, 0.02)), (2, b.clone())];
+        let t = DEFAULT_THRESHOLD;
+        let m = DEFAULT_MARGIN;
+        // 3 de 3 cuadros coinciden.
+        let ok = vote(
+            &[nudge(&a, 0.01), a.clone(), nudge(&a, -0.01)],
+            &gallery,
+            t,
+            m,
+        );
+        assert!(matches!(ok, MatchResult::Match { user_id: 1, .. }));
+        // 2 de 3 (uno sin cara reconocible) siguen siendo mayoría.
+        let far = desc(9.0);
+        assert!(matches!(
+            vote(&[a.clone(), far.clone(), a.clone()], &gallery, t, m),
+            MatchResult::Match { user_id: 1, .. }
+        ));
+        // 1 de 3 no alcanza.
+        assert_eq!(
+            vote(&[a.clone(), far.clone(), far.clone()], &gallery, t, m),
+            MatchResult::NoMatch
+        );
+        // Cuadros que eligen personas distintas: no se decide.
+        assert_eq!(
+            vote(&[a.clone(), b.clone(), a.clone()], &gallery, t, m),
+            MatchResult::Ambiguous
+        );
+        // Un cuadro equivale a best_match.
+        assert!(matches!(
+            vote(std::slice::from_ref(&b), &gallery, t, m),
+            MatchResult::Match { user_id: 2, .. }
+        ));
+    }
+
+    #[test]
+    fn enrollment_consistency() {
+        let a = desc(1.0);
+        assert!(consistent(
+            &[a.clone(), nudge(&a, 0.01)],
+            ENROLL_CONSISTENCY
+        ));
+        assert!(!consistent(&[a.clone(), desc(4.0)], ENROLL_CONSISTENCY));
     }
 }

@@ -2188,6 +2188,7 @@ dependencies = [
 name = "kl-attendance"
 version = "0.1.0"
 dependencies = [
+ "aws-sdk-dynamodb",
  "bcrypt",
  "chrono",
  "chrono-tz",
@@ -2195,6 +2196,7 @@ dependencies = [
  "kl-biometric",
  "kl-core",
  "kl-db",
+ "kl-ddb",
  "kl-http",
  "kl-obs",
  "lambda_http",
@@ -2364,9 +2366,12 @@ dependencies = [
  "aws-config",
  "aws-sdk-dynamodb",
  "chrono",
+ "hex",
  "kl-core",
+ "rand 0.9.5",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "tokio",
  "tracing",
 ]

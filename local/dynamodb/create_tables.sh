@@ -19,6 +19,9 @@ mk --table-name kl-local-directory --attribute-definitions AttributeName=pk,Attr
   --key-schema AttributeName=pk,KeyType=HASH --billing-mode PAY_PER_REQUEST
 mk --table-name kl-local-usage --attribute-definitions AttributeName=pk,AttributeType=S \
   --key-schema AttributeName=pk,KeyType=HASH --billing-mode PAY_PER_REQUEST
+mk --table-name kl-local-leads \
+  --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S \
+  --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE --billing-mode PAY_PER_REQUEST
 
 # Directorio de tenants del seed (slug → tenant, célula, estado, plan).
 put() { aws dynamodb put-item $EP --table-name kl-local-directory --item "$1" >/dev/null; }

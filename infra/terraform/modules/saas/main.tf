@@ -214,7 +214,8 @@ resource "aws_lambda_permission" "cognito_triggers" {
   count         = var.enable_cognito_triggers ? 1 : 0
   statement_id  = "AllowCognitoTriggers"
   action        = "lambda:InvokeFunction"
-  function_name = var.auth_lambda_arn
+  function_name = trimsuffix(var.auth_lambda_arn, ":live")
+  qualifier     = "live"
   principal     = "cognito-idp.amazonaws.com"
   source_arn    = aws_cognito_user_pool.main.arn
 }

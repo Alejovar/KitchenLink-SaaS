@@ -29,7 +29,11 @@ pub async fn face_login(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let tenant = r.str("tenant").unwrap_or_default();
     let pin = r.str("pin").unwrap_or_default();
     let ip = r.source_ip.clone().unwrap_or_default();
-    let probe = Descriptor::from_json(r.field("descriptor").unwrap_or(&serde_json::Value::Null))?;
+    let probe = Descriptor::many_from_request(
+        r.field("descriptors"),
+        r.field("descriptor"),
+        kl_biometric::MAX_FRAMES,
+    )?;
     if pin.len() < 4 || pin.len() > 12 || !pin.chars().all(|c| c.is_ascii_digit()) {
         return Err(AppError::bad_request("PIN inválido."));
     }
@@ -43,7 +47,7 @@ pub async fn face_login(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let ctx = TenantCtx::system(entry.tenant_id, BranchId(branch), "face-login");
     let attempt_key = format!("face:{ip}");
 
-    let user_id = match face.store.identify(&ctx, &probe).await? {
+    let user_id = match face.store.identify_frames(&ctx, &probe).await? {
         MatchResult::Match { user_id, distance } => {
             tracing::info!(user_id, distance, "rostro identificado");
             user_id

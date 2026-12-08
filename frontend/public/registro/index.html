@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crea tu restaurante · KitchenLink</title>
+  <meta name="description" content="Crea tu restaurante en KitchenLink y pruébalo gratis 14 días, sin tarjeta.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/src/images/logos/KitchenLink_logo.png" type="image/png">
+  <link rel="stylesheet" href="/landing/site.css">
+  <script type="module" src="/registro/registro.js"></script>
+</head>
+<body>
+  <div class="signup">
+    <aside class="signup-aside">
+      <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg></span>KitchenLink</a>
+      <h1>Tu restaurante en línea en 2 minutos.</h1>
+      <p>Prueba todas las funciones con tu equipo durante 14 días. Sin tarjeta y sin compromiso.</p>
+      <ul class="perks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Tu propia dirección: <b>tu-restaurante.kitchenlink.site</b></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>10 mesas y categorías de cocina y barra listas</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Comandas, cocina, barra y caja en tiempo real</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Elige tu plan al terminar la prueba</li>
+      </ul>
+    </aside>
+
+    <main class="signup-main">
+      <form class="form" id="signupForm" novalidate>
+        <h2>Crea tu restaurante</h2>
+        <p class="sub">¿Ya tienes cuenta? Entra desde la dirección de tu restaurante.</p>
+        <div class="alert alert-err" id="formError" role="alert" hidden></div>
+
+        <div class="field">
+          <label for="restaurant">Nombre del restaurante</label>
+          <input class="input" id="restaurant" name="restaurant_name" maxlength="150" autocomplete="organization" placeholder="Ej. La Fonda de Rosa" required>
+        </div>
+
+        <div class="field">
+          <label for="slug">Dirección de tu restaurante</label>
+          <div class="slug">
+            <input class="input" id="slug" name="slug" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="la-fonda-de-rosa" required>
+            <span class="suffix">.kitchenlink.site</span>
+          </div>
+          <div class="hint" id="slugHint" aria-live="polite">Solo minúsculas, números y guiones (3 a 40).</div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="owner">Tu nombre</label>
+            <input class="input" id="owner" name="owner_name" maxlength="100" autocomplete="name" placeholder="Rosa Pérez" required>
+          </div>
+          <div class="field">
+            <label for="email">Correo</label>
+            <input class="input" id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="rosa@correo.com" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña del gerente</label>
+          <input class="input" id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+          <div class="hint">Con ella entrarás como <b>gerente</b> y podrás dar de alta a tu equipo.</div>
+        </div>
+
+        <fieldset class="field" aria-describedby="planHint">
+          <legend class="sr-only">Plan que te interesa</legend>
+          <label>¿Qué plan te interesa al terminar la prueba?</label>
+          <div class="choice">
+            <input type="radio" name="plan_interest" id="pStarter" value="starter"><label for="pStarter">Esencial<small>1 sucursal</small></label>
+            <input type="radio" name="plan_interest" id="pPro" value="pro" checked><label for="pPro">Pro<small>Hasta 3 sucursales</small></label>
+            <input type="radio" name="plan_interest" id="pEnt" value="enterprise"><label for="pEnt">Cadena<small>4 o más</small></label>
+          </div>
+          <div class="hint" id="planHint">La prueba incluye todo; no se te cobrará nada al crearla.</div>
+        </fieldset>
+
+        <div class="hp" aria-hidden="true">
+          <label for="website">No llenar este campo</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="terms"><input type="checkbox" id="terms" name="accept_terms" required>
+          <span>Acepto los <a href="/legal/terminos.html" target="_blank" rel="noopener">términos de servicio</a> y el <a href="/legal/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>.</span></label>
+
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="submitBtn">Crear mi restaurante</button>
+      </form>
+
+      <div class="form done" id="progress" hidden>
+        <div class="big"><div class="spinner"></div></div>
+        <h2>Estamos preparando tu restaurante…</h2>
+        <p class="sub" id="progressText">Creando mesas, categorías del menú y tu usuario de gerente. Toma unos segundos.</p>
+      </div>
+
+      <div class="form done" id="ready" hidden>
+        <div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h2>¡Listo! Tu restaurante ya está en línea</h2>
+        <p class="sub">Guarda estos datos para entrar:</p>
+        <div class="creds">
+          <div><span>Dirección</span><code id="readyUrl"></code></div>
+          <div><span>Usuario</span><code>gerente</code></div>
+          <div><span>Contraseña</span><span>la que acabas de crear</span></div>
+        </div>
+        <a class="btn btn-primary btn-lg btn-block" id="readyLink" href="/">Entrar a mi restaurante</a>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

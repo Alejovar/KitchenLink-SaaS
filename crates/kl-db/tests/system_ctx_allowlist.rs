@@ -20,6 +20,9 @@ const ALLOWED: &[&str] = &[
     "services/tenants/src/lib.rs",
     // Webhook de Stripe (firma verificada) y tarea de gracia.
     "services/billing/src/lib.rs",
+    // Checador sin sesión (ADR-0022): el tenant sale del directorio (slug + contraseña bcrypt del
+    // empleado) o de un token de kiosco emitido por un gerente; nunca del cuerpo de la petición.
+    "services/attendance/src/kiosk.rs",
     // Barrido del outbox (sistema).
     "crates/kl-events/src/lib.rs",
 ];

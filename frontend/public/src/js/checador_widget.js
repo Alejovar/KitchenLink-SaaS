@@ -26,6 +26,11 @@ const esc = window.KL.esc;
   let currentRecognizedUserId = null;
   let lastHistoryLoadedUserId = null;
   let lastInsertedAttendanceRecord = null;
+  // Modo kiosco: token que el gerente emite para ESTE dispositivo (solo sirve para checar).
+  const KIOSK_KEY = 'kl_kiosk_token';
+  let kioskActive = false;
+  const hasManagerSession = () => !!(window.KL.user && window.KL.user.role === 'manager');
+  const faceAllowed = () => hasManagerSession() || kioskActive;
 
   // ── REFERENCIAS DOM ───────────────────────────
   const container     = document.getElementById('container');
@@ -236,54 +241,55 @@ const esc = window.KL.esc;
   }
 
   // ── SCAN LOOP ─────────────────────────────────
-  function startScan() {
+  // Calidad, parpadeo y 3 cuadros (face_capture.js); el servidor vota entre los cuadros.
+  let scanning = false;
+  function drawLandmarks(detection) {
+    const video  = document.getElementById('checadorVideo');
+    const canvas = document.getElementById('checadorCanvas');
+    if (!video || !canvas) return;
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ds = { width: video.videoWidth, height: video.videoHeight };
+    faceapi.matchDimensions(canvas, ds);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    faceapi.draw.drawFaceLandmarks(canvas, faceapi.resizeResults(detection, ds));
+  }
+
+  async function startScan() {
     const video    = document.getElementById('checadorVideo');
-    const canvas   = document.getElementById('checadorCanvas');
     const statusEl = document.getElementById('checadorStatus');
     const wrapper  = document.getElementById('checadorVideoWrapper');
-
-    if (!video || !canvas) return;
-    const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 });
-
-    scanInterval = setInterval(async () => {
-      if (isProcessing || !cameraStream) return;
-
-      const detection = await faceapi
-        .detectSingleFace(video, opts)
-        .withFaceLandmarks(true)
-        .withFaceDescriptor();
-
-      if (!detection) {
-        currentRecognizedUserId = null;
-        setStatus(statusEl, 'camera', 'Buscando rostro...', '');
-        wrapper?.classList.remove('scanning', 'success');
-        return;
-      }
-
-      // Dibujar landmarks
-      canvas.width  = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ds = { width: video.videoWidth, height: video.videoHeight };
-      faceapi.matchDimensions(canvas, ds);
-      const resized = faceapi.resizeResults(detection, ds);
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      faceapi.draw.drawFaceLandmarks(canvas, resized);
-
-      if (!currentActionType) return;
-      if (!window.KL.user || !['manager', 'kiosk'].includes(window.KL.user.role)) {
-        showResult('Se requiere una sesión de kiosco o gerente.', false); return;
-      }
-      clearInterval(scanInterval); scanInterval = null; isProcessing = true;
-      try {
-        const res = await fetch('/v1/attendance/face/match', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ descriptor: Array.from(detection.descriptor), type: currentActionType }) });
-        const data = await res.json();
-        if (!res.ok || !data.success) throw new Error(data.message || 'No se reconoció el rostro');
-        showResult(`✓ ${data.type || currentActionType} registrada para ${data.user_name || data.name}`, true);
-        fillAndPrintTicket(data);
-        currentTicketData = data;
-      } catch (error) { showResult(error.message, false); }
-      finally { isProcessing = false; currentActionType = null; }
-    }, SCAN_INTERVAL);
+    if (!video || scanning || !currentActionType) return;
+    if (!faceAllowed()) {
+      showResult('Este dispositivo no está activado como checador. Usa usuario y contraseña.', false); return;
+    }
+    scanning = true; isProcessing = true;
+    wrapper?.classList.add('scanning');
+    try {
+      const descriptors = await window.KLFace.capture(video, {
+        frames: 3,
+        liveness: true,
+        onStatus: (text, cls) => setStatus(statusEl, cls === 'warning' ? 'exclamation-circle' : 'camera', text, cls),
+        onDetection: drawLandmarks,
+        shouldStop: () => !cameraStream || !facialMode,
+      });
+      const viaKiosk = !hasManagerSession();
+      const faceHeaders = { 'Content-Type': 'application/json' };
+      if (viaKiosk) faceHeaders['X-Kiosk-Token'] = localStorage.getItem(KIOSK_KEY) || '';
+      const res = await fetch(viaKiosk ? '/v1/attendance/kiosk/face' : '/v1/attendance/face/match', { method: 'POST', headers: faceHeaders, body: JSON.stringify({ descriptors, type: currentActionType }) });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'No se reconoció el rostro');
+      showResult(`✓ ${data.type || currentActionType} registrada para ${data.user_name || data.name}`, true);
+      wrapper?.classList.add('success');
+      fillAndPrintTicket(data);
+      currentTicketData = data;
+    } catch (error) { showResult(error.message, false); }
+    finally {
+      scanning = false; isProcessing = false; currentActionType = null;
+      wrapper?.classList.remove('scanning');
+      setTimeout(() => wrapper?.classList.remove('success'), 2000);
+      if (cameraStream) setStatus(statusEl, 'camera', 'Listo. Presiona ENTRADA o SALIDA', '');
+    }
   }
 
   // ── ENVIAR ASISTENCIA ─────────────────────────
@@ -291,16 +297,14 @@ const esc = window.KL.esc;
     const comment = (document.getElementById('chkComment')?.value || '').trim().slice(0, 60);
     const type    = currentActionType;
 
-    const body = { type, method, comment };
-    if (method === 'FACIAL') {
-      body.user_id = user_id;
-    } else {
-      body.username = username;
-      body.password = password;
-    }
+    // Solo manual: el facial se identifica en el servidor (startScan). El restaurante sale del
+    // subdominio; el empleado se identifica con su propio usuario y contraseña (sin sesión).
+    const cfg = await window.KL.config().catch(() => ({}));
+    const tenant = cfg.tenant_slug || location.hostname.split('.')[0];
+    const body = { type, method: 'MANUAL', comment, tenant, username, password };
 
     try {
-      const res  = await fetch('/src/api/attendance/record_attendance.php', {
+      const res  = await fetch('/v1/attendance/kiosk/record', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
@@ -369,6 +373,8 @@ const esc = window.KL.esc;
     const dateTo   = document.getElementById('histDateTo')?.value   || '';
 
     if (!el || !userId) return;
+    // Sin sesión (tablet del checador) no se consulta el historial: solo se ve el último registro.
+    if (!window.KL.user) return;
     el.innerHTML = '<p style="font-size:11px;color:#aaa;text-align:center;">Cargando...</p>';
 
     let url = `/src/api/attendance/get_attendance.php?user_id=${userId}`;
@@ -555,10 +561,28 @@ const esc = window.KL.esc;
       } catch (e) { console.warn('[Checador] Modelos no disponibles'); }
     }
 
-    if (!window.KL.user || !['manager', 'kiosk'].includes(window.KL.user.role)) { showResult('Se requiere una sesión de kiosco o gerente.', false); return; }
+    // ¿Este dispositivo puede usar reconocimiento facial? (sesión de gerente o token de kiosco)
+    const token = localStorage.getItem(KIOSK_KEY);
+    if (!hasManagerSession() && token) {
+      try {
+        const r = await fetch('/v1/attendance/kiosk/status', { headers: { 'X-Kiosk-Token': token }, cache: 'no-store' });
+        kioskActive = !!(await r.json()).active;
+      } catch { kioskActive = false; }
+      if (!kioskActive) localStorage.removeItem(KIOSK_KEY);
+    }
+    const subtitle = document.querySelector('.checador-subtitle');
+    if (!faceAllowed()) {
+      if (subtitle) subtitle.textContent = 'Registra tu entrada o salida con tu usuario y contraseña. El reconocimiento facial se habilita cuando el gerente activa este dispositivo como checador.';
+      const sw = document.getElementById('chkModeSwitch');
+      if (sw) sw.style.display = 'none';
+      const hist = document.getElementById('chkHistorial');
+      if (hist) hist.innerHTML = '<p style="font-size:11px;color:#aaa;text-align:center;">Tu historial completo está en tu sesión de KitchenLink.</p>';
+    } else if (kioskActive && subtitle) {
+      subtitle.textContent = 'Dispositivo checador activo. Mira la cámara y presiona ENTRADA o SALIDA, o usa tu usuario y contraseña.';
+    }
 
     // Iniciar cámara
-    const cameraOk = await startChecadorCamera();
+    const cameraOk = faceAllowed() ? await startChecadorCamera() : false;
     const statusEl = document.getElementById('checadorStatus');
 
     if (!cameraOk) {
@@ -609,7 +633,7 @@ const esc = window.KL.esc;
 
     if (facialMode) {
       if (!cameraStream) { showResult('Cámara no disponible. Usa modo manual.', false); return; }
-      if (!scanInterval) startScan();
+      startScan();
     } else {
       // Manual
       const username = document.getElementById('chkUser')?.value?.trim();

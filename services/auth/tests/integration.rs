@@ -269,7 +269,7 @@ async fn face_login_requires_pin_and_plan() {
         .enroll(
             &ctx,
             1,
-            &kl_biometric::Descriptor::from_slice(&face).unwrap(),
+            &[kl_biometric::Descriptor::from_slice(&face).unwrap()],
             "v0-draft",
             1,
         )

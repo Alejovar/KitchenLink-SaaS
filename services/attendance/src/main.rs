@@ -11,5 +11,16 @@ async fn main() -> Result<(), lambda_http::Error> {
         Box::new(KmsKeys::from_env().await?)
     };
     let faces = FaceStore::new(db.clone(), keys);
-    kl_http::run(router(AppState { db, faces })).await
+    let ddb = kl_ddb::Ddb::from_env().await;
+    let kiosk = kl_attendance::kiosk::KioskDeps {
+        directory: std::sync::Arc::new(kl_ddb::Directory::from_env(ddb.clone())?),
+        kiosks: kl_ddb::Kiosks::from_env(ddb.clone())?,
+        limiter: kl_ddb::RateLimiter::from_env(ddb)?,
+    };
+    kl_http::run(router(AppState {
+        db,
+        faces,
+        kiosk: Some(kiosk),
+    }))
+    .await
 }

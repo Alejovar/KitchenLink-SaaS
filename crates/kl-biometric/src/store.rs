@@ -9,7 +9,8 @@
 //! - Local: HMAC-SHA256(llave maestra de desarrollo, tenant) — `KL_LOCAL_BIOMETRIC_KEY` (hex 64).
 
 use crate::{
-    DEFAULT_MARGIN, DEFAULT_THRESHOLD, Descriptor, MatchResult, Sealed, best_match, open, seal,
+    DEFAULT_MARGIN, DEFAULT_THRESHOLD, Descriptor, ENROLL_CONSISTENCY, MatchResult, Sealed,
+    consistent, open, seal_many, vote,
 };
 use async_trait::async_trait;
 use hmac::{Hmac, Mac};
@@ -236,6 +237,15 @@ impl FaceStore {
 
     /// Identifica a un empleado ACTIVO del tenant/sucursal con consentimiento vigente.
     pub async fn identify(&self, ctx: &TenantCtx, probe: &Descriptor) -> Result<MatchResult> {
+        self.identify_frames(ctx, std::slice::from_ref(probe)).await
+    }
+
+    /// Igual que `identify`, con varios cuadros del mismo intento (votación, ver `vote`).
+    pub async fn identify_frames(
+        &self,
+        ctx: &TenantCtx,
+        probes: &[Descriptor],
+    ) -> Result<MatchResult> {
         let rows = scoped(
             ctx,
             "SELECT f.user_id, f.ciphertext, f.nonce, f.key_version FROM face_templates f \
@@ -259,13 +269,13 @@ impl FaceStore {
                 nonce: get(&r, "nonce")?,
             };
             match open(&key, &tenant, user_id, &sealed) {
-                Ok(d) => gallery.push((user_id, d)),
+                Ok(samples) => gallery.extend(samples.into_iter().map(|d| (user_id, d))),
                 Err(e) => {
                     tracing::error!(user_id, error = %e, "plantilla no descifrable; se omite")
                 }
             }
         }
-        Ok(best_match(probe, &gallery, self.threshold, DEFAULT_MARGIN))
+        Ok(vote(probes, &gallery, self.threshold, DEFAULT_MARGIN))
     }
 
     /// Registra/reemplaza la plantilla de un empleado con su consentimiento.
@@ -273,12 +283,17 @@ impl FaceStore {
         &self,
         ctx: &TenantCtx,
         user_id: i64,
-        d: &Descriptor,
+        samples: &[Descriptor],
         notice_version: &str,
         recorded_by: i64,
     ) -> Result<()> {
         let (version, key) = self.keys.current(&self.db, ctx).await?;
-        let sealed = seal(&key, &ctx.tenant_id().to_string(), user_id, d)?;
+        if !consistent(samples, ENROLL_CONSISTENCY) {
+            return Err(AppError::bad_request(
+                "Las muestras no parecen de la misma persona. Repite la captura con una sola persona frente a la cámara.",
+            ));
+        }
+        let sealed = seal_many(&key, &ctx.tenant_id().to_string(), user_id, samples)?;
         let mut tx = self.db.begin().await?;
         let exists = scoped(
             ctx,
@@ -325,7 +340,7 @@ impl FaceStore {
             kl_db::audit::AuditAction::FaceEnrolled,
             "user",
             user_id,
-            serde_json::json!({"notice_version": notice_version, "key_version": version}),
+            serde_json::json!({"notice_version": notice_version, "key_version": version, "samples": samples.len()}),
         )
         .await?;
         kl_db::commit(tx).await

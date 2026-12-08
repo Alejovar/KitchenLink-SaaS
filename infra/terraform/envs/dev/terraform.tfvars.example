@@ -1,9 +1,10 @@
 # Copiar a terraform.tfvars; nunca guardar secretos reales.
 availability_zones   = ["mx-central-1a", "mx-central-1b"]
-monthly_budget_usd   = 100
+monthly_budget_usd   = 50
 notification_email   = "billing@example.invalid"
 domain               = ""
-hosted_zone_id       = ""
+hosted_zone_id       = ""   # vacío si el DNS está en Cloudflare
+cloudflare_zone_id   = ""   # Cloudflare → dominio → Overview → Zone ID
 legacy_php_origin    = ""
 migrated_legacy_routes = {
   "POST /src/api/orders/lock_table.php" = "kl-orders"

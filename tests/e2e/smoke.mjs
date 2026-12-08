@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3000";
-const WS = BASE.replace(/^http/, "ws") + "/ws";
+const WS = process.env.WS ?? BASE.replace(/^http/, "ws") + "/ws"; // AWS: wss://ws-<celda>.<dominio>
 const TABLE = 900 + Math.floor(Math.random() * 90);
 
 async function api(path, { token, method = "GET", body, idem } = {}) {
@@ -19,7 +19,7 @@ async function api(path, { token, method = "GET", body, idem } = {}) {
 }
 
 async function login(username) {
-  const r = await api("/v1/auth/login", { method: "POST", body: { tenant: "demo", username, password: "test1234" } });
+  const r = await api("/v1/auth/login", { method: "POST", body: { tenant: "demo", username, password: process.env.KL_E2E_PASSWORD ?? "test1234" } });
   assert.equal(r.status, 200, `login ${username}: ${JSON.stringify(r.json)}`);
   return r.json.id_token;
 }
@@ -99,9 +99,17 @@ await step("cocina marca LISTO y el mesero recibe el aviso", async () => {
 
 await step("sesión única: un nuevo login invalida el token anterior", async () => {
   await login("mesero1");
-  const r = await api("/v1/orders/tables", { token: waiterTok });
-  assert.equal(r.status, 401);
-  assert.equal(r.json.code, "SESSION_REVOKED");
+  // En AWS el autorizador de API Gateway cachea la decisión por token (authorizer_ttl_seconds,
+  // 60 s en dev): la revocación es efectiva como máximo tras ese TTL. Localmente es inmediata.
+  const deadline = Date.now() + 1000 * Number(process.env.KL_AUTHORIZER_TTL ?? 0) + 5000;
+  let r = await api("/v1/orders/tables", { token: waiterTok });
+  // El autorizador de HTTP API niega con 403 {"message":"Forbidden"}; localmente es 401 SESSION_REVOKED.
+  const revoked = (x) => (x.status === 401 && x.json.code === "SESSION_REVOKED") || (x.status === 403 && x.json.message === "Forbidden");
+  while (!revoked(r) && Date.now() < deadline) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    r = await api("/v1/orders/tables", { token: waiterTok });
+  }
+  assert.ok(revoked(r), `${r.status} ${JSON.stringify(r.json)}`);
 });
 
 await step("config.json y frontend estático disponibles", async () => {

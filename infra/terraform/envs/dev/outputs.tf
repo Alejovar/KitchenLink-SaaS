@@ -25,3 +25,12 @@ output "client_id" {
 output "gitlab_role_arns" {
   value = var.enable_ci_oidc && local.env == "dev" ? module.ci_oidc[0].role_arns : {}
 }
+output "db_cluster_arn" {
+  value = module.cell.db_cluster_arn
+}
+output "db_secret_arn" {
+  value = module.cell.db_secret_arn
+}
+output "directory_table" {
+  value = module.cell.tables.directory
+}

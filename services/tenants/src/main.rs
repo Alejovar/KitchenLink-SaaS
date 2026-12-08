@@ -10,13 +10,48 @@ use lambda_runtime::{Error, LambdaEvent, service_fn};
 use serde_json::Value;
 use std::sync::Arc;
 
+/// Formularios públicos (DynamoDB `usage`, falla cerrado):
+/// - altas: 3 por IP por hora y 30 por día en toda la plataforma;
+/// - cotizaciones: 5 por IP por hora y 100 por día.
+struct DdbSignupLimiter(kl_ddb::RateLimiter);
+
+/// Bandeja de cotizaciones en DynamoDB `leads`.
+struct DdbQuotes(kl_ddb::Leads);
+
+#[async_trait::async_trait]
+impl kl_tenants::quotes::QuoteStore for DdbQuotes {
+    async fn save(&self, id: &str, doc: &Value) -> kl_core::Result<()> {
+        self.0.put(id, "NEW", doc).await
+    }
+    async fn list(&self, limit: i32) -> kl_core::Result<Vec<Value>> {
+        self.0.list(limit).await
+    }
+    async fn set_status(&self, id: &str, status: &str, note: &str) -> kl_core::Result<bool> {
+        self.0.set_status(id, status, note).await
+    }
+}
+
+#[async_trait::async_trait]
+impl kl_tenants::SignupLimiter for DdbSignupLimiter {
+    async fn allow(&self, ip: &str) -> kl_core::Result<()> {
+        self.0.hit(&format!("SIGNUP#IP#{ip}"), 3600, 3).await?;
+        self.0.hit("SIGNUP#GLOBAL", 86_400, 30).await
+    }
+    async fn allow_quote(&self, ip: &str) -> kl_core::Result<()> {
+        self.0.hit(&format!("QUOTE#IP#{ip}"), 3600, 5).await?;
+        self.0.hit("QUOTE#GLOBAL", 86_400, 100).await
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Error> {
     kl_obs::init("tenants");
     let db = kl_db::Db::global().await?.clone();
     let conf = aws_config::load_from_env().await;
     let ddb = kl_ddb::Ddb::from_env().await;
-    let directory = Arc::new(kl_ddb::Directory::from_env(ddb)?);
+    let directory = Arc::new(kl_ddb::Directory::from_env(ddb.clone())?);
+    let quotes = Arc::new(DdbQuotes(kl_ddb::Leads::from_env(ddb.clone())?));
+    let signup_limiter = Arc::new(DdbSignupLimiter(kl_ddb::RateLimiter::from_env(ddb)?));
     let identity = Arc::new(CognitoIdentity {
         client: aws_sdk_cognitoidentityprovider::Client::new(&conf),
         pool: std::env::var("KL_COGNITO_USER_POOL_ID")?,
@@ -49,6 +84,8 @@ async fn main() -> Result<(), Error> {
         identity,
         store,
         events,
+        signup_limiter,
+        quotes,
     }));
 
     lambda_runtime::run(service_fn(move |ev: LambdaEvent<Value>| {

@@ -27,6 +27,16 @@ variable "min_acu" {
 variable "max_acu" {
   type = number
 }
+variable "enable_data_api" {
+  description = "RDS Data API (HTTP) para cargar esquema/semilla sin bastión. Solo dev."
+  type        = bool
+  default     = false
+}
+variable "auto_pause_seconds" {
+  description = "Con min_acu = 0, segundos sin conexiones antes de pausar Aurora (300–86400)."
+  type        = number
+  default     = 900
+}
 variable "enable_rds_proxy" {
   type = bool
 }
@@ -138,6 +148,7 @@ resource "aws_rds_cluster" "main" {
   database_name               = "kitchenlink"
   master_username             = "kladmin"
   manage_master_user_password = true
+  enable_http_endpoint        = var.enable_data_api
   storage_encrypted           = true
   kms_key_id                  = aws_kms_key.data.arn
   db_subnet_group_name        = aws_db_subnet_group.main.name
@@ -146,8 +157,9 @@ resource "aws_rds_cluster" "main" {
   skip_final_snapshot         = !var.deletion_protection
   final_snapshot_identifier   = var.deletion_protection ? "${local.name}-final" : null
   serverlessv2_scaling_configuration {
-    min_capacity = var.min_acu
-    max_capacity = var.max_acu
+    min_capacity             = var.min_acu
+    max_capacity             = var.max_acu
+    seconds_until_auto_pause = var.min_acu == 0 ? var.auto_pause_seconds : null
   }
   tags = merge(var.tags, { "kl:component" = "database" })
 }
@@ -307,6 +319,35 @@ resource "aws_dynamodb_table" "directory" {
   tags = merge(var.tags, { "kl:component" = "directory" })
 }
 
+# Solicitudes de cotización de equipo desde la landing (ADR-0021). Una sola partición "QUOTE"
+# con sk = "<fecha ISO>#<id>": la consola las lista en orden con un Query, sin Scan.
+# Datos de prospectos (nombre, correo, teléfono): se borran solos al año por TTL.
+resource "aws_dynamodb_table" "leads" {
+  name         = "${local.name}-leads"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "pk"
+  range_key    = "sk"
+  attribute {
+    name = "pk"
+    type = "S"
+  }
+  attribute {
+    name = "sk"
+    type = "S"
+  }
+  ttl {
+    attribute_name = "expires_at"
+    enabled        = true
+  }
+  point_in_time_recovery {
+    enabled = false
+  }
+  server_side_encryption {
+    enabled = true
+  }
+  tags = merge(var.tags, { "kl:component" = "leads" })
+}
+
 resource "aws_dynamodb_table" "usage" {
   name             = "${local.name}-usage"
   billing_mode     = "PAY_PER_REQUEST"
@@ -425,6 +466,9 @@ output "db_secret_arn" {
 output "db_cluster_id" {
   value = aws_rds_cluster.main.id
 }
+output "db_cluster_arn" {
+  value = aws_rds_cluster.main.arn
+}
 output "tables" {
   value = {
     connections = aws_dynamodb_table.connections.name
@@ -432,6 +476,7 @@ output "tables" {
     idempotency = aws_dynamodb_table.idempotency.name
     directory   = aws_dynamodb_table.directory.name
     usage       = aws_dynamodb_table.usage.name
+    leads       = aws_dynamodb_table.leads.name
   }
 }
 output "table_arns" {
@@ -441,6 +486,7 @@ output "table_arns" {
     idempotency = aws_dynamodb_table.idempotency.arn
     directory   = aws_dynamodb_table.directory.arn
     usage       = aws_dynamodb_table.usage.arn
+    leads       = aws_dynamodb_table.leads.arn
   }
 }
 output "bucket" {

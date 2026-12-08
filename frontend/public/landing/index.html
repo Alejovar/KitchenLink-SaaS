@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KitchenLink · Software para restaurantes: comandas, cocina y caja en tiempo real</title>
+  <meta name="description" content="KitchenLink conecta meseros, cocina, barra y caja en tiempo real. Comandas, cortes de caja, reservaciones, inventario y reportes para restaurantes en México. Prueba gratis 14 días, sin tarjeta.">
+  <meta property="og:title" content="KitchenLink · Tu restaurante conectado en tiempo real">
+  <meta property="og:description" content="Comandas, cocina, barra y caja sincronizadas. Prueba gratis 14 días.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/src/images/logos/KitchenLink_logo.png" type="image/png">
+  <link rel="stylesheet" href="/landing/site.css">
+  <script type="module" src="/landing/landing.js"></script>
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="KitchenLink, inicio">
+        <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg></span>
+        KitchenLink
+      </a>
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="#funciones">Funciones</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#precios">Precios</a>
+        <a href="/equipo/">Equipo</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-ghost" href="#entrar" id="loginLink">Entrar</a>
+        <a class="btn btn-primary" href="/registro/">Prueba gratis</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>Hecho para restaurantes en México</span>
+          <h1>Tu restaurante, <span class="grad">conectado en tiempo real</span>.</h1>
+          <p class="lead">Las comandas llegan al instante a cocina y barra, el mesero sabe cuándo está listo cada platillo y la caja cuadra sola al final del turno. Todo desde el navegador, sin instalar servidores.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/registro/">Empieza gratis 14 días</a>
+            <a class="btn btn-ghost btn-lg" href="#precios">Ver precios</a>
+          </div>
+          <div class="hero-note">
+            <span><svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Sin tarjeta de crédito</span>
+            <span><svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Listo en 2 minutos</span>
+            <span><svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Cancela cuando quieras</span>
+          </div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><i></i><i></i><i></i></div>
+          <div class="mock-body">
+            <div class="mock-card">
+              <h4>Cocina <span class="tag tag-new">3 nuevas</span></h4>
+              <div class="mock-row"><span>Mesa 4 · Chilaquiles verdes</span><span class="tag tag-prep">Preparando</span></div>
+              <div class="mock-row"><span>Mesa 7 · Enchiladas suizas</span><span class="tag tag-ok">Listo</span></div>
+              <div class="mock-row"><span>Mesa 2 · Sopa de tortilla</span><span class="tag tag-new">Nuevo</span></div>
+            </div>
+            <div class="mock-card">
+              <h4>Barra <span class="tag tag-ok">al día</span></h4>
+              <div class="mock-row"><span>Mesa 4 · Agua de jamaica</span><span class="tag tag-ok">Listo</span></div>
+              <div class="mock-row"><span>Mesa 9 · Café de olla ×2</span><span class="tag tag-prep">Preparando</span></div>
+              <div class="mock-row"><span>Mesa 7 · Limonada</span><span class="tag tag-ok">Listo</span></div>
+            </div>
+            <div class="mock-tables">
+              <div class="mock-table busy">1</div><div class="mock-table">2</div><div class="mock-table busy">3</div>
+              <div class="mock-table ready">4</div><div class="mock-table">5</div><div class="mock-table busy">6</div>
+              <div class="mock-table ready">7</div><div class="mock-table">8</div><div class="mock-table busy">9</div>
+              <div class="mock-table">10</div><div class="mock-table">11</div><div class="mock-table busy">12</div>
+            </div>
+          </div>
+          <div class="mock-float"><span class="pulse"></span><div><b>Mesa 7 lista</b>Aviso enviado al mesero</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="strip">
+      <div class="wrap">
+        <div class="stat"><b>14 días</b><span>de prueba gratis</span></div>
+        <div class="stat"><b>0 servidores</b><span>que instalar o mantener</span></div>
+        <div class="stat"><b>En México</b><span>tus datos alojados en AWS México</span></div>
+        <div class="stat"><b>Sin plazos</b><span>pago mensual, cancela cuando quieras</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="funciones">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Funciones</span>
+          <h2>Todo tu servicio en un solo sistema</h2>
+          <p>Desde que se toma la orden hasta el corte de caja, cada área ve lo que necesita, cuando lo necesita.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <h3>Comandas por tiempos</h3>
+            <p>El mesero captura entradas, platos fuertes y postres por tiempo. Sin papeles perdidos ni órdenes duplicadas, aunque falle el internet un momento.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <h3>Cocina y barra en vivo</h3>
+            <p>Cada orden aparece al instante en la pantalla de cocina o barra. Al marcarla como lista, el mesero recibe el aviso en su dispositivo.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+            <h3>Caja y cortes</h3>
+            <p>Apertura y cierre de turno, cobros en efectivo o tarjeta, propinas y tickets. El corte del día se calcula solo.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            <h3>Reservaciones y lista de espera</h3>
+            <p>La hostess asigna mesas, administra la lista de espera y sabe qué mesas se liberan pronto.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+            <h3>Menú, inventario y mermas</h3>
+            <p>Administra categorías, platillos y precios. Registra mermas para saber cuánto se pierde y por qué.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+            <h3>Reportes para el gerente</h3>
+            <p>Ventas por día, platillos más vendidos, historial de cocina y barra. Exporta reportes cuando los necesites.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></div>
+            <h3>Checador con reconocimiento facial</h3>
+            <p>Entradas y salidas del personal con la cámara de una tablet. Las plantillas se cifran y se borran al dar de baja al empleado.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h3>Roles y auditoría</h3>
+            <p>Gerente, caja, mesero, cocina, barra y hostess ven solo lo suyo. Las acciones sensibles quedan registradas.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+            <h3>Sigue operando sin internet</h3>
+            <p>Las comandas se guardan y se envían solas al volver la conexión. Con el agente local, la sucursal sigue funcionando aunque se caiga el internet.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="como-funciona">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Cómo funciona</span>
+          <h2>Empieza hoy mismo, sin instalar nada</h2>
+          <p>Tu restaurante tiene su propia dirección, por ejemplo <b>tu-restaurante.kitchenlink.site</b>.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><h3>Crea tu cuenta</h3><p>Escribe el nombre de tu restaurante y elige tu subdominio. Te creamos 10 mesas y las categorías de cocina y barra para que cargues tu menú de inmediato.</p></div>
+          <div class="step"><h3>Configura tu equipo</h3><p>Da de alta a meseros, cocina, barra y caja con su propio usuario. Carga tu menú con precios y áreas de preparación.</p></div>
+          <div class="step"><h3>Abre el servicio</h3><p>Usa tablets, celulares o computadoras que ya tienes. Al terminar la prueba eliges tu plan y sigues sin perder nada.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="precios">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Precios</span>
+          <h2>Precios claros, en pesos y por sucursal</h2>
+          <p>Todos los planes incluyen actualizaciones, respaldos y soporte en español. Precios en MXN más IVA.</p>
+          <div class="billing-toggle" role="group" aria-label="Periodo de pago">
+            <button type="button" class="on" data-billing="monthly" aria-pressed="true">Mensual</button>
+            <button type="button" data-billing="annual" aria-pressed="false">Anual <span class="save">2 meses gratis</span></button>
+          </div>
+        </div>
+        <div class="plans" id="plans"></div>
+        <p class="fineprint">El plan anual se paga por adelantado: pagas 10 meses y usas 12. ¿Más de 3 sucursales o una necesidad especial? <a href="mailto:ventas@kitchenlink.site">Escríbenos</a> y armamos un plan Cadena a tu medida.</p>
+      </div>
+    </section>
+
+    <section class="section" id="equipo">
+      <div class="wrap">
+        <div class="equip-teaser">
+          <div>
+            <span class="kicker">Equipo</span>
+            <h2>¿Necesitas equipo? Te lo cotizamos</h2>
+            <p>Elige un paquete armado o configura el tuyo y ve un estimado al momento. Si ya tienes tablets o computadoras, úsalas: KitchenLink funciona en cualquier navegador.</p>
+            <a class="btn btn-primary" href="/equipo/">Abrir el cotizador</a>
+          </div>
+          <ul class="equip-list">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Tablets para meseros</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Pantallas para cocina y barra</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Impresora de tickets de 80 mm</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Cajón de dinero</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Soportes de pared y de mostrador</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="preguntas">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Preguntas frecuentes</span>
+          <h2>Lo que nos preguntan antes de empezar</h2>
+        </div>
+        <div class="faq">
+          <details><summary>¿Necesito tarjeta para la prueba gratis?</summary><p>No. La prueba dura 14 días y no pedimos tarjeta. Al terminar eliges un plan para seguir; si no lo haces, tu cuenta se pausa y tus datos se conservan un tiempo por si decides volver.</p></details>
+          <details><summary>¿Qué equipo necesito?</summary><p>Cualquier dispositivo con navegador moderno: tablets para meseros, una pantalla o tablet en cocina y barra y una computadora en caja. No hay que instalar servidores.</p></details>
+          <details><summary>¿Qué pasa si se va el internet?</summary><p>Las comandas capturadas se guardan en el dispositivo y se envían solas al volver la conexión. En los planes Pro y Cadena puedes usar el agente local para que la sucursal siga operando completa sin internet.</p></details>
+          <details><summary>¿Dónde se guardan mis datos?</summary><p>En la nube de Amazon Web Services, región México, cifrados en reposo y en tránsito. Cada restaurante está aislado de los demás.</p></details>
+          <details><summary>¿Puedo cambiar de plan o cancelar?</summary><p>Sí, en cualquier momento y sin plazos forzosos. Si cancelas, puedes exportar tu información.</p></details>
+          <details><summary>¿Los precios incluyen IVA?</summary><p>No. Todos los precios están en pesos mexicanos y se les suma el IVA. El pago es con tarjeta, de forma mensual o anual.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="entrar">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2>¿Listo para conectar tu cocina?</h2>
+            <p>Crea tu restaurante en 2 minutos. ¿Ya tienes cuenta? Entra desde <b>tu-restaurante.kitchenlink.site</b>.</p>
+          </div>
+          <a class="btn btn-light btn-lg" href="/registro/">Empezar prueba gratis</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="/"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg></span>KitchenLink</a>
+        <p>Software en la nube para restaurantes: comandas, cocina, barra, caja y reportes en tiempo real.</p>
+      </div>
+      <div><h4>Producto</h4><a href="#funciones">Funciones</a><a href="#precios">Precios</a><a href="/equipo/">Cotizador de equipo</a><a href="/registro/">Prueba gratis</a></div>
+      <div><h4>Ayuda</h4><a href="#preguntas">Preguntas frecuentes</a><a href="mailto:soporte@kitchenlink.site">Soporte</a><a href="mailto:ventas@kitchenlink.site">Ventas</a></div>
+      <div><h4>Legal</h4><a href="/legal/terminos.html">Términos de servicio</a><a href="/legal/privacidad.html">Aviso de privacidad</a></div>
+      <div class="copy"><span>© <span id="year">2026</span> KitchenLink</span><span>Proyecto académico · Precios en MXN más IVA</span></div>
+    </div>
+  </footer>
+</body>
+</html>

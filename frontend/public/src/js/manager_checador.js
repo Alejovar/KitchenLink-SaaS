@@ -169,3 +169,65 @@ const esc = window.KL.esc;
   });
 
 })();
+
+// ── MODO KIOSCO (este dispositivo como checador) ─────────────────────────────
+(function () {
+  'use strict';
+  const KEY = 'kl_kiosk_token';
+  const $ = (id) => document.getElementById(id);
+  const say = (msg, ok = true) => { const el = $('kioskStatus'); if (el) { el.textContent = msg; el.style.color = ok ? '#059669' : '#6b7289'; } };
+
+  async function refresh() {
+    const token = localStorage.getItem(KEY);
+    let active = false, label = '';
+    if (token) {
+      try {
+        const r = await fetch('/v1/attendance/kiosk/status', { headers: { 'X-Kiosk-Token': token }, cache: 'no-store' });
+        const j = await r.json();
+        active = !!j.active; label = j.label || '';
+      } catch { /* sin conexión: se muestra como inactivo */ }
+      if (!active) localStorage.removeItem(KEY);
+    }
+    say(active ? `Activo en este dispositivo${label ? ` (${label})` : ''}. Cierra sesión para usarlo en la pantalla de inicio.` : 'Este dispositivo no está activado como checador.', active);
+    $('btnKioskActivate').style.display = active ? 'none' : '';
+    $('btnKioskDeactivate').style.display = active ? '' : 'none';
+  }
+
+  async function activate() {
+    const label = `Checador activado el ${new Date().toLocaleDateString('es-MX')}`;
+    try {
+      const r = await fetch('/v1/attendance/kiosk/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }) });
+      const j = await r.json();
+      if (!r.ok || !j.token) { say(j.message || 'No se pudo activar.', false); return; }
+      localStorage.setItem(KEY, j.token);
+      await refresh();
+    } catch { say('Sin conexión. Intenta de nuevo.', false); }
+  }
+
+  async function deactivate() {
+    const token = localStorage.getItem(KEY);
+    localStorage.removeItem(KEY);
+    if (token) await fetch('/v1/attendance/kiosk/deactivate', { method: 'POST', headers: { 'X-Kiosk-Token': token } }).catch(() => {});
+    await refresh();
+  }
+
+  async function revokeAll() {
+    const ask = window.appConfirm || ((m) => Promise.resolve(window.confirm(m)));
+    if (!(await ask('¿Desactivar TODOS los checadores del restaurante? Tendrás que activarlos de nuevo en cada tablet.'))) return;
+    try {
+      const r = await fetch('/v1/attendance/kiosk/revoke-all', { method: 'POST' });
+      const j = await r.json().catch(() => ({}));
+      localStorage.removeItem(KEY);
+      await refresh();
+      say(r.ok ? 'Se desactivaron todos los checadores.' : (j.message || 'No se pudo revocar.'), r.ok);
+    } catch { say('Sin conexión. Intenta de nuevo.', false); }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!$('kioskCard')) return;
+    $('btnKioskActivate').addEventListener('click', activate);
+    $('btnKioskDeactivate').addEventListener('click', deactivate);
+    $('btnKioskRevokeAll').addEventListener('click', revokeAll);
+    refresh();
+  });
+})();

@@ -128,6 +128,11 @@ async fn main() {
         kl_attendance::router(kl_attendance::AppState {
             db: db.clone(),
             faces: faces(),
+            kiosk: Some(kl_attendance::kiosk::KioskDeps {
+                directory: directory.clone(),
+                kiosks: kl_ddb::Kiosks::new(ddb.clone(), "x".into()),
+                limiter: kl_ddb::RateLimiter::new(ddb.clone(), "x".into()),
+            }),
         })
         .describe_full(),
     );
@@ -165,6 +170,8 @@ async fn main() {
             identity: Arc::new(kl_tenants::NoIdentity),
             store: store.clone(),
             events: events.clone(),
+            signup_limiter: Arc::new(kl_tenants::NoSignupLimit),
+            quotes: Arc::new(kl_tenants::quotes::MemoryQuotes::default()),
         })
         .describe_full(),
     );

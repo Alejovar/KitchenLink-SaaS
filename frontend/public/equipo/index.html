@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipo para tu restaurante: cotizador · KitchenLink</title>
+  <meta name="description" content="Arma el equipo para tu restaurante: tablets para meseros, pantallas de cocina y barra, impresora de tickets y cajón de dinero. Estimado en vivo y cotización sin compromiso.">
+  <link rel="icon" href="/src/images/logos/KitchenLink_logo.png" type="image/png">
+  <link rel="stylesheet" href="/landing/site.css">
+  <script type="module" src="/equipo/equipo.js"></script>
+</head>
+<body>
+  <header class="nav scrolled" id="nav">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="KitchenLink, inicio">
+        <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg></span>
+        KitchenLink
+      </a>
+      <nav class="nav-links" aria-label="Secciones">
+        <a href="/#funciones">Funciones</a>
+        <a href="/#precios">Precios</a>
+        <a href="/equipo/" aria-current="page">Equipo</a>
+        <a href="/#preguntas">Preguntas</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-primary" href="/registro/">Prueba gratis</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-sm">
+      <div class="wrap">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>Cotizador de equipo</span>
+          <h1>El equipo ideal para <span class="grad">tu restaurante</span>.</h1>
+          <p class="lead">Elige un paquete o arma el tuyo: tablets para meseros, pantallas para cocina y barra, impresora de tickets y cajón de dinero. Ves un estimado al momento y te enviamos la cotización formal.</p>
+          <p class="hero-note"><span><svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>¿Ya tienes tablets o computadoras? Úsalas: KitchenLink funciona en cualquier navegador.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="kits">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Paquetes</span>
+          <h2>Empieza con un paquete armado</h2>
+          <p>Puedes ajustarlo en el cotizador de abajo.</p>
+        </div>
+        <div class="plans plans-3" id="kitCards" aria-live="polite"></div>
+        <p class="fineprint" id="kitsError" hidden>No pudimos cargar el catálogo. Recarga la página en un momento.</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="cotizador">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Cotizador</span>
+          <h2>Arma tu equipo</h2>
+          <p>Cantidades por sucursal. El total se actualiza al momento.</p>
+        </div>
+        <div class="quote">
+          <form class="quote-config" id="configForm" novalidate>
+            <div class="stepper-row">
+              <div><b>Tablets para meseros</b><small>Galaxy Tab A9 8.7"</small></div>
+              <div class="stepper" data-field="waiters"><button type="button" data-d="-1" aria-label="Menos tablets para meseros">−</button><output id="waiters">2</output><button type="button" data-d="1" aria-label="Más tablets para meseros">+</button></div>
+            </div>
+            <div class="stepper-row">
+              <div><b>Pantallas de cocina</b><small>Tablet 11" con soporte de pared</small></div>
+              <div class="stepper" data-field="kitchen"><button type="button" data-d="-1" aria-label="Menos pantallas de cocina">−</button><output id="kitchen">1</output><button type="button" data-d="1" aria-label="Más pantallas de cocina">+</button></div>
+            </div>
+            <div class="stepper-row">
+              <div><b>Pantallas de barra</b><small>Tablet 11" con soporte de pared</small></div>
+              <div class="stepper" data-field="bar"><button type="button" data-d="-1" aria-label="Menos pantallas de barra">−</button><output id="bar">0</output><button type="button" data-d="1" aria-label="Más pantallas de barra">+</button></div>
+            </div>
+            <div class="stepper-row">
+              <div><b>Cajas de cobro</b><small>Tablet 11", base, impresora de tickets</small></div>
+              <div class="stepper" data-field="registers"><button type="button" data-d="-1" aria-label="Menos cajas">−</button><output id="registers">1</output><button type="button" data-d="1" aria-label="Más cajas">+</button></div>
+            </div>
+            <div class="stepper-row">
+              <div><b>Sucursales</b><small>El equipo se repite en cada una</small></div>
+              <div class="stepper" data-field="branches"><button type="button" data-d="-1" aria-label="Menos sucursales">−</button><output id="branches">1</output><button type="button" data-d="1" aria-label="Más sucursales">+</button></div>
+            </div>
+            <fieldset class="field">
+              <legend class="label">Impresora de tickets</legend>
+              <div class="choice choice-2">
+                <input type="radio" name="printer" id="prBasic" value="basic" checked><label for="prBasic">Estándar<small>3nStar RPT008 · volumen normal</small></label>
+                <input type="radio" name="printer" id="prPro" value="pro"><label for="prPro">Alto volumen<small>Epson TM-T20III</small></label>
+              </div>
+            </fieldset>
+            <label class="terms"><input type="checkbox" id="cashDrawer" checked><span>Incluir cajón de dinero en cada caja</span></label>
+          </form>
+
+          <aside class="quote-summary" aria-live="polite">
+            <h3>Tu estimado</h3>
+            <ul class="lines" id="lines"></ul>
+            <div class="quote-total"><span>Total estimado</span><b id="total">—</b></div>
+            <p class="price-note" id="range"></p>
+            <p class="fineprint-left" id="priceNote"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="solicitar">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Cotización formal</span>
+          <h2>Recibe tu cotización</h2>
+          <p>Te contactamos para confirmar precios, disponibilidad, instalación y capacitación. Sin compromiso.</p>
+        </div>
+        <form class="form form-card" id="quoteForm" novalidate>
+          <div class="alert alert-err" id="formError" role="alert" hidden></div>
+          <div class="row-2">
+            <div class="field"><label for="qName">Tu nombre</label><input class="input" id="qName" maxlength="100" autocomplete="name" required></div>
+            <div class="field"><label for="qBusiness">Nombre del negocio</label><input class="input" id="qBusiness" maxlength="150" autocomplete="organization" required></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label for="qEmail">Correo</label><input class="input" id="qEmail" type="email" maxlength="254" autocomplete="email" required></div>
+            <div class="field"><label for="qPhone">Teléfono <small class="muted">(opcional)</small></label><input class="input" id="qPhone" type="tel" maxlength="30" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label for="qCity">Ciudad</label><input class="input" id="qCity" maxlength="80" autocomplete="address-level2" placeholder="Ej. Guadalajara, Jalisco"></div>
+          <div class="field"><label for="qComments">Comentarios <small class="muted">(opcional)</small></label><textarea class="input textarea" id="qComments" maxlength="1000" rows="3" placeholder="¿Ya tienes algún equipo? ¿Fecha de apertura?"></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="qWebsite">No llenar este campo</label><input id="qWebsite" tabindex="-1" autocomplete="off"></div>
+          <label class="terms"><input type="checkbox" id="qPrivacy" required><span>Acepto el <a href="/legal/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> para que me contacten con la cotización.</span></label>
+          <p class="hint" id="quoteSummaryHint"></p>
+          <button class="btn btn-primary btn-lg btn-block" type="submit" id="quoteSubmit">Solicitar cotización</button>
+        </form>
+        <div class="form form-card done" id="quoteDone" hidden>
+          <div class="big"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <h2>¡Recibimos tu solicitud!</h2>
+          <p class="sub" id="doneText">Te escribiremos al correo que nos diste.</p>
+          <a class="btn btn-primary btn-lg btn-block" href="/registro/">Mientras tanto, prueba KitchenLink gratis</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="copy"><span>© <span id="year">2026</span> KitchenLink</span><span>Precios de equipo de referencia, con IVA. <a href="/legal/privacidad.html">Aviso de privacidad</a></span></div>
+    </div>
+  </footer>
+</body>
+</html>

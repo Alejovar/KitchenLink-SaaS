@@ -6,7 +6,7 @@ use kl_core::{BranchId, Plan, Role, TenantId, UserId};
 use kl_events::{MemorySink, Publisher};
 use kl_http::{HttpRequest, HttpResponse};
 use kl_reports::LocalStore;
-use kl_tenants::{AppState, InlineWorkflows, NoIdentity, StepDeps, router};
+use kl_tenants::{AppState, InlineWorkflows, NoIdentity, NoSignupLimit, StepDeps, router};
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -68,6 +68,8 @@ async fn tenant_lifecycle_provision_suspend_export_offboard() {
         identity: Arc::new(NoIdentity),
         store,
         events: Arc::new(Publisher::new(Arc::new(MemorySink::default()))),
+        signup_limiter: Arc::new(NoSignupLimit),
+        quotes: Arc::new(kl_tenants::quotes::MemoryQuotes::default()),
     });
     let call = |method: &str, path: &str, body: Value, auth| HttpRequest {
         method: method.into(),
@@ -449,4 +451,337 @@ async fn export_audit_writes_verified_ndjson_and_manifest() {
         .expect("ndjson");
     assert_eq!(nd.lines().count() as u64, m["count"].as_u64().unwrap());
     let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Limitador de prueba: deja pasar `n` altas y luego niega.
+struct CountingLimit(std::sync::atomic::AtomicU32, u32);
+
+#[async_trait::async_trait]
+impl kl_tenants::SignupLimiter for CountingLimit {
+    async fn allow(&self, _: &str) -> kl_core::Result<()> {
+        if self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst) < self.1 {
+            Ok(())
+        } else {
+            Err(kl_core::AppError::too_many_requests())
+        }
+    }
+}
+
+#[tokio::test]
+async fn public_signup_creates_trial_tenant() {
+    let (Ok(url), Ok(ep)) = (
+        std::env::var("KL_TEST_DATABASE_URL"),
+        std::env::var("KL_TEST_DDB_ENDPOINT"),
+    ) else {
+        return;
+    };
+    let db = kl_db::Db::connect(&url).await.unwrap();
+    let directory = Arc::new(kl_ddb::Directory::new(
+        ddb(&ep),
+        "kl-local-directory".into(),
+    ));
+    let store = Arc::new(LocalStore {
+        dir: std::env::temp_dir().join(format!("kl-signup-{}", std::process::id())),
+    });
+    let deps = Arc::new(StepDeps {
+        db: db.clone(),
+        directory: directory.clone(),
+        identity: Arc::new(NoIdentity),
+        store: store.clone(),
+    });
+    let api = router(AppState {
+        db: db.clone(),
+        directory: directory.clone(),
+        workflows: Arc::new(InlineWorkflows { deps }),
+        identity: Arc::new(NoIdentity),
+        store,
+        events: Arc::new(Publisher::new(Arc::new(MemorySink::default()))),
+        signup_limiter: Arc::new(CountingLimit(Default::default(), 1)),
+        quotes: Arc::new(kl_tenants::quotes::MemoryQuotes::default()),
+    });
+    // Rutas públicas: sin authorizer.
+    let call = |method: &str, path: &str, body: Value| HttpRequest {
+        method: method.into(),
+        path: path.into(),
+        headers: [("content-type".to_string(), "application/json".to_string())].into(),
+        body: (!body.is_null()).then(|| body.to_string().into_bytes()),
+        ..Default::default()
+    };
+    let slug = format!(
+        "s{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_millis()
+            % 100_000_000
+    );
+
+    let plans = api
+        .handle(call("GET", "/v1/tenants/signup/plans", Value::Null))
+        .await;
+    assert_eq!(plans.status, 200);
+    let plans = plans.json();
+    assert_eq!(plans["plans"].as_array().unwrap().len(), 4);
+    assert_eq!(plans["trial_days"], 14);
+
+    let q = |path: &str, slug: &str| HttpRequest {
+        method: "GET".into(),
+        path: path.into(),
+        query: [("slug".to_string(), slug.to_string())].into(),
+        ..Default::default()
+    };
+    let chk = |s: &str| q("/v1/tenants/signup/check", s);
+    assert_eq!(api.handle(chk("demo")).await.json()["available"], false);
+    assert_eq!(api.handle(chk("admin")).await.json()["reason"], "invalid");
+    assert_eq!(api.handle(chk(&slug)).await.json()["available"], true);
+
+    let good = json!({"restaurant_name": "Fonda Registro", "slug": slug, "owner_name": "Rosa Pérez",
+        "email": "rosa@example.com", "password": "segura123", "plan_interest": "pro", "accept_terms": true});
+    let mut bad = good.clone();
+    bad["accept_terms"] = json!(false);
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/signup", bad))
+            .await
+            .status,
+        400
+    );
+    let mut bot = good.clone();
+    bot["website"] = json!("http://spam.example");
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/signup", bot))
+            .await
+            .status,
+        400
+    );
+    let mut mail = good.clone();
+    mail["email"] = json!("no-es-correo");
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/signup", mail))
+            .await
+            .status,
+        400
+    );
+
+    let r = api
+        .handle(call("POST", "/v1/tenants/signup", good.clone()))
+        .await;
+    assert_eq!(r.status, 202, "{}", r.body);
+    assert_eq!(r.json()["username"], "gerente");
+    // En local el flujo corre en línea: el alta ya quedó activa, en plan Prueba.
+    let st = api
+        .handle(q("/v1/tenants/signup/status", &slug))
+        .await
+        .json();
+    assert_eq!(st["status"], "ACTIVE");
+    let e = directory.by_slug(&slug).await.unwrap().unwrap();
+    assert_eq!(e.plan, Plan::Trial);
+    // El gerente lleva el nombre del responsable y la prueba vence en 14 días.
+    let t = kl_db::PlatformToken::system("prueba de registro");
+    let row = kl_db::PlatformQuery::new(&t,
+        "SELECT u.name, DATEDIFF(s.current_period_end, UTC_TIMESTAMP()) AS days FROM users u \
+         JOIN subscriptions s ON s.tenant_id = u.tenant_id WHERE u.tenant_id = ? AND u.user = 'gerente'")
+        .bind(e.tenant_id.to_string())
+        .fetch_one_json(db.pool())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(row["name"], "Rosa Pérez");
+    assert!((13..=14).contains(&row["days"].as_i64().unwrap()), "{row}");
+
+    // El limitador (1 alta permitida en esta prueba) niega la siguiente con 429.
+    let mut other = good.clone();
+    other["slug"] = json!(format!("{slug}x"));
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/signup", other))
+            .await
+            .status,
+        429
+    );
+}
+
+#[tokio::test]
+async fn quote_request_public_and_admin_inbox() {
+    let (Ok(url), Ok(ep)) = (
+        std::env::var("KL_TEST_DATABASE_URL"),
+        std::env::var("KL_TEST_DDB_ENDPOINT"),
+    ) else {
+        return;
+    };
+    let db = kl_db::Db::connect(&url).await.unwrap();
+    let directory = Arc::new(kl_ddb::Directory::new(
+        ddb(&ep),
+        "kl-local-directory".into(),
+    ));
+    let store = Arc::new(LocalStore {
+        dir: std::env::temp_dir().join(format!("kl-quotes-{}", std::process::id())),
+    });
+    let deps = Arc::new(StepDeps {
+        db: db.clone(),
+        directory: directory.clone(),
+        identity: Arc::new(NoIdentity),
+        store: store.clone(),
+    });
+    // Almacén real (DynamoDB Local) para probar también kl_ddb::Leads.
+    struct Ddbq(kl_ddb::Leads);
+    #[async_trait::async_trait]
+    impl kl_tenants::quotes::QuoteStore for Ddbq {
+        async fn save(&self, id: &str, doc: &Value) -> kl_core::Result<()> {
+            self.0.put(id, "NEW", doc).await
+        }
+        async fn list(&self, limit: i32) -> kl_core::Result<Vec<Value>> {
+            self.0.list(limit).await
+        }
+        async fn set_status(&self, id: &str, st: &str, note: &str) -> kl_core::Result<bool> {
+            self.0.set_status(id, st, note).await
+        }
+    }
+    let api = router(AppState {
+        db,
+        directory,
+        workflows: Arc::new(InlineWorkflows { deps }),
+        identity: Arc::new(NoIdentity),
+        store,
+        events: Arc::new(Publisher::new(Arc::new(MemorySink::default()))),
+        signup_limiter: Arc::new(NoSignupLimit),
+        quotes: Arc::new(Ddbq(kl_ddb::Leads::new(ddb(&ep), "kl-local-leads".into()))),
+    });
+    let call = |method: &str, path: &str, body: Value, auth| HttpRequest {
+        method: method.into(),
+        path: path.into(),
+        headers: [("content-type".to_string(), "application/json".to_string())].into(),
+        body: (!body.is_null()).then(|| body.to_string().into_bytes()),
+        authorizer: auth,
+        ..Default::default()
+    };
+    let none = std::collections::HashMap::new;
+
+    let cat = api
+        .handle(call(
+            "GET",
+            "/v1/tenants/quotes/catalog",
+            Value::Null,
+            none(),
+        ))
+        .await;
+    assert_eq!(cat.status, 200);
+    let cat = cat.json();
+    assert_eq!(cat["kits"].as_array().unwrap().len(), 3);
+    assert_eq!(cat["tax_included"], true);
+
+    let good = json!({"name": "Rosa", "business": "Fonda Rosa", "email": "rosa@example.com",
+        "phone": "55 1234 5678", "city": "CDMX", "kit": "basico", "accept_privacy": true,
+        "config": {"waiters": 2, "kitchen": 1, "bar": 0, "registers": 1, "printer": "basic", "cash_drawer": true, "branches": 1},
+        // El cliente no fija el total: se ignora y se recalcula.
+        "total_mxn": 1});
+    let mut bad = good.clone();
+    bad["config"]["branches"] = json!(0);
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/quotes/requests", bad, none()))
+            .await
+            .status,
+        400
+    );
+    let mut bot = good.clone();
+    bot["website"] = json!("x");
+    assert_eq!(
+        api.handle(call("POST", "/v1/tenants/quotes/requests", bot, none()))
+            .await
+            .status,
+        400
+    );
+
+    let r = api
+        .handle(call("POST", "/v1/tenants/quotes/requests", good, none()))
+        .await;
+    assert_eq!(r.status, 201, "{}", r.body);
+    let r = r.json();
+    let id = r["id"].as_str().unwrap().to_string();
+    assert_eq!(r["total_mxn"], cat["kits"][0]["total_mxn"]);
+
+    // La bandeja es solo de plataforma.
+    let mgr = Principal {
+        tenant_id: "aaaaaaaa-0000-4000-8000-000000000001".parse().unwrap(),
+        branch_id: BranchId(1),
+        user_id: UserId(1),
+        role: Role::Manager,
+        session_version: 1,
+        plan: Plan::Pro,
+        cell: "c1".into(),
+        name: "g".into(),
+    }
+    .to_authorizer_context();
+    assert_eq!(
+        api.handle(call("GET", "/v1/tenants/quotes/requests", Value::Null, mgr))
+            .await
+            .status,
+        403
+    );
+    let inbox = api
+        .handle(call(
+            "GET",
+            "/v1/tenants/quotes/requests",
+            Value::Null,
+            superadmin(),
+        ))
+        .await
+        .json();
+    let q = inbox["quotes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["id"] == id.as_str())
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (q["status"].as_str(), q["business"].as_str()),
+        (Some("NEW"), Some("Fonda Rosa"))
+    );
+
+    let path = format!("/v1/tenants/quotes/requests/{id}");
+    let up = api
+        .handle(call(
+            "PUT",
+            &path,
+            json!({"status": "contacted", "note": "Llamé el lunes"}),
+            superadmin(),
+        ))
+        .await;
+    assert_eq!(up.status, 200, "{}", up.body);
+    assert_eq!(
+        api.handle(call("PUT", &path, json!({"status": "NOPE"}), superadmin()))
+            .await
+            .status,
+        400
+    );
+    assert_eq!(
+        api.handle(call(
+            "PUT",
+            "/v1/tenants/quotes/requests/0000000000000-deadbeef",
+            json!({"status": "WON"}),
+            superadmin()
+        ))
+        .await
+        .status,
+        404
+    );
+    let inbox = api
+        .handle(call(
+            "GET",
+            "/v1/tenants/quotes/requests",
+            Value::Null,
+            superadmin(),
+        ))
+        .await
+        .json();
+    let q = inbox["quotes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|q| q["id"] == id.as_str())
+        .unwrap()
+        .clone();
+    assert_eq!(
+        (q["status"].as_str(), q["note"].as_str()),
+        (Some("CONTACTED"), Some("Llamé el lunes"))
+    );
 }

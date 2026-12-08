@@ -31,7 +31,7 @@ const XSS = '<img src=x data-xss=1 onerror="window.__xss=1">';
   await page.waitForSelector('.alert-danger:not([hidden])');
   ok('credenciales incorrectas muestran error');
   errors.length = 0; // el 401 del intento fallido es esperado
-  await page.fill('#password', 'test1234');
+  await page.fill('#password', process.env.KL_E2E_PASSWORD || 'test1234');
   await page.click('#loginForm button[type=submit]');
   await page.waitForSelector('.kpis .kpi-value');
   const kpi = await page.locator('.kpis .kpi-value').first().textContent();

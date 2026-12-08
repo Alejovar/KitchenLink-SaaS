@@ -26,7 +26,16 @@ export function installApi() {
     try {
       if (!navigator.onLine && !c.local_agent_url) throw new TypeError('Sin conexión');
       const response = await send();
-      if (response.status === 401 && !/\/v1\/auth\/(login|face-login)/.test(url.pathname)) expire();
+      // Login y checador sin sesión: un 401 es "contraseña/rostro incorrecto", no sesión vencida.
+      if (!/\/v1\/(auth\/(login|face-login)|attendance\/kiosk\/)/.test(url.pathname)) {
+        if (response.status === 401) expire();
+        // En AWS el autorizador de HTTP API solo puede negar con 403 {"message":"Forbidden"}
+        // (sesión revocada o token inválido). Los 403 de los servicios traen `code` propio.
+        else if (response.status === 403 && token) {
+          const denied = await response.clone().json().then(j => j && j.message === 'Forbidden' && !j.code, () => false);
+          if (denied) expire();
+        }
+      }
       return response;
     } catch (error) {
       if (!c.local_agent_url && (!navigator.onLine || error instanceof TypeError) && allowed(url.pathname, method)) {

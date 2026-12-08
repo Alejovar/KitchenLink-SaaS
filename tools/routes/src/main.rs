@@ -78,6 +78,7 @@ async fn main() {
             db: db.clone(),
             events: events.clone(),
             sessions: None,
+            holds: Some(Arc::new(kl_ddb::Holds::new(ddb.clone(), "x".into()))),
         })
         .describe_full(),
     );

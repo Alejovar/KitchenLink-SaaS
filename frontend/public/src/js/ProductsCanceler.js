@@ -27,6 +27,7 @@ export class ProductsCanceler {
         // Enlaces (binds)
         this._handleSubmitBound = this._handleSubmit.bind(this);
         this._handleProductListClickBound = this._handleProductListClick.bind(this);
+        this._handleProductListKeydownBound = this._handleProductListKeydown.bind(this);
         this._checkCanCancelBound = this._checkCanCancel.bind(this);
     }
 
@@ -41,6 +42,7 @@ export class ProductsCanceler {
     dispose() {
         this.cancelProductsForm.removeEventListener('submit', this._handleSubmitBound);
         this.productsList.removeEventListener('click', this._handleProductListClickBound);
+        this.productsList.removeEventListener('keydown', this._handleProductListKeydownBound);
         this.cancellationReason.removeEventListener('input', this._checkCanCancelBound);
         this._resetState();
     }
@@ -58,6 +60,7 @@ export class ProductsCanceler {
     _setupEventListeners() {
         this.cancelProductsForm.addEventListener('submit', this._handleSubmitBound);
         this.productsList.addEventListener('click', this._handleProductListClickBound);
+        this.productsList.addEventListener('keydown', this._handleProductListKeydownBound);
         this.cancellationReason.addEventListener('input', this._checkCanCancelBound);
     }
     
@@ -65,6 +68,13 @@ export class ProductsCanceler {
         const itemElement = e.target.closest('.product-item');
         if (itemElement) {
             this._handleItemSelection(itemElement);
+        }
+    }
+
+    _handleProductListKeydown(e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.product-item')) {
+            e.preventDefault();
+            this._handleItemSelection(e.target);
         }
     }
 
@@ -101,6 +111,7 @@ export class ProductsCanceler {
         const quantity = parseInt(itemElement.dataset.quantity, 10);
         
         const isSelected = itemElement.classList.toggle('selected');
+        itemElement.setAttribute('aria-pressed', String(isSelected));
         
         if (isSelected) {
             this.selectedItems.set(detailId, quantity);
@@ -128,7 +139,7 @@ export class ProductsCanceler {
                 : '';
 
             return `
-                <div class="product-item" 
+                <div class="product-item" role="button" tabindex="0" aria-pressed="false" 
                      data-detail-id="${esc(p.detail_id)}"
                      data-quantity="${esc(p.quantity)}"
                      title="Clic para cancelar ${esc(p.product_name)}">

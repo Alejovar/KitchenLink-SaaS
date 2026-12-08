@@ -28,3 +28,4 @@ bcrypt = "0.17"
 
 [dev-dependencies]
 uuid.workspace = true
+aws-sdk-dynamodb.workspace = true

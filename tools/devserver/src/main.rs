@@ -362,6 +362,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 db: db.clone(),
                 events: events.clone(),
                 sessions: Some(sessions.clone()),
+                holds: Some(Arc::new(kl_ddb::Holds::new(
+                    d.clone(),
+                    "kl-local-sessions".into(),
+                ))),
             }),
         ),
         svc(

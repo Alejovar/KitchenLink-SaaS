@@ -624,3 +624,27 @@ body {
     pointer-events: none;
     z-index: 50;
 }
+#btn-back-tables {
+    background-color: #7f00ff;
+    color: #fff;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(127, 0, 255, .25);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color .2s;
+}
+
+#btn-back-tables:hover {
+    background-color: #6a00d6;
+}
+
+#btn-back-tables:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(127, 0, 255, .15);
+}

@@ -5,6 +5,7 @@
 
 pub mod advanced;
 pub mod current;
+pub mod holds;
 pub mod menu;
 pub mod notifications;
 pub mod pending;
@@ -24,6 +25,8 @@ pub struct AppState {
     pub events: Arc<Publisher>,
     /// Autorizaciones de gerente (DynamoDB). `None` en pruebas: solo el gerente opera avanzadas.
     pub sessions: Option<Arc<kl_ddb::Sessions>>,
+    /// Apartados de stock 85 (DynamoDB). `None` en pruebas que no los usan: se descuenta al enviar.
+    pub holds: Option<Arc<kl_ddb::Holds>>,
 }
 
 impl AppState {
@@ -83,6 +86,7 @@ pub fn router(state: AppState) -> Router<AppState> {
             menu::search,
         )
         // ── Comanda ──
+        .post("/v1/orders/holds", opts(), holds::sync)
         .post(
             "/v1/orders/send",
             opts()

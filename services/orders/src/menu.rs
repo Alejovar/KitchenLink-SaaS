@@ -34,7 +34,7 @@ pub async fn products_by_category(s: Arc<AppState>, r: Req) -> Result<Reply> {
         .int("category_id")
         .filter(|c| *c > 0)
         .ok_or_else(|| AppError::bad_request("ID de categoría inválido."))?;
-    let rows = scoped(
+    let mut rows = scoped(
         &ctx,
         "SELECT p.product_id, p.name, p.price, p.modifier_group_id, p.is_available, p.stock_quantity, \
                 mc.preparation_area \
@@ -46,6 +46,8 @@ pub async fn products_by_category(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .bind(cat)
     .fetch_json(s.db.pool())
     .await?;
+    // "Quedan N" descuenta lo que otros meseros ya apartaron en su comanda.
+    crate::holds::apply_to_rows(&s, p, kl_ddb::HoldKind::Product, "product_id", &mut rows).await;
     Ok(Reply::ok(json!({ "products": rows })))
 }
 
@@ -59,7 +61,7 @@ pub async fn modifiers(s: Arc<AppState>, r: Req) -> Result<Reply> {
         .int("group_id")
         .filter(|g| *g > 0)
         .ok_or_else(|| AppError::bad_request("ID de grupo de modificador inválido."))?;
-    let mods = scoped(
+    let mut mods = scoped(
         &ctx,
         "SELECT modifier_id, modifier_name, modifier_price, is_active, stock_quantity FROM modifiers \
          WHERE tenant_id = :tenant AND group_id = ? ORDER BY modifier_price ASC, modifier_name ASC",
@@ -67,6 +69,7 @@ pub async fn modifiers(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .bind(group)
     .fetch_json(s.db.pool())
     .await?;
+    crate::holds::apply_to_rows(&s, p, kl_ddb::HoldKind::Modifier, "modifier_id", &mut mods).await;
     let name = scoped(
         &ctx,
         "SELECT group_name FROM modifier_groups WHERE tenant_id = :tenant AND group_id = ?",

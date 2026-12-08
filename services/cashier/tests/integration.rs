@@ -87,6 +87,7 @@ async fn full_checkout_flow() {
         db: db.clone(),
         events: events.clone(),
         sessions: None,
+        holds: None,
     });
     let cashier = kl_cashier::router(kl_cashier::AppState {
         db: db.clone(),

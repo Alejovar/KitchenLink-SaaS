@@ -86,6 +86,7 @@ async fn menu_admin_86_and_waste() {
         db: db.clone(),
         events,
         sessions: None,
+        holds: None,
     });
     let m = || who(A, 1, Role::Manager);
     let uniq = std::time::SystemTime::now()

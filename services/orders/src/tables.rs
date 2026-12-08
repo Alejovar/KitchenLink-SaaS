@@ -208,6 +208,8 @@ pub async fn lock(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     kl_db::commit(tx).await?;
     s.flush(&ctx, &events).await;
+    // Al entrar a la mesa el carrito empieza vacío: se libera lo que hubiera quedado apartado.
+    crate::holds::release(&s, &ctx, p, n).await;
     Ok(Reply::ok(json!({})))
 }
 
@@ -261,5 +263,7 @@ pub async fn unlock(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     kl_db::commit(tx).await?;
     s.flush(&ctx, &events).await;
+    // Al salir de la mesa sin enviar, lo apartado vuelve a estar disponible.
+    crate::holds::release(&s, &ctx, p, n).await;
     Ok(Reply::raw(200, json!({"success": true})))
 }

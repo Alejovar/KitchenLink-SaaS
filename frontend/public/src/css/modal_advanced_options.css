@@ -351,3 +351,59 @@
 #newServerSelect option[value=""] {
     color: #999;
 }
+/* Controles y tarjetas de selección de Opciones Avanzadas */
+#advancedOptionsModal {
+    font-family: 'Montserrat', sans-serif;
+}
+
+#advancedOptionsModal .form-group :is(input, select, textarea) {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    background: #fff;
+    color: #343a40;
+    font: inherit;
+    line-height: 1.5;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+#advancedOptionsModal .form-group textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#advancedOptionsModal .form-group :is(input, select, textarea):focus {
+    border-color: #7f00ff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(127, 0, 255, .15);
+}
+
+#advancedOptionsModal .product-item {
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 10px 12px;
+    cursor: pointer;
+}
+
+#advancedOptionsModal .product-item:hover {
+    border-color: #7f00ff;
+    background: #faf5ff;
+}
+
+#advancedOptionsModal .product-item.selected {
+    border-color: #7f00ff;
+    background: #f3e8ff;
+}
+
+#advancedOptionsModal .product-item:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(127, 0, 255, .15);
+}
+
+#advancedOptionsModal .product-item .selection-icon {
+    color: #7f00ff;
+}

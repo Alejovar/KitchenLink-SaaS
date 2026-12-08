@@ -51,7 +51,8 @@
 }
 
 .toggle-logo {
-  max-width: 74%;
+  width: 300px;
+  max-width: 70%;
   margin: 16px 0 10px;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.22));
 }

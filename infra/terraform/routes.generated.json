@@ -192,6 +192,7 @@
     "POST /v1/inventory/waste": "kl-inventory",
     "POST /v1/kitchen/items/{detail_id}/status": "kl-kitchen",
     "POST /v1/orders/cancel-items": "kl-orders",
+    "POST /v1/orders/holds": "kl-orders",
     "POST /v1/orders/manager-verify": "kl-orders",
     "POST /v1/orders/move-items": "kl-orders",
     "POST /v1/orders/pending/complete": "kl-orders",

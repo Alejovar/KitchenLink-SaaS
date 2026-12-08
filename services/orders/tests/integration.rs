@@ -33,6 +33,7 @@ async fn env() -> Option<Env> {
         db: db.clone(),
         events,
         sessions: None,
+        holds: None,
     });
     Some(Env { router, sink, db })
 }
@@ -466,7 +467,10 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
     )
     .await;
     assert_eq!(r.status, 409, "{}", r.body);
-    assert_eq!(r.json()["message"], "Stock insuficiente.");
+    assert_eq!(
+        r.json()["message"],
+        "Stock insuficiente: solo quedan 5 de La regia."
+    );
     assert_eq!(stock(&e, 136).await, Some(5), "rollback del stock");
     let cur = call(
         &e,
@@ -790,4 +794,200 @@ async fn menu_reads_are_tenant_scoped() {
     .await
     .json();
     assert_eq!(m["group_name"], "Guiso a Elegir");
+}
+
+/// Apartados 85 (holds.rs): dos meseros no pueden tomar la misma última pieza y el envío respeta
+/// lo apartado por otros. Requiere también KL_TEST_DDB_ENDPOINT (DynamoDB Local).
+#[tokio::test]
+async fn stock_holds_are_concurrency_safe() {
+    let (Some(base), Ok(ep)) = (env().await, std::env::var("KL_TEST_DDB_ENDPOINT")) else {
+        return;
+    };
+    let conf = aws_sdk_dynamodb::Config::builder()
+        .behavior_version(aws_sdk_dynamodb::config::BehaviorVersion::latest())
+        .region(aws_sdk_dynamodb::config::Region::new("mx-central-1"))
+        .endpoint_url(&ep)
+        .credentials_provider(aws_sdk_dynamodb::config::Credentials::new(
+            "local", "local", None, None, "t",
+        ))
+        .build();
+    let ddb = kl_ddb::Ddb {
+        client: aws_sdk_dynamodb::Client::from_conf(conf),
+    };
+    let holds = Arc::new(kl_ddb::Holds::new(ddb.clone(), "kl-local-sessions".into()));
+    let e = Env {
+        router: router(AppState {
+            db: base.db.clone(),
+            events: Arc::new(Publisher::new(Arc::new(base.sink.clone()))),
+            sessions: None,
+            holds: Some(holds.clone()),
+        }),
+        sink: base.sink.clone(),
+        db: base.db.clone(),
+    };
+    const P: i64 = 119;
+    let t: TenantId = TENANT_A.parse().unwrap();
+    ddb.client
+        .delete_item()
+        .table_name("kl-local-sessions")
+        .key(
+            "pk",
+            aws_sdk_dynamodb::types::AttributeValue::S(format!("HOLD#{t}#P#{P}")),
+        )
+        .send()
+        .await
+        .unwrap();
+    open_table(&e, TENANT_A, W1, Role::Waiter, 720).await;
+    open_table(&e, TENANT_A, W2, Role::Waiter, 721).await;
+    set_stock(&e, P, Some(3)).await;
+    let w1 = || who(TENANT_A, W1, Role::Waiter);
+    let w2 = || who(TENANT_A, W2, Role::Waiter);
+    let hold = |table: i64, q: i64| json!({"table_number": table, "items": [{"kind": "product", "id": P, "quantity": q}]});
+    let granted = |r: &HttpResponse| r.json()["items"][0]["granted"].as_i64().unwrap();
+    let available = |r: &HttpResponse| r.json()["items"][0]["available"].as_i64().unwrap();
+
+    // W1 aparta 2 de 3.
+    let a = call(&e, w1(), "POST", "/v1/orders/holds", hold(720, 2), &[]).await;
+    assert_eq!(a.status, 200, "{}", a.body);
+    assert_eq!((granted(&a), available(&a)), (2, 1));
+    // W2 pide 5: solo entra la que queda.
+    let b = call(&e, w2(), "POST", "/v1/orders/holds", hold(721, 5), &[]).await;
+    assert_eq!((granted(&b), available(&b)), (1, 0));
+    // El listado muestra 0 (agotado para nuevos pedidos) sin tocar el stock real.
+    let cat = kl_db::scoped(
+        &kl_db::TenantCtx::system(t, BranchId(1), "test"),
+        "SELECT category_id FROM products WHERE tenant_id = :tenant AND product_id = ?",
+    )
+    .unwrap()
+    .bind(P)
+    .fetch_one_json(e.db.pool())
+    .await
+    .unwrap()
+    .unwrap()["category_id"]
+        .as_i64()
+        .unwrap();
+    let list = call(
+        &e,
+        w1(),
+        "GET",
+        &format!("/v1/orders/menu/categories/{cat}/products"),
+        Value::Null,
+        &[],
+    )
+    .await
+    .json();
+    let row = list["products"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["product_id"] == P)
+        .unwrap()
+        .clone();
+    assert_eq!(row["stock_quantity"], 0);
+    assert_eq!(stock(&e, P).await, Some(3));
+
+    // W2 intenta enviar 2 (solo tiene 1 apartada): se rechaza sin descontar nada.
+    let over = json!({"table_number": 721, "times": [{"service_time": 1, "items": [{"id": P, "quantity": 2}]}]});
+    let r = call(
+        &e,
+        w2(),
+        "POST",
+        "/v1/orders/send",
+        over,
+        &[("idempotency-key", key(900).as_str())],
+    )
+    .await;
+    assert_eq!(r.status, 409, "{}", r.body);
+    assert_eq!(r.json()["code"], "STOCK_INSUFFICIENT");
+    assert_eq!(stock(&e, P).await, Some(3));
+
+    // Cada quien envía lo suyo: ambos pasan y los apartados se liberan.
+    let s1 = json!({"table_number": 720, "times": [{"service_time": 1, "items": [{"id": P, "quantity": 2}]}]});
+    let r1 = call(
+        &e,
+        w1(),
+        "POST",
+        "/v1/orders/send",
+        s1,
+        &[("idempotency-key", key(901).as_str())],
+    )
+    .await;
+    assert_eq!(r1.status, 200, "{}", r1.body);
+    let s2 = json!({"table_number": 721, "times": [{"service_time": 1, "items": [{"id": P, "quantity": 1}]}]});
+    let r2 = call(
+        &e,
+        w2(),
+        "POST",
+        "/v1/orders/send",
+        s2,
+        &[("idempotency-key", key(902).as_str())],
+    )
+    .await;
+    assert_eq!(r2.status, 200, "{}", r2.body);
+    assert_eq!(stock(&e, P).await, Some(0));
+    assert_eq!(
+        holds
+            .totals(t, &[(kl_ddb::HoldKind::Product, P)])
+            .await
+            .unwrap()
+            .get(&(kl_ddb::HoldKind::Product, P))
+            .copied()
+            .unwrap_or(0),
+        0
+    );
+
+    // Salir de la mesa libera lo apartado.
+    set_stock(&e, P, Some(4)).await;
+    let a = call(&e, w1(), "POST", "/v1/orders/holds", hold(720, 3), &[]).await;
+    assert_eq!(granted(&a), 3);
+    call(
+        &e,
+        w1(),
+        "POST",
+        "/v1/orders/tables/720/unlock",
+        json!({"table_number": 720}),
+        &[],
+    )
+    .await;
+    let b = call(&e, w2(), "POST", "/v1/orders/holds", hold(721, 4), &[]).await;
+    assert_eq!(
+        granted(&b),
+        4,
+        "lo que W1 soltó al salir vuelve a estar disponible"
+    );
+    call(
+        &e,
+        w2(),
+        "POST",
+        "/v1/orders/holds",
+        json!({"table_number": 721, "items": []}),
+        &[],
+    )
+    .await;
+
+    // 12 meseros a la vez por 5 piezas: nunca se aparta de más.
+    set_stock(&e, P, Some(5)).await;
+    let tasks: Vec<_> = (0..12)
+        .map(|i| {
+            let h = holds.clone();
+            tokio::spawn(async move {
+                h.set(t, kl_ddb::HoldKind::Product, P, &format!("race-{i}"), 1, 5)
+                    .await
+            })
+        })
+        .collect();
+    let mut total = 0;
+    for task in tasks {
+        total += task.await.unwrap().unwrap_or(0);
+    }
+    assert_eq!(total, 5, "la suma apartada no puede pasar del stock");
+    for i in 0..12 {
+        holds
+            .set(t, kl_ddb::HoldKind::Product, P, &format!("race-{i}"), 0, 0)
+            .await
+            .unwrap();
+    }
+    set_stock(&e, P, None).await;
+    cleanup_table(&e, TENANT_A, 720).await;
+    cleanup_table(&e, TENANT_A, 721).await;
 }

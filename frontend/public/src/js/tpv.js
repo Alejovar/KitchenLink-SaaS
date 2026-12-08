@@ -294,6 +294,94 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (orderItems) orderItems.scrollTop = orderItems.scrollHeight;
     }
 
+    // ----------------------------------------------------
+    // APARTADOS 85 (stock limitado) — ADR-0024
+    // Lo que está en la comanda sin enviar se aparta en el servidor: los demás meseros ven
+    // "Quedan N" bajar al instante y nadie puede tomar la última pieza dos veces. Si no alcanzó,
+    // se quita lo que sobra y se avisa. Se libera al enviar, quitar el producto o salir.
+    // ----------------------------------------------------
+    let holdsChain = Promise.resolve();
+    let lastHoldsSignature = null;
+
+    function pendingDemand() {
+        const prod = {}, mods = {};
+        for (const i of currentOrder) {
+            if (i.type !== 'product' || i.sentTimestamp) continue;
+            const q = i.quantity || 1;
+            prod[i.id] = (prod[i.id] || 0) + q;
+            if (i.modifier_id) mods[i.modifier_id] = (mods[i.modifier_id] || 0) + q;
+        }
+        return [
+            ...Object.entries(prod).map(([id, q]) => ({ kind: 'product', id: Number(id), quantity: q })),
+            ...Object.entries(mods).map(([id, q]) => ({ kind: 'modifier', id: Number(id), quantity: q })),
+        ];
+    }
+
+    // Las sincronizaciones van en fila y cada una lee el carrito AL EJECUTARSE (no al encolarse):
+    // agregar 3 piezas seguidas produce una sola petición útil y el recorte se calcula contra lo
+    // que hay en ese momento, nunca contra una foto vieja.
+    function syncHolds(force = false) {
+        if (tableNumber <= 0) return holdsChain;
+        holdsChain = holdsChain.then(() => pushHolds(force)).catch(console.error);
+        return holdsChain;
+    }
+
+    function countInCart(kind, id) {
+        return currentOrder.filter(c => c.type === 'product' && !c.sentTimestamp && (kind === 'product' ? c.id === id : c.modifier_id === id))
+            .reduce((n, c) => n + (c.quantity || 1), 0);
+    }
+
+    async function pushHolds(force) {
+        const items = pendingDemand();
+        const signature = JSON.stringify(items);
+        if (!force && signature === lastHoldsSignature) return;
+        lastHoldsSignature = signature;
+        let data;
+        try {
+            const r = await fetch('/v1/orders/holds', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ table_number: tableNumber, items }) });
+            data = await r.json();
+            if (!r.ok || !data.success) { lastHoldsSignature = null; return; }
+        } catch {
+            lastHoldsSignature = null;
+            return; // sin conexión: el servidor vuelve a validar al enviar
+        }
+        const notes = [];
+        for (const it of data.items || []) {
+            if (it.granted >= it.requested) continue;
+            let excess = countInCart(it.kind, it.id) - it.granted;
+            if (excess <= 0) continue;
+            for (let k = currentOrder.length - 1; k >= 0 && excess > 0; k--) {
+                const c = currentOrder[k];
+                if (c.type !== 'product' || c.sentTimestamp) continue;
+                if (it.kind === 'product' ? c.id !== it.id : c.modifier_id !== it.id) continue;
+                currentOrder.splice(k, 1);
+                excess--;
+            }
+            notes.push(it.granted > 0
+                ? `${it.name}: no alcanzó. Quedaron ${it.granted} en tu comanda (ya no hay más).`
+                : `${it.name}: ya no queda (AGOTADO).`);
+        }
+        if (notes.length) {
+            renderOrderSummary(); // encola otra sincronización con lo que quedó
+            if (activeCategoryId) loadProducts(activeCategoryId);
+            window.appAlert(notes.join('\n'));
+        }
+    }
+
+    /** Número del último tiempo que ya tiene algún platillo (enviado o no). */
+    function lastTimeWithProducts() {
+        let current = 0, last = 0;
+        for (const i of currentOrder) {
+            if (i.type === 'time') {
+                const m = i.name.match(/Tiempo (\d+)/);
+                if (m) current = parseInt(m[1]);
+            } else if (i.type === 'product') {
+                last = Math.max(last, current);
+            }
+        }
+        return last;
+    }
+
     function renderOrderSummary() {
         if (!orderItems) return;
 
@@ -362,9 +450,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             sendOrderBtn.disabled = !hasNewItems;
             sendOrderBtn.textContent = hasSentItems ? 'Actualizar Comanda' : 'Enviar Comanda'; //Se modifico el texto del botón para reflejar si es una nueva orden o una actualización 
             
-            const pendingTimeIndex = getFirstPendingTimeIndex();
-            const hasProductsInActiveTime = pendingTimeIndex !== -1 && currentOrder.slice(pendingTimeIndex + 1).some(i => i.type === 'product' && !i.sentTimestamp);
-            addTimeBtn.disabled = !hasProductsInActiveTime;
+            // Un tiempo nuevo se puede abrir en cualquier momento siempre que el tiempo actual ya
+            // tenga algún platillo, aunque esté enviado y bloqueado.
+            addTimeBtn.disabled = lastTimeWithProducts() < timeCounter;
         } else {
             // Aseguramos que el texto de envío refleje el estado bloqueado
             sendOrderBtn.textContent = 'MESA BLOQUEADA';
@@ -372,6 +460,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 
         updateOrderTotal();
+        syncHolds();
     }
 
     async function sendOrderToKitchen() {
@@ -912,14 +1001,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         const pendingTimes = currentOrder.filter(i => i.type === 'time' && !i.sentTimestamp);
         if (!pendingTimes.length) return;
 
+        if (lastTimeWithProducts() < timeCounter) return; // el tiempo actual aún está vacío
+
         const activeTime = pendingTimes[pendingTimes.length - 1];
         const activeIndex = currentOrder.lastIndexOf(activeTime);
-        currentOrder[activeIndex].sentTimestamp = Date.now();
+        const blockHasNewItems = currentOrder.slice(activeIndex + 1).some(i => i.type === 'product' && !i.sentTimestamp);
         timeCounter++;
-        currentOrder.push({
-            type: 'time',
-            name: `--- Tiempo ${timeCounter} ---`
-        });
+        if (!blockHasNewItems) {
+            // Lo del tiempo anterior ya se envió: el separador pendiente pasa al siguiente tiempo.
+            currentOrder[activeIndex].name = `--- Tiempo ${timeCounter} ---`;
+        } else {
+            currentOrder[activeIndex].sentTimestamp = Date.now();
+            currentOrder.push({
+                type: 'time',
+                name: `--- Tiempo ${timeCounter} ---`
+            });
+        }
         renderOrderSummary();
         if (orderItems) orderItems.scrollTop = orderItems.scrollHeight;
     });
@@ -1011,6 +1108,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }, 20000); 
 
+
+    // Renovación de apartados (vencen a los 15 min sin actividad).
+    setInterval(() => {
+        if (!isInterfaceLocked && currentOrder.some(i => i.type === 'product' && !i.sentTimestamp)) syncHolds(true);
+    }, 4 * 60 * 1000);
 
     // 2. Liberación al Salir: Desbloquea la mesa si cierran la pestaña o regresan
     window.addEventListener('beforeunload', () => {

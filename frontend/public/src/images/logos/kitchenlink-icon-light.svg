@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="KitchenLink"><title>KitchenLink</title><defs><linearGradient id="klg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b1cff"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><g transform="translate(0 0) scale(1.0)"><rect x="0.8" y="0.8" width="62.4" height="62.4" rx="14.4" fill="url(#klg)" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/><g fill="#fff"><circle cx="22.5" cy="26" r="8"/><circle cx="32" cy="20.5" r="10"/><circle cx="41.5" cy="26" r="8"/><path d="M17 27h30v8.5a1.5 1.5 0 0 1-1.5 1.5h-27A1.5 1.5 0 0 1 17 35.5z"/></g>
+<rect x="13.5" y="41" width="22" height="11" rx="5.5" fill="none" stroke="#fff" stroke-width="3.2"/>
+<rect x="28.5" y="41" width="22" height="11" rx="5.5" fill="none" stroke="#6438ee" stroke-width="6.6"/>
+<rect x="28.5" y="41" width="22" height="11" rx="5.5" fill="none" stroke="#fff" stroke-width="3.2"/>
+<clipPath id="klk"><rect x="26" y="40" width="12" height="5"/></clipPath>
+<g clip-path="url(#klk)"><rect x="13.5" y="41" width="22" height="11" rx="5.5" fill="none" stroke="#6438ee" stroke-width="6.6"/><rect x="13.5" y="41" width="22" height="11" rx="5.5" fill="none" stroke="#fff" stroke-width="3.2"/></g></g></svg>

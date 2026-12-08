@@ -75,6 +75,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         db: db.clone(),
         events: events.clone(),
         sessions: None,
+        holds: None,
     });
     let kitchen = kl_kitchen::router(kl_kitchen::AppState {
         db: db.clone(),

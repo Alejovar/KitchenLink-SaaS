@@ -22,7 +22,8 @@ export function installApi() {
     const method = request.method.toUpperCase();
     if (method === 'POST' && IDEMPOTENT.test(url.pathname) && !headers.has('Idempotency-Key')) headers.set('Idempotency-Key', crypto.randomUUID());
     const body = method === 'GET' || method === 'HEAD' ? undefined : await request.clone().arrayBuffer();
-    const send = () => nativeFetch(target, { method, headers, body, mode: 'cors', credentials: 'omit' });
+    // keepalive: el unlock al cerrar la pestaña (libera mesa y apartados) debe llegar aunque la página se descargue.
+    const send = () => nativeFetch(target, { method, headers, body, mode: 'cors', credentials: 'omit', keepalive: !!init.keepalive });
     try {
       if (!navigator.onLine && !c.local_agent_url) throw new TypeError('Sin conexión');
       const response = await send();

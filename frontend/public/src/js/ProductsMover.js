@@ -26,6 +26,7 @@ export class ProductsMover {
         
         this._handleSubmitBound = this._handleSubmit.bind(this);
         this._handleProductListClickBound = this._handleProductListClick.bind(this);
+        this._handleProductListKeydownBound = this._handleProductListKeydown.bind(this);
         this._checkCanMoveBound = this._checkCanMove.bind(this);
     }
 
@@ -40,6 +41,7 @@ export class ProductsMover {
     dispose() {
         this.moveProductsForm.removeEventListener('submit', this._handleSubmitBound);
         this.sourceProductsList.removeEventListener('click', this._handleProductListClickBound);
+        this.sourceProductsList.removeEventListener('keydown', this._handleProductListKeydownBound);
         this.destinationTableSelect.removeEventListener('change', this._checkCanMoveBound);
         this._resetState();
     }
@@ -58,6 +60,7 @@ export class ProductsMover {
     _setupEventListeners() {
         this.moveProductsForm.addEventListener('submit', this._handleSubmitBound);
         this.sourceProductsList.addEventListener('click', this._handleProductListClickBound);
+        this.sourceProductsList.addEventListener('keydown', this._handleProductListKeydownBound);
         this.destinationTableSelect.addEventListener('change', this._checkCanMoveBound);
     }
     
@@ -65,6 +68,13 @@ export class ProductsMover {
         const itemElement = e.target.closest('.product-item');
         if (itemElement) {
             this._handleItemSelection(itemElement);
+        }
+    }
+
+    _handleProductListKeydown(e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.product-item')) {
+            e.preventDefault();
+            this._handleItemSelection(e.target);
         }
     }
 
@@ -93,6 +103,7 @@ export class ProductsMover {
         const quantity = parseInt(itemElement.dataset.quantity, 10);
         
         const isSelected = itemElement.classList.toggle('selected');
+        itemElement.setAttribute('aria-pressed', String(isSelected));
         
         if (isSelected) {
             this.selectedItems.set(detailId, quantity);
@@ -131,7 +142,7 @@ export class ProductsMover {
                 : '';
 
             return `
-                <div class="product-item" 
+                <div class="product-item" role="button" tabindex="0" aria-pressed="false" 
                      data-detail-id="${esc(p.detail_id)}"
                      data-quantity="${esc(p.quantity)}"
                      title="Clic para mover ${esc(p.product_name)}">

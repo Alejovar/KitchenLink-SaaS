@@ -5,6 +5,7 @@
 //! | `KL_DDB_SESSIONS`      | `USER#{tenant}#{user}`               | sesión única (`session_version`) |
 //! |                        | `OVR#{tenant}#{user}`                | autorización de gerente (TTL 5 min) |
 //! |                        | `KIOSK#{sha256(token)}` / `KIOSKVER#{tenant}` | dispositivos checador (modo kiosco) |
+//! |                        | `HOLD#{tenant}#{P|M}#{id}` / `HOLDER#{tenant}#{holder}` | apartados de stock 85 (TTL 15 min) |
 //! | `KL_DDB_DIRECTORY`     | `SLUG#{slug}` / `TENANT#{id}`        | directorio de tenants (célula, estado, plan) |
 //! | `KL_DDB_USAGE`         | `RL#{tenant}#{ventana}`              | rate limit por tenant (TTL) |
 //! | `KL_DDB_CONNECTIONS`   | `{connectionId}` (GSI `topic-index`) | conexiones WebSocket (TTL) |
@@ -600,6 +601,283 @@ pub fn meta_str(meta: &HashMap<String, AttributeValue>, k: &str) -> Option<Strin
 
 pub fn meta_num(meta: &HashMap<String, AttributeValue>, k: &str) -> Option<i64> {
     get_n(meta, k)
+}
+
+/// Apartados de stock limitado (85): lo que un mesero ya metió a su comanda sin enviar.
+///
+/// Un ítem por producto/modificador con stock limitado (`HOLD#…`) guarda, en JSON, cuánto aparta
+/// cada "titular" (mesero + mesa) y hasta cuándo. Las escrituras son condicionales sobre `ver`
+/// (concurrencia optimista con reintento): dos meseros no pueden apartar la última pieza. Un
+/// índice por titular (`HOLDER#…`) permite liberar todo lo suyo al enviar o al volver a entrar.
+#[derive(Clone)]
+pub struct Holds {
+    ddb: Ddb,
+    table: String,
+}
+
+pub const HOLD_TTL_SECS: i64 = 15 * 60;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum HoldKind {
+    Product,
+    Modifier,
+}
+
+impl HoldKind {
+    fn tag(self) -> &'static str {
+        match self {
+            HoldKind::Product => "P",
+            HoldKind::Modifier => "M",
+        }
+    }
+    fn parse(t: &str) -> Option<Self> {
+        match t {
+            "P" => Some(HoldKind::Product),
+            "M" => Some(HoldKind::Modifier),
+            _ => None,
+        }
+    }
+}
+
+/// `{titular: [cantidad, vence_epoch]}`
+type HoldMap = std::collections::BTreeMap<String, (i64, i64)>;
+
+fn hold_map(item: Option<&HashMap<String, AttributeValue>>) -> (i64, HoldMap) {
+    let Some(it) = item else {
+        return (0, HoldMap::new());
+    };
+    let map = get_s(it, "h")
+        .and_then(|j| serde_json::from_str::<HoldMap>(&j).ok())
+        .unwrap_or_default();
+    (get_n(it, "ver").unwrap_or(0), map)
+}
+
+/// Total apartado vigente, excluyendo a `except` si se indica.
+pub fn held_total(map: &HoldMap, except: Option<&str>, now: i64) -> i64 {
+    map.iter()
+        .filter(|(k, (_, e))| *e > now && Some(k.as_str()) != except)
+        .map(|(_, (q, _))| *q)
+        .sum()
+}
+
+impl Holds {
+    pub fn new(ddb: Ddb, table: String) -> Self {
+        Self { ddb, table }
+    }
+    pub fn from_env(ddb: Ddb) -> Result<Self> {
+        Ok(Self::new(ddb, env_table("KL_DDB_SESSIONS")?))
+    }
+    fn key(t: TenantId, kind: HoldKind, id: i64) -> String {
+        format!("HOLD#{t}#{}#{id}", kind.tag())
+    }
+
+    async fn read(&self, t: TenantId, kind: HoldKind, id: i64) -> Result<(i64, HoldMap)> {
+        let out = self
+            .ddb
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .key("pk", s(Self::key(t, kind, id)))
+            .consistent_read(true)
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(hold_map(out.item()))
+    }
+
+    /// Cuánto tienen apartado los demás titulares (para validar al enviar).
+    pub async fn held_by_others(
+        &self,
+        t: TenantId,
+        kind: HoldKind,
+        id: i64,
+        holder: &str,
+    ) -> Result<i64> {
+        let (_, map) = self.read(t, kind, id).await?;
+        Ok(held_total(
+            &map,
+            Some(holder),
+            chrono::Utc::now().timestamp(),
+        ))
+    }
+
+    /// Fija el apartado de `holder` en `desired` (0 = liberar), limitado a lo que queda:
+    /// `stock - apartado por otros`. Devuelve lo concedido.
+    pub async fn set(
+        &self,
+        t: TenantId,
+        kind: HoldKind,
+        id: i64,
+        holder: &str,
+        desired: i64,
+        stock: i64,
+    ) -> Result<i64> {
+        for _ in 0..6 {
+            let (ver, mut map) = self.read(t, kind, id).await?;
+            let now = chrono::Utc::now().timestamp();
+            map.retain(|_, (_, e)| *e > now);
+            let others = held_total(&map, Some(holder), now);
+            let granted = desired.min(stock - others).max(0);
+            if granted > 0 {
+                map.insert(holder.to_string(), (granted, now + HOLD_TTL_SECS));
+            } else {
+                map.remove(holder);
+            }
+            let expires = map.values().map(|(_, e)| *e).max().unwrap_or(now) + 60;
+            let r = self
+                .ddb
+                .client
+                .put_item()
+                .table_name(&self.table)
+                .item("pk", s(Self::key(t, kind, id)))
+                .item(
+                    "h",
+                    s(serde_json::to_string(&map).unwrap_or_else(|_| "{}".into())),
+                )
+                .item("ver", n(ver + 1))
+                .item("expires_at", n(expires))
+                .condition_expression("attribute_not_exists(pk) OR ver = :v")
+                .expression_attribute_values(":v", n(ver))
+                .send()
+                .await;
+            match r {
+                Ok(_) => {
+                    self.index(t, kind, id, holder, granted > 0).await?;
+                    return Ok(granted);
+                }
+                Err(e) => {
+                    let svc = e.into_service_error();
+                    if !svc.is_conditional_check_failed_exception() {
+                        return Err(ddb_err(svc));
+                    }
+                    // Otro mesero escribió primero: se vuelve a leer y a calcular.
+                }
+            }
+        }
+        Err(AppError::conflict(
+            "HOLD_BUSY",
+            "Varios meseros están tomando este producto. Intenta de nuevo.",
+        ))
+    }
+
+    async fn index(
+        &self,
+        t: TenantId,
+        kind: HoldKind,
+        id: i64,
+        holder: &str,
+        add: bool,
+    ) -> Result<()> {
+        let k = format!("{}#{id}", kind.tag());
+        let now = chrono::Utc::now().timestamp();
+        let req = self
+            .ddb
+            .client
+            .update_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("HOLDER#{t}#{holder}")));
+        let req = if add {
+            req.update_expression("ADD ks :k SET expires_at = :e")
+                .expression_attribute_values(":e", n(now + HOLD_TTL_SECS + 60))
+        } else {
+            req.update_expression("DELETE ks :k")
+        };
+        req.expression_attribute_values(":k", AttributeValue::Ss(vec![k]))
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        Ok(())
+    }
+
+    /// Lo que `holder` tiene apartado (según su índice).
+    pub async fn of_holder(&self, t: TenantId, holder: &str) -> Result<Vec<(HoldKind, i64)>> {
+        let out = self
+            .ddb
+            .client
+            .get_item()
+            .table_name(&self.table)
+            .key("pk", s(format!("HOLDER#{t}#{holder}")))
+            .consistent_read(true)
+            .send()
+            .await
+            .map_err(ddb_err)?;
+        let ks = out
+            .item()
+            .and_then(|i| i.get("ks"))
+            .and_then(|v| v.as_ss().ok())
+            .cloned()
+            .unwrap_or_default();
+        Ok(ks
+            .iter()
+            .filter_map(|k| {
+                let (tag, id) = k.split_once('#')?;
+                Some((HoldKind::parse(tag)?, id.parse().ok()?))
+            })
+            .collect())
+    }
+
+    /// Libera todo lo apartado por `holder` (al enviar la comanda o al volver a abrirla).
+    pub async fn release_holder(&self, t: TenantId, holder: &str) -> Result<Vec<(HoldKind, i64)>> {
+        let keys = self.of_holder(t, holder).await?;
+        for &(kind, id) in &keys {
+            // stock irrelevante al liberar (desired = 0).
+            self.set(t, kind, id, holder, 0, 0).await?;
+        }
+        Ok(keys)
+    }
+
+    /// Apartado vigente total por producto/modificador (para mostrar "Quedan N").
+    pub async fn totals(
+        &self,
+        t: TenantId,
+        keys: &[(HoldKind, i64)],
+    ) -> Result<HashMap<(HoldKind, i64), i64>> {
+        let now = chrono::Utc::now().timestamp();
+        let mut out = HashMap::new();
+        for chunk in keys.chunks(100) {
+            let mut ka = aws_sdk_dynamodb::types::KeysAndAttributes::builder();
+            for &(kind, id) in chunk {
+                ka = ka.keys(HashMap::from([(
+                    "pk".to_string(),
+                    s(Self::key(t, kind, id)),
+                )]));
+            }
+            let mut req: HashMap<String, aws_sdk_dynamodb::types::KeysAndAttributes> =
+                HashMap::from([(self.table.clone(), ka.build().map_err(ddb_err)?)]);
+            for _ in 0..5 {
+                let r = self
+                    .ddb
+                    .client
+                    .batch_get_item()
+                    .set_request_items(Some(req.clone()))
+                    .send()
+                    .await
+                    .map_err(ddb_err)?;
+                for it in r
+                    .responses()
+                    .and_then(|m| m.get(&self.table))
+                    .into_iter()
+                    .flatten()
+                {
+                    let Some(pk) = get_s(it, "pk") else { continue };
+                    let mut parts = pk.rsplitn(3, '#');
+                    let (Some(id), Some(tag)) = (parts.next(), parts.next()) else {
+                        continue;
+                    };
+                    let (Some(kind), Ok(id)) = (HoldKind::parse(tag), id.parse::<i64>()) else {
+                        continue;
+                    };
+                    let (_, map) = hold_map(Some(it));
+                    out.insert((kind, id), held_total(&map, None, now));
+                }
+                match r.unprocessed_keys().filter(|m| !m.is_empty()) {
+                    Some(rest) => req = rest.clone(),
+                    None => break,
+                }
+            }
+        }
+        Ok(out)
+    }
 }
 
 /// Dispositivos en modo kiosco (checador facial sin sesión de usuario). Tabla `sessions`.

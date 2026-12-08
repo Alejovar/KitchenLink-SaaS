@@ -246,7 +246,20 @@ pub async fn send_order(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
 
     // Validación de productos/modificadores y descuento de stock (85/86).
+    // Lo apartado por OTROS meseros (holds.rs) no se puede tomar; lo propio sí.
     let (prod_demand, mod_demand) = stock_demand(&lines);
+    let who = crate::holds::holder(p, table_number);
+    let others = |kind: kl_ddb::HoldKind, id: i64| {
+        let h = s.holds.clone();
+        let who = who.clone();
+        let t = p.tenant_id;
+        async move {
+            match h {
+                Some(h) => h.held_by_others(t, kind, id, &who).await,
+                None => Ok(0),
+            }
+        }
+    };
     let mut areas: Vec<&'static str> = vec![];
     let mut area_by_product = BTreeMap::new();
     let mut stock_events = vec![];
@@ -267,6 +280,24 @@ pub async fn send_order(s: Arc<AppState>, r: Req) -> Result<Reply> {
                 "PRODUCT_86",
                 "El producto está AGOTADO (86).",
             ));
+        }
+        if let Some(q) = stock {
+            let held = others(kl_ddb::HoldKind::Product, pid).await?;
+            let free = q - held;
+            if free < qty {
+                let name = prod["name"].as_str().unwrap_or("este producto");
+                return Err(AppError::conflict(
+                    "STOCK_INSUFFICIENT",
+                    if held > 0 {
+                        format!(
+                            "Stock insuficiente: solo quedan {} de {name}; otro mesero tiene apartados {held}.",
+                            free.max(0)
+                        )
+                    } else {
+                        format!("Stock insuficiente: solo quedan {} de {name}.", free.max(0))
+                    },
+                ));
+            }
         }
         if stock.is_some() {
             let (n, _) = scoped(
@@ -310,6 +341,14 @@ pub async fn send_order(s: Arc<AppState>, r: Req) -> Result<Reply> {
         let stock = m["stock_quantity"].as_i64();
         if m["is_active"].as_i64() == Some(0) || stock.is_some_and(|q| q <= 0) {
             return Err(AppError::conflict("MODIFIER_86", "Modificador agotado."));
+        }
+        if let Some(q) = stock
+            && q - others(kl_ddb::HoldKind::Modifier, mid).await? < qty
+        {
+            return Err(AppError::conflict(
+                "STOCK_INSUFFICIENT",
+                "Ese modificador ya no alcanza: otro mesero lo tiene apartado.",
+            ));
         }
         if stock.is_some() {
             let (n, _) = scoped(
@@ -400,6 +439,8 @@ pub async fn send_order(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     kl_db::commit(tx).await?;
     s.flush(&ctx, &events).await;
+    // Lo enviado ya se descontó del stock real: se liberan los apartados de esta comanda.
+    crate::holds::release(&s, &ctx, p, table_number).await;
     kl_obs::metric(
         "orders",
         Some(&ctx.tenant_id().to_string()),

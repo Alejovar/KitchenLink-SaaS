@@ -60,7 +60,7 @@ function shell() {
   const navItem = (href, ic, label, id) => h('a', { href, id, dataset: { nav: href.split('/')[1] } }, icon(ic), label);
   const app = h('div', { class: 'app' },
     h('aside', { class: 'sidebar' },
-      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, icon('chef', 18)), h('div', {}, 'KitchenLink', h('small', {}, 'Plataforma'))),
+      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, h('img', { src: '/src/images/logos/kitchenlink-icon.svg', alt: '', width: 32, height: 32 })), h('div', {}, 'KitchenLink', h('small', {}, 'Plataforma'))),
       h('nav', { class: 'nav', 'aria-label': 'Principal' },
         h('div', { class: 'nav-label' }, 'General'),
         navItem('#/overview', 'grid', 'Resumen'),
@@ -138,7 +138,7 @@ function loginView(message) {
   });
   clear(root, h('div', { class: 'login' },
     h('div', { class: 'login-hero' },
-      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, icon('chef', 18)), h('div', {}, 'KitchenLink', h('small', {}, 'Plataforma'))),
+      h('div', { class: 'brand' }, h('div', { class: 'brand-mark' }, h('img', { src: '/src/images/logos/kitchenlink-icon.svg', alt: '', width: 32, height: 32 })), h('div', {}, 'KitchenLink', h('small', {}, 'Plataforma'))),
       h('div', {},
         h('h1', {}, 'Consola de administración de clientes'),
         h('p', {}, 'Alta, planes, funciones, uso y ciclo de vida de cada restaurante en un solo lugar.'),

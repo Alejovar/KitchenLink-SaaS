@@ -165,7 +165,13 @@ html[data-theme="dark"] .modal-content h1, html[data-theme="dark"] .modal-conten
 html[data-theme="dark"] .modal-content h3, html[data-theme="dark"] .modal-content h4 { color: var(--kl-text); }
 
 /* ---------- Botón flotante "+" y barra inferior ---------- */
-html[data-theme] .footer-actions { background-color: var(--kl-surface); border-top-color: var(--kl-border); }
+html[data-theme] .footer-actions {
+  left: 236px; background-color: var(--kl-surface); border-top: 1px solid var(--kl-border);
+  box-shadow: 0 -6px 18px rgba(17, 12, 46, .06);
+}
+/* El "+" va DENTRO de la barra inferior (antes quedaba montado sobre su borde). */
+html[data-theme] .fab { left: 268px; bottom: 10px; box-shadow: 0 6px 16px rgba(109, 40, 217, .35); z-index: 101; }
+html[data-theme] .content { padding-bottom: 96px; }
 
 @media (prefers-reduced-motion: reduce) {
   html[data-theme] * { transition: none !important; }
@@ -178,3 +184,12 @@ html[data-theme] .order-time-separator.time-continues { border-top-style: dashed
 /* Variables heredadas de cada pantalla: el morado base es poco legible sobre fondo oscuro. */
 html[data-theme="dark"] { --color-primary: #8b5cf6; --color-accent-purple: #a78bfa; }
 html[data-theme="dark"] #kioskCard { border-color: var(--kl-border) !important; }
+
+/* Tarjetas de mesa (Mesas / Monitoreo): la altura fija cortaba la fila de tiempo y personas. */
+html[data-theme] .table-btn {
+  height: auto; min-height: 110px; gap: 8px; padding: 16px 12px 14px;
+  border-radius: var(--kl-radius); border-color: var(--kl-border); box-shadow: var(--kl-shadow);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+html[data-theme] .table-btn:hover { transform: translateY(-2px); border-color: var(--kl-primary); }
+html[data-theme] .table-btn.selected { border-color: var(--kl-primary); box-shadow: var(--kl-ring), var(--kl-shadow); }

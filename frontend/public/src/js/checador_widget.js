@@ -135,7 +135,10 @@ const esc = window.KL.esc;
   function showResult(msg, isOk) {
     const el = document.getElementById('chkResult');
     if (!el) return;
-    el.textContent = msg;
+    el.textContent = msg.replace(/^[✓✗]\s*/, ''); // texto plano: puede traer mensajes del servidor
+    const icon = document.createElement('i');
+    icon.className = 'fas ' + (isOk ? 'fa-circle-check' : 'fa-circle-xmark'); icon.setAttribute('aria-hidden', 'true'); icon.style.marginRight = '6px';
+    el.prepend(icon);
     el.className   = 'checador-result ' + (isOk ? 'success' : 'error');
     setTimeout(() => { el.className = 'checador-result'; }, 5000);
   }

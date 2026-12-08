@@ -163,7 +163,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const actionsBox = li.querySelector('.account-actions-box'); // Buscamos el contenedor actions-box
                 const cancelButton = document.createElement('button');
                 
-                cancelButton.textContent = '❌ Cancelar Solicitud';
+                cancelButton.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i> Cancelar Solicitud';
                 cancelButton.className = 'cancel-prebill-btn';
                 cancelButton.dataset.orderId = account.order_id;
                 
@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const finalTotal = taxableBase + tax;
         totalDue = finalTotal;
 
-        const removeDiscountButtonHtml = discountAmount > 0 ? `<button id="removeDiscountBtn" title="Quitar descuento">❌</button>` : '';
+        const removeDiscountButtonHtml = discountAmount > 0 ? `<button id="removeDiscountBtn" title="Quitar descuento" aria-label="Quitar descuento"><i class="fas fa-xmark" aria-hidden="true"></i></button>` : '';
 
         const detailsHtml = `
             <div class="account-header"><h4>Orden #${esc(details.order_id)} para Mesa ${esc(details.table_number)}</h4><p>Abierta a las: ${esc(new Date(details.order_time).toLocaleTimeString())}</p></div>

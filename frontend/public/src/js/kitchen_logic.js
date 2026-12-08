@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalPendingWork = totalPending + totalPreparing;
         const consolidatedStatus = totalPreparing > 0 || (totalPending > 0 && totalItems > totalPending) ? 'EN_PREPARACION' : 'PENDIENTE';
         const statusClass = consolidatedStatus.toLowerCase().replace('_', '-');
-        const invalidWarn = isNaN(addedTimeMs) ? `<div class="invalid-time-warn">⚠️ Error de hora (${esc(orderGroup.added_at)})</div>` : '';
+        const invalidWarn = isNaN(addedTimeMs) ? `<div class="invalid-time-warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Error de hora (${esc(orderGroup.added_at)})</div>` : '';
 
         return `
             ${invalidWarn}

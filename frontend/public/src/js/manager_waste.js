@@ -144,7 +144,7 @@ async function selectOrder(orderId, cardEl) {
                 <div class="item-name">
                     ${escHtml(item.product_name)}
                     ${item.modifier_name ? `<span class="item-modifier">+ ${escHtml(item.modifier_name)}</span>` : ''}
-                    ${item.special_notes ? `<span class="item-modifier">📝 ${escHtml(item.special_notes)}</span>` : ''}
+                    ${item.special_notes ? `<span class="item-modifier"><i class="fas fa-comment-dots" aria-hidden="true"></i> ${escHtml(item.special_notes)}</span>` : ''}
                 </div>
                 <span class="item-qty">x${item.quantity}</span>
                 <span class="item-price">$${fmt(item.current_price)}</span>

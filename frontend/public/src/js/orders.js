@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 window.location.href = `order_interface.php?table=${encodeURIComponent(tableNumber)}`;
             } else {
                 // 3. ERROR: Mesa ocupada
-                window.appAlert("⚠️ ACCESO DENEGADO\n" + result.message);
+                window.appAlert(result.message, "Acceso denegado");
                 
                 btn.innerHTML = originalText;
                 btn.disabled = false;

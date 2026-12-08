@@ -51,7 +51,7 @@ async function checkSlug() {
     const r = await fetch(`/v1/tenants/signup/check?slug=${encodeURIComponent(s)}`);
     const j = await r.json();
     if (seq !== checkSeq) return;
-    if (j.available) { slugOk = true; hint(`✓ ${s}.${baseDomain()} está disponible`, 'ok'); }
+    if (j.available) { slugOk = true; hint(`${s}.${baseDomain()} está disponible`, 'ok'); }
     else { $('slug').classList.add('bad'); hint('Esa dirección ya está en uso. Prueba otra.', 'bad'); }
   } catch {
     if (seq === checkSeq) { slugOk = true; hint('No pudimos comprobarla ahora; la verificaremos al crear.'); }

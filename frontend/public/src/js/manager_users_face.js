@@ -29,8 +29,13 @@
   const btnCancel       = document.getElementById('cancelFaceModal');
 
   // ── UTILIDADES ────────────────────────────────
+  const STATUS_ICONS = { '✓': 'circle-check', '⚠': 'triangle-exclamation', '✗': 'circle-xmark' };
   function setStatus(text, color = '#7f00ff') {
-    if (faceRegStatus) { faceRegStatus.textContent = text; faceRegStatus.style.color = color; }
+    if (!faceRegStatus) return;
+    const icon = STATUS_ICONS[text.charAt(0)];
+    faceRegStatus.textContent = icon ? text.slice(1).trim() : text; // texto plano (puede traer mensajes del servidor)
+    if (icon) { const i = document.createElement('i'); i.className = `fas fa-${icon}`; i.setAttribute('aria-hidden', 'true'); i.style.marginRight = '6px'; faceRegStatus.prepend(i); }
+    faceRegStatus.style.color = color;
   }
 
   // ── MODELOS ───────────────────────────────────

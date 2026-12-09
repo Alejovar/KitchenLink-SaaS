@@ -1,5 +1,6 @@
 # Entorno local de KitchenLink SaaS: MySQL 8 (esquema consolidado + seed) y DynamoDB Local.
 # Las Lambdas se ejecutan con `cargo lambda watch` (ver README) o en pruebas de integración.
+# Demo completa (base + sistema en http://localhost:3000): `--profile demo up -d --build`.
 # Credenciales SOLO locales (no son secretos de ningún entorno).
 name: kitchenlink-saas
 
@@ -38,3 +39,22 @@ services:
     entrypoint: ["/bin/sh", "/init/create_tables.sh"]
     volumes:
       - ./dynamodb/create_tables.sh:/init/create_tables.sh:ro
+
+  # Sistema completo (API, WebSocket y pantallas) para la demostración local.
+  app:
+    profiles: ["demo"]
+    build:
+      context: ..
+      dockerfile: local/Dockerfile.app
+    env_file: devserver.env.example
+    environment:
+      DATABASE_URL: mysql://kl_app:kl_app_local@mysql:3306/KitchenLink
+      KL_DDB_ENDPOINT: http://dynamodb:8000
+      KL_STATIC_DIR: /app/frontend/public
+      KL_DEV_ADDR: 0.0.0.0:3000
+      KL_LOG_FORMAT: json
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      dynamodb-init: {condition: service_completed_successfully}
+    restart: unless-stopped

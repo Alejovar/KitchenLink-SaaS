@@ -1,0 +1,9 @@
+.git
+target
+target-lambda
+**/node_modules
+infra/**/.terraform
+infra/**/.tfcache
+*.tfplan
+.env
+.env.local

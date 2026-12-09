@@ -70,6 +70,7 @@ h1 .grad { background: linear-gradient(90deg, #4f46e5, #7c3aed); -webkit-backgro
 .mock { position: relative; border-radius: 18px; background: var(--ink); padding: 14px; box-shadow: 0 30px 80px rgba(15, 18, 34, .35); transform: perspective(1400px) rotateY(-6deg) rotateX(3deg); }
 .mock-bar { display: flex; gap: 6px; padding: 4px 6px 12px; }
 .mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2d3352; }
+.mock-shot { display: block; width: 100%; height: auto; border-radius: 10px; }
 .mock-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mock-card { background: var(--ink-2); border: 1px solid #262b46; border-radius: 12px; padding: 12px; color: #c7cbe0; font-size: 13px; }
 .mock-card h4 { margin: 0 0 8px; color: #fff; font-size: 13px; display: flex; justify-content: space-between; }

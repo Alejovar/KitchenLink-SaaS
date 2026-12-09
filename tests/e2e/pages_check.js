@@ -3,7 +3,7 @@ const { chromium } = require("playwright");
 const BASE = process.env.BASE || "http://127.0.0.1:3000";
 const ROLES = {
   gerente: ["/app/manager_dashboard", "/app/manager_menu", "/app/manager_users", "/app/manager_reports",
-            "/app/manager_waste", "/app/manager_checador", "/app/sales_history", "/app/kitchen_history", "/app/bar_history"],
+            "/app/manager_waste", "/app/manager_checador", "/app/manager_billing", "/app/sales_history", "/app/kitchen_history", "/app/bar_history"],
   caja: ["/app/cashier", "/app/sales_history"],
   hostess: ["/app/reservations", "/app/waiting_list"],
   barra: ["/app/bar_orders", "/app/bar_history"],

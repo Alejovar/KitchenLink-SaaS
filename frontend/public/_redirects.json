@@ -16,6 +16,7 @@
   "/app/manager_reports": "/app/manager_reports",
   "/app/manager_waste": "/app/manager_waste",
   "/app/manager_checador": "/app/manager_checador",
+  "/app/manager_billing": "/app/manager_billing",
   "/app/sales_history": "/app/sales_history",
   "/app/kitchen_history": "/app/kitchen_history",
   "/app/bar_history": "/app/bar_history"

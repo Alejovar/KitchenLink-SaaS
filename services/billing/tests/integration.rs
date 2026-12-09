@@ -35,7 +35,9 @@ async fn webhooks_idempotent_grace_and_recovery() {
         webhook_secret: "whsec_local".into(),
         ..Default::default()
     };
-    stripe.prices.insert("pro".into(), "price_pro".into());
+    stripe
+        .prices
+        .insert("pro_monthly".into(), "price_pro".into());
     let r = router(AppState {
         db: db.clone(),
         directory,

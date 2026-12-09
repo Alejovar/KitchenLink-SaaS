@@ -29,7 +29,8 @@ pub const GRACE_DAYS: i64 = 7;
 pub struct StripeConfig {
     pub api_key: String,
     pub webhook_secret: String,
-    /// plan → price id de Stripe.
+    /// `"{plan}_{periodo}"` → price id de Stripe (p. ej. `pro_monthly`, `pro_annual`).
+    /// Los precios son por sucursal (`quantity` = sucursales activas).
     pub prices: HashMap<String, String>,
     pub public_base_url: String,
 }
@@ -116,11 +117,82 @@ pub fn tenant_status_for(sub_status: &str) -> &'static str {
     }
 }
 
+pub const INTERVALS: [&str; 2] = ["monthly", "annual"];
+
 fn plan_for_price(cfg: &StripeConfig, price: &str) -> Option<Plan> {
     cfg.prices
         .iter()
         .find(|(_, p)| p.as_str() == price)
-        .and_then(|(k, _)| k.parse().ok())
+        .and_then(|(k, _)| k.split('_').next()?.parse().ok())
+}
+
+/// Restaurante al que pertenece un objeto de Stripe. Suscripciones y sesiones de Checkout lo
+/// traen en su metadata; las facturas, en los detalles de la suscripción que las generó
+/// (`parent.subscription_details` desde la API 2025-03-31, `subscription_details` antes).
+pub fn tenant_of(obj: &Value) -> Option<TenantId> {
+    [
+        "/metadata/tenant_id",
+        "/client_reference_id",
+        "/parent/subscription_details/metadata/tenant_id",
+        "/subscription_details/metadata/tenant_id",
+    ]
+    .iter()
+    .find_map(|p| obj.pointer(p)?.as_str()?.parse().ok())
+}
+
+/// Plan de una suscripción: por su precio de catálogo o, si es un precio negociado (plan
+/// personalizado creado a mano en Stripe), por `metadata.kl_plan` de la suscripción o del precio.
+/// La prueba gratuita nunca se asigna por Stripe.
+pub fn plan_for_subscription(cfg: &StripeConfig, obj: &Value) -> Option<Plan> {
+    let price = obj
+        .pointer("/items/data/0/price/id")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    plan_for_price(cfg, price)
+        .or_else(|| {
+            [
+                obj.pointer("/metadata/kl_plan"),
+                obj.pointer("/items/data/0/price/metadata/kl_plan"),
+            ]
+            .into_iter()
+            .flatten()
+            .find_map(|v| v.as_str()?.trim().to_lowercase().parse().ok())
+        })
+        .filter(|p| *p != Plan::Trial)
+}
+
+/// Sucursales a cobrar según el plan: Esencial 1, Pro 1–3, Cadena 4 o más (mínimo 4).
+pub fn billable_quantity(plan: Plan, active_branches: u32) -> Result<u32> {
+    let branches = active_branches.max(1);
+    match plan {
+        Plan::Trial => Err(AppError::bad_request("La prueba gratuita no se contrata.")),
+        Plan::Enterprise => Ok(branches.max(4)),
+        p => match p.limits().max_branches {
+            Some(max) if branches > max => Err(AppError::bad_request(format!(
+                "Tu restaurante tiene {branches} sucursales; este plan admite hasta {max}."
+            ))),
+            _ => Ok(branches),
+        },
+    }
+}
+
+/// URL a la que Stripe regresa al gerente: el subdominio desde el que pagó, solo si pertenece
+/// al dominio configurado (evita redirecciones abiertas); si no, la URL base.
+pub fn return_base(origin: Option<&str>, base: &str) -> String {
+    let host = |u: &str| {
+        u.strip_prefix("https://")
+            .map(|h| h.trim_end_matches('/').to_string())
+    };
+    if let (Some(o), Some(b)) = (origin.and_then(host), host(base)) {
+        let ok = o == b
+            || o.strip_suffix(&b).is_some_and(|sub| {
+                sub.ends_with('.') && !sub[..sub.len() - 1].contains(['/', '@', ':'])
+            });
+        if ok {
+            return format!("https://{o}");
+        }
+    }
+    base.trim_end_matches('/').to_string()
 }
 
 async fn set_tenant_status(
@@ -172,10 +244,7 @@ pub async fn webhook(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let kind = ev["type"].as_str().unwrap_or_default();
     let obj = &ev["data"]["object"];
     let t = PlatformToken::system("stripe webhook");
-    let tenant: Option<TenantId> = obj["metadata"]["tenant_id"]
-        .as_str()
-        .or(obj["client_reference_id"].as_str())
-        .and_then(|x| x.parse().ok());
+    let tenant = tenant_of(obj);
     let hash = hex::encode(<Sha256 as sha2::Digest>::digest(&raw));
 
     // Idempotencia: el primero que inserta el id procesa; los reintentos devuelven 200.
@@ -199,11 +268,7 @@ pub async fn webhook(s: Arc<AppState>, r: Req) -> Result<Reply> {
         | "customer.subscription.created"
         | "customer.subscription.updated" => {
             let sub_status = obj["status"].as_str().unwrap_or("active");
-            let price = obj
-                .pointer("/items/data/0/price/id")
-                .and_then(|v| v.as_str())
-                .unwrap_or_default();
-            let plan = plan_for_price(&s.stripe, price);
+            let plan = plan_for_subscription(&s.stripe, obj);
             let period_end = obj["current_period_end"]
                 .as_i64()
                 .and_then(|e| chrono::DateTime::from_timestamp(e, 0))
@@ -270,7 +335,7 @@ pub async fn subscription(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let p = r.principal()?;
     p.require(Permission::BillingManage)?;
     let ctx = TenantCtx::from_principal(p);
-    let sub = scoped(&ctx, "SELECT status, plan, current_period_end, grace_until FROM subscriptions WHERE tenant_id = :tenant")?
+    let sub = scoped(&ctx, "SELECT status, plan, current_period_end, grace_until, stripe_customer_id IS NOT NULL AS has_payment FROM subscriptions WHERE tenant_id = :tenant")?
         .fetch_one_json(s.db.pool()).await?;
     let sales = scoped(
         &ctx,
@@ -279,9 +344,21 @@ pub async fn subscription(s: Arc<AppState>, r: Req) -> Result<Reply> {
     )?
     .fetch_one_json(s.db.pool())
     .await?;
-    Ok(Reply::ok(
-        json!({"subscription": sub, "plan": p.plan.as_str(), "limits": p.plan.limits(), "usage_this_month": sales}),
-    ))
+    let branches = scoped(
+        &ctx,
+        "SELECT COUNT(*) AS n FROM branches WHERE tenant_id = :tenant AND is_active = 1",
+    )?
+    .fetch_one_json(s.db.pool())
+    .await?
+    .and_then(|r| r["n"].as_u64())
+    .unwrap_or(1);
+    let mut available: Vec<&String> = s.stripe.prices.keys().collect();
+    available.sort();
+    Ok(Reply::ok(json!({
+        "subscription": sub, "plan": p.plan.as_str(), "limits": p.plan.limits(),
+        "usage_this_month": sales, "branches": branches, "available": available,
+        "configured": !s.stripe.api_key.is_empty()
+    })))
 }
 
 async fn stripe_post(s: &AppState, path: &str, form: &[(&str, String)]) -> Result<Value> {
@@ -317,36 +394,72 @@ async fn stripe_post(s: &AppState, path: &str, form: &[(&str, String)]) -> Resul
 pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let p = r.principal()?;
     p.require(Permission::BillingManage)?;
-    let plan = r.str("plan").unwrap_or_default();
+    let plan_name = r.str("plan").unwrap_or_default();
+    let interval = r.str("interval").unwrap_or_else(|| "monthly".into());
+    if !INTERVALS.contains(&interval.as_str()) {
+        return Err(AppError::bad_request("Periodo no válido."));
+    }
+    let plan: Plan = plan_name.parse()?;
     let price = s
         .stripe
         .prices
-        .get(&plan)
+        .get(&format!("{}_{interval}", plan.as_str()))
         .ok_or_else(|| AppError::bad_request("Plan no disponible."))?;
+    let ctx = TenantCtx::from_principal(p);
+    let current = scoped(&ctx, "SELECT status, stripe_customer_id, stripe_subscription_id FROM subscriptions WHERE tenant_id = :tenant")?
+        .fetch_one_json(s.db.pool())
+        .await?;
+    if let Some(c) = &current
+        && c["stripe_subscription_id"].is_string()
+        && matches!(
+            c["status"].as_str(),
+            Some("active" | "trialing" | "past_due")
+        )
+    {
+        return Err(AppError::conflict(
+            "ACTIVE_SUBSCRIPTION",
+            "Ya tienes una suscripción. Usa «Administrar pago» para cambiarla.",
+        ));
+    }
+    let branches = scoped(
+        &ctx,
+        "SELECT COUNT(*) AS n FROM branches WHERE tenant_id = :tenant AND is_active = 1",
+    )?
+    .fetch_one_json(s.db.pool())
+    .await?
+    .and_then(|r| r["n"].as_u64())
+    .unwrap_or(1) as u32;
+    let quantity = billable_quantity(plan, branches)?;
     let tenant = p.tenant_id.to_string();
-    let base = &s.stripe.public_base_url;
-    let v = stripe_post(
-        &s,
-        "checkout/sessions",
-        &[
-            ("mode", "subscription".into()),
-            ("line_items[0][price]", price.clone()),
-            ("line_items[0][quantity]", "1".into()),
-            ("client_reference_id", tenant.clone()),
-            ("subscription_data[metadata][tenant_id]", tenant.clone()),
-            ("metadata[tenant_id]", tenant),
-            (
-                "success_url",
-                format!("{base}/app/manager_dashboard?billing=ok"),
-            ),
-            (
-                "cancel_url",
-                format!("{base}/app/manager_dashboard?billing=cancel"),
-            ),
-        ],
-    )
-    .await?;
-    Ok(Reply::ok(json!({"url": v["url"]})))
+    let base = return_base(
+        r.headers.get("origin").map(String::as_str),
+        &s.stripe.public_base_url,
+    );
+    let mut form: Vec<(&str, String)> = vec![
+        ("mode", "subscription".into()),
+        ("line_items[0][price]", price.clone()),
+        ("line_items[0][quantity]", quantity.to_string()),
+        ("client_reference_id", tenant.clone()),
+        ("subscription_data[metadata][tenant_id]", tenant.clone()),
+        ("metadata[tenant_id]", tenant),
+        ("locale", "es-419".into()),
+        (
+            "success_url",
+            format!("{base}/app/manager_billing?billing=ok"),
+        ),
+        (
+            "cancel_url",
+            format!("{base}/app/manager_billing?billing=cancel"),
+        ),
+    ];
+    if let Some(customer) = current
+        .as_ref()
+        .and_then(|c| c["stripe_customer_id"].as_str())
+    {
+        form.push(("customer", customer.to_string()));
+    }
+    let v = stripe_post(&s, "checkout/sessions", &form).await?;
+    Ok(Reply::ok(json!({"url": v["url"], "quantity": quantity})))
 }
 
 pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
@@ -368,7 +481,13 @@ pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
             ("customer", customer),
             (
                 "return_url",
-                format!("{}/app/manager_dashboard", s.stripe.public_base_url),
+                format!(
+                    "{}/app/manager_billing",
+                    return_base(
+                        r.headers.get("origin").map(String::as_str),
+                        &s.stripe.public_base_url
+                    )
+                ),
             ),
         ],
     )
@@ -407,6 +526,121 @@ mod tests {
         let rotated = format!("{h},v1={}", "00".repeat(32));
         assert!(verify_signature(&rotated, body, "whsec_test", now).is_ok());
         assert!(verify_signature("basura", body, "whsec_test", now).is_err());
+    }
+
+    #[test]
+    fn quantity_por_plan() {
+        assert_eq!(billable_quantity(Plan::Starter, 1).unwrap(), 1);
+        assert!(billable_quantity(Plan::Starter, 2).is_err());
+        assert_eq!(billable_quantity(Plan::Pro, 0).unwrap(), 1);
+        assert_eq!(billable_quantity(Plan::Pro, 3).unwrap(), 3);
+        assert!(billable_quantity(Plan::Pro, 4).is_err());
+        assert_eq!(billable_quantity(Plan::Enterprise, 2).unwrap(), 4);
+        assert_eq!(billable_quantity(Plan::Enterprise, 9).unwrap(), 9);
+        assert!(billable_quantity(Plan::Trial, 1).is_err());
+    }
+
+    #[test]
+    fn precio_a_plan_con_periodo() {
+        let cfg = StripeConfig {
+            prices: [
+                ("pro_monthly", "price_a"),
+                ("pro_annual", "price_b"),
+                ("enterprise_annual", "price_c"),
+            ]
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect(),
+            ..Default::default()
+        };
+        assert_eq!(plan_for_price(&cfg, "price_a"), Some(Plan::Pro));
+        assert_eq!(plan_for_price(&cfg, "price_b"), Some(Plan::Pro));
+        assert_eq!(plan_for_price(&cfg, "price_c"), Some(Plan::Enterprise));
+        assert_eq!(plan_for_price(&cfg, "price_x"), None);
+    }
+
+    #[test]
+    fn tenant_en_suscripcion_sesion_y_factura() {
+        let t = "bbbbbbbb-0000-4000-8000-000000000002";
+        assert!(tenant_of(&json!({"metadata": {"tenant_id": t}})).is_some());
+        assert!(tenant_of(&json!({"client_reference_id": t, "metadata": {}})).is_some());
+        assert!(tenant_of(&json!({"metadata": {}, "parent": {"subscription_details": {"metadata": {"tenant_id": t}}}})).is_some());
+        assert!(
+            tenant_of(
+                &json!({"metadata": {}, "subscription_details": {"metadata": {"tenant_id": t}}})
+            )
+            .is_some()
+        );
+        assert!(tenant_of(&json!({"metadata": {"tenant_id": "no-es-uuid"}})).is_none());
+        assert!(tenant_of(&json!({"metadata": {}})).is_none());
+    }
+
+    #[test]
+    fn plan_personalizado_por_metadata() {
+        let cfg = StripeConfig {
+            prices: [("pro_monthly", "price_a")]
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+            ..Default::default()
+        };
+        let sub = |price: &str, meta: Value, price_meta: Value| json!({"metadata": meta, "items": {"data": [{"price": {"id": price, "metadata": price_meta}}]}});
+        // Catálogo gana sobre la metadata.
+        assert_eq!(
+            plan_for_subscription(
+                &cfg,
+                &sub("price_a", json!({"kl_plan": "enterprise"}), json!({}))
+            ),
+            Some(Plan::Pro)
+        );
+        // Precio negociado: metadata de la suscripción o del precio.
+        assert_eq!(
+            plan_for_subscription(
+                &cfg,
+                &sub("price_neg", json!({"kl_plan": " Enterprise "}), json!({}))
+            ),
+            Some(Plan::Enterprise)
+        );
+        assert_eq!(
+            plan_for_subscription(
+                &cfg,
+                &sub("price_neg", json!({}), json!({"kl_plan": "pro"}))
+            ),
+            Some(Plan::Pro)
+        );
+        // Sin metadata, valor inválido o prueba gratuita: no cambia el plan.
+        assert_eq!(
+            plan_for_subscription(&cfg, &sub("price_neg", json!({}), json!({}))),
+            None
+        );
+        assert_eq!(
+            plan_for_subscription(
+                &cfg,
+                &sub("price_neg", json!({"kl_plan": "gratis"}), json!({}))
+            ),
+            None
+        );
+        assert_eq!(
+            plan_for_subscription(
+                &cfg,
+                &sub("price_neg", json!({"kl_plan": "trial"}), json!({}))
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn regreso_solo_a_subdominios_propios() {
+        let b = "https://kitchenlink.site";
+        assert_eq!(
+            return_base(Some("https://jacaranda.kitchenlink.site"), b),
+            "https://jacaranda.kitchenlink.site"
+        );
+        assert_eq!(return_base(Some("https://kitchenlink.site"), b), b);
+        assert_eq!(return_base(Some("https://evilkitchenlink.site"), b), b);
+        assert_eq!(return_base(Some("https://kitchenlink.site.evil.com"), b), b);
+        assert_eq!(return_base(Some("http://jacaranda.kitchenlink.site"), b), b);
+        assert_eq!(return_base(None, b), b);
     }
 
     #[test]

@@ -150,3 +150,8 @@ variable "audit_retention_days" {
   type        = number
   default     = 30
 }
+variable "stripe_prices" {
+  description = "Precios de Stripe por plan y periodo: {starter_monthly, starter_annual, pro_monthly, pro_annual, enterprise_monthly, enterprise_annual} → price_… (por sucursal). No son secretos."
+  type        = map(string)
+  default     = {}
+}

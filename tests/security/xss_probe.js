@@ -31,7 +31,7 @@ function plant() {
 
 const ROLES = {
   gerente: ["/app/manager_dashboard", "/app/manager_menu", "/app/manager_users",
-    "/app/manager_reports", "/app/manager_waste", "/app/manager_checador",
+    "/app/manager_reports", "/app/manager_waste", "/app/manager_checador", "/app/manager_billing",
     "/app/sales_history", "/app/kitchen_history", "/app/bar_history"],
   caja: ["/app/cashier", "/app/sales_history"],
   hostess: ["/app/reservations", "/app/waiting_list"],

@@ -65,6 +65,8 @@ locals {
     KL_REPORTS_QUEUE_URL        = module.cell.reports_queue_url
     KL_KMS_BIOMETRIC_KEY_ID     = module.cell.biometric_kms_arn
     KL_STRIPE_SECRET_ARN        = aws_secretsmanager_secret.stripe.arn
+    KL_STRIPE_PRICES            = jsonencode(var.stripe_prices)
+    KL_PUBLIC_BASE_URL          = var.domain == "" ? "" : "https://${var.domain}"
     KL_TENANT_PROVISION_SFN_ARN = module.cell.provision_arn
     KL_TENANT_OFFBOARD_SFN_ARN  = module.cell.offboard_arn
     RUST_LOG                    = "info"

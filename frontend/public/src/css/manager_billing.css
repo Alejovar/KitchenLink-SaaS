@@ -1,0 +1,39 @@
+/* Suscripción del gerente (Stripe). Usa los tokens --kl-* de kl-ui.css. */
+.bill-notice { margin: 0 0 18px; padding: 12px 16px; border-radius: var(--kl-radius-sm); background: var(--kl-surface-2); border: 1px solid var(--kl-border); color: var(--kl-text); }
+.bill-notice.ok { background: var(--kl-success-soft); border-color: var(--kl-success); }
+.bill-notice.warn { background: var(--kl-warning-soft); border-color: var(--kl-warning); }
+.bill-notice.error { background: var(--kl-danger-soft); border-color: var(--kl-danger); }
+.bill-current { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; padding: 18px 22px; margin-bottom: 22px;
+  background: var(--kl-surface); border: 1px solid var(--kl-border); border-radius: var(--kl-radius); box-shadow: var(--kl-shadow); }
+.bill-current > div { display: flex; flex-direction: column; gap: 4px; }
+.bill-current strong { font-size: 1.15rem; color: var(--kl-text); }
+.bill-label { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--kl-muted); }
+.bill-badge { align-self: flex-start; font-size: .75rem; padding: 2px 10px; border-radius: 999px; background: var(--kl-surface-3); color: var(--kl-muted); }
+.bill-badge.ACTIVE { background: var(--kl-success-soft); color: var(--kl-success); }
+.bill-badge.GRACE { background: var(--kl-warning-soft); color: var(--kl-warning); }
+.bill-badge.SUSPENDED { background: var(--kl-danger-soft); color: var(--kl-danger); }
+#portalBtn { margin-left: auto; }
+.bill-toggle { display: inline-flex; padding: 4px; gap: 4px; margin-bottom: 18px; border-radius: 999px; background: var(--kl-surface-2); border: 1px solid var(--kl-border); }
+.bill-toggle button { border: 0; background: transparent; color: var(--kl-muted); padding: 8px 18px; border-radius: 999px; font: inherit; cursor: pointer; }
+.bill-toggle button.active { background: var(--kl-surface); color: var(--kl-text); box-shadow: var(--kl-shadow); font-weight: 600; }
+.bill-toggle button:focus-visible, .bill-btn:focus-visible { outline: none; box-shadow: var(--kl-ring); }
+.bill-save { font-size: .72rem; color: var(--kl-success); font-weight: 600; margin-left: 4px; }
+.bill-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.bill-card { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--kl-surface); border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius); box-shadow: var(--kl-shadow); }
+.bill-card.current { border-color: var(--kl-primary); box-shadow: var(--kl-ring); }
+.bill-card h3 { margin: 0; font-size: 1.1rem; color: var(--kl-text); }
+.bill-card .who { margin: 0; color: var(--kl-muted); font-size: .9rem; min-height: 2.4em; }
+.bill-price { font-size: 1.9rem; font-weight: 700; color: var(--kl-text); }
+.bill-price small { display: block; margin-top: 2px; font-size: .85rem; font-weight: 400; color: var(--kl-muted); }
+.bill-total { font-size: .9rem; color: var(--kl-muted); margin: 0; }
+.bill-card ul { margin: 4px 0 8px; padding-left: 18px; color: var(--kl-text); font-size: .92rem; line-height: 1.6; }
+.bill-btn { margin-top: auto; border: 0; border-radius: var(--kl-radius-sm); padding: 11px 16px; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--kl-grad); color: #fff; }
+.bill-btn[disabled] { opacity: .55; cursor: not-allowed; }
+.bill-btn-ghost { background: var(--kl-surface-2); color: var(--kl-primary-text); border: 1px solid var(--kl-border); }
+.bill-why { margin: 0; font-size: .82rem; color: var(--kl-muted); }
+.bill-foot { margin-top: 18px; font-size: .85rem; color: var(--kl-muted); }
+.bill-custom { background: var(--kl-surface-2); border-style: dashed; }
+.bill-custom .bill-price { font-size: 1.5rem; }
+a.bill-btn { display: block; text-align: center; text-decoration: none; }

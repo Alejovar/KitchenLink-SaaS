@@ -9,3 +9,6 @@ legacy_php_origin    = ""
 migrated_legacy_routes = {
   "POST /src/api/orders/lock_table.php" = "kl-orders"
 }
+
+# Precios de Stripe en modo de prueba (price_…), por sucursal. Ver docs/runbooks/stripe.md.
+stripe_prices = {}

@@ -11,7 +11,6 @@ Verificado localmente (nada de esto se ha ejecutado en AWS):
 - Contratos PHP↔Rust: 55 casos, 0 diferencias no aceptadas (`tests/contract`).
 - E2E: el smoke con JWT y WebSocket pasa sus 7 pasos. En Playwright (`tests/e2e`), comanda en
   tiempo real del mesero a la cocina, y todas las pantallas por rol sin errores de consola.
-- Puente PHP (`legacy-bridge/`): 10/10 casos contra el PHP 8.1 original, más la conversión RS256 (JWK→PEM).
 - Build `cargo lambda --arm64`: 17 Lambdas, todas ELF AArch64, cada zip de 5 a 7 MB.
 - Terraform 1.12: `fmt` y `validate` pasan en dev, staging y prod. `.gitlab-ci.yml` es YAML válido.
 - Migración legada 01–07: idempotente y reversible, con el mismo esquema después del rollback.

@@ -1,4 +1,4 @@
-//! Órdenes pendientes del mesero (`pending_orders/*.php`).
+//! Órdenes pendientes del mesero.
 
 use crate::AppState;
 use crate::current::format_utc;

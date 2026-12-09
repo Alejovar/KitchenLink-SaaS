@@ -130,7 +130,7 @@ async fn full_checkout_flow() {
         &cashier,
         c(),
         "GET",
-        "/src/api/cashier/get_open_accounts.php",
+        "/v1/cashier/accounts",
         Value::Null,
         None,
     )
@@ -152,7 +152,7 @@ async fn full_checkout_flow() {
         &cashier,
         c(),
         "GET",
-        &format!("/src/api/cashier/get_account_details.php?order_id={order_id}"),
+        &format!("/v1/cashier/accounts/{order_id}?order_id={order_id}"),
         Value::Null,
         None,
     )
@@ -252,7 +252,7 @@ async fn full_checkout_flow() {
         &cashier,
         c(),
         "GET",
-        &format!("/src/api/cashier/get_sale_details.php?sale_id={sale_id}"),
+        &format!("/v1/cashier/sales/{sale_id}?sale_id={sale_id}"),
         Value::Null,
         None,
     )
@@ -288,7 +288,7 @@ async fn full_checkout_flow() {
         &cashier,
         c(),
         "GET",
-        &format!("/src/api/cashier/history_reports/search_tickets.php?folio={sale_id}"),
+        &format!("/v1/cashier/tickets?folio={sale_id}"),
         Value::Null,
         None,
     )
@@ -308,16 +308,9 @@ async fn shift_open_close_cycle_in_other_tenant() {
         events: Arc::new(Publisher::new(Arc::new(MemorySink::default()))),
     });
     let c = || who(B, 104, Role::Cashier);
-    let st = call(
-        &cashier,
-        c(),
-        "GET",
-        "/src/api/cashier/history_reports/get_shift_status.php",
-        Value::Null,
-        None,
-    )
-    .await
-    .json();
+    let st = call(&cashier, c(), "GET", "/v1/cashier/shift", Value::Null, None)
+        .await
+        .json();
     if st["status"] == "OPEN" {
         // Corrida previa interrumpida: cerrar primero.
         call(
@@ -347,7 +340,7 @@ async fn shift_open_close_cycle_in_other_tenant() {
         &cashier,
         c(),
         "POST",
-        "/src/api/cashier/history_reports/open_shift.php",
+        "/v1/cashier/shift/open",
         json!({"starting_cash": 500}),
         None,
     )
@@ -381,7 +374,7 @@ async fn shift_open_close_cycle_in_other_tenant() {
         &cashier,
         c(),
         "POST",
-        "/src/api/cashier/history_reports/close_shift.php",
+        "/v1/cashier/shift/close",
         json!({"manual_cash_total": "480"}),
         None,
     )

@@ -63,15 +63,15 @@ impl Role {
         }
     }
 
-    /// Ruta de inicio por rol (idéntica a `login_handler.php`).
+    /// Ruta de inicio por rol.
     pub fn home_path(self) -> &'static str {
         match self {
-            Role::Manager => "/src/php/manager_dashboard.php",
-            Role::Waiter => "/src/php/orders.php",
-            Role::Kitchen => "/src/php/kitchen_orders.php",
-            Role::Hostess => "/src/php/reservations.php",
-            Role::Bar => "/src/php/bar_orders.php",
-            Role::Cashier => "/src/php/cashier.php",
+            Role::Manager => "/app/manager_dashboard",
+            Role::Waiter => "/app/orders",
+            Role::Kitchen => "/app/kitchen_orders",
+            Role::Hostess => "/app/reservations",
+            Role::Bar => "/app/bar_orders",
+            Role::Cashier => "/app/cashier",
             Role::SuperAdmin => "/admin/index.html",
         }
     }

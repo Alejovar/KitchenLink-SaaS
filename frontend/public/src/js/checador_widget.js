@@ -380,7 +380,7 @@ const esc = window.KL.esc;
     if (!window.KL.user) return;
     el.innerHTML = '<p style="font-size:11px;color:#aaa;text-align:center;">Cargando...</p>';
 
-    let url = `/src/api/attendance/get_attendance.php?user_id=${userId}`;
+    let url = `/v1/attendance?user_id=${userId}`;
     if (dateFrom) url += `&date_from=${dateFrom}`;
     if (dateTo)   url += `&date_to=${dateTo}`;
 

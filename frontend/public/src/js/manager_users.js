@@ -18,10 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const passHelp = document.getElementById('passHelpText');
 
     const API_ROUTES = {
-        LIST: '/src/api/manager/users/get_all_users.php',
-        SAVE: '/src/api/manager/users/save_user.php',
-        TOGGLE: '/src/api/manager/users/toggle_user_status.php',
-        ROLES: '/src/api/manager/users/get_roles.php'
+        LIST: '/v1/auth/users',
+        SAVE: '/v1/auth/users',
+        TOGGLE: '/v1/auth/users/status',
+        ROLES: '/v1/auth/roles'
     };
 
     function updateClock() {
@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ── FACIAL: Indicador de rostro registrado ──
-// Requiere que get_all_users.php devuelva `has_face` (0 o 1)
+// Requiere que la lista de usuarios devuelva `has_face` (0 o 1)
 function renderFaceCell(user) {
     const hasFace = user.has_face == 1 || (user.face_descriptor && user.face_descriptor !== null);
     const cls  = hasFace ? 'yes' : 'no';

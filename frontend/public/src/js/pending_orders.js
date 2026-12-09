@@ -8,9 +8,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. VERIFICACIÓN DE TURNO INICIAL
     try {
         // Reutilizamos el API que ya existe
-        const response = await fetch('/src/api/cashier/history_reports/get_shift_status.php');
+        const response = await fetch('/v1/cashier/shift');
         const data = await response.json();
 
+        if (!response.ok) throw new Error(data.message || 'No se pudo verificar el turno.');
         if (!data.success || data.status === 'CLOSED') {
             // ¡Turno cerrado!
             window.appAlert("El turno de caja ha sido cerrado. La sesión se cerrará.");
@@ -21,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     } catch (error) {
         // Error grave de conexión
-        document.body.innerHTML = "<h1>Error fatal al verificar el estado del turno.</h1>";
+        document.body.innerHTML = `<h1>${esc(error.message)}</h1>`;
         return; // Detenemos la carga
     }
     // --- 👆 FIN DE LA VERIFICACIÓN 👆 ---
@@ -31,9 +32,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const ordersGrid = document.getElementById('ordersGrid');
     const clockContainer = document.getElementById('liveClockContainer');
     
-    const API_ENDPOINT = '/src/api/orders/pending_orders/get_pending_orders.php'; 
-    const API_DETAIL = '/src/api/orders/pending_orders/get_order_details.php'; 
-    const API_COMPLETE = '/src/api/orders/pending_orders/mark_as_completed.php';
+    const API_ENDPOINT = '/v1/orders/pending'; 
+    const API_DETAIL = '/v1/orders/pending/{order_id}/batches/{batch_id}'; 
+    const API_COMPLETE = '/v1/orders/pending/complete';
 
     const detailsPanel = document.getElementById('orderDetailsPanel');
     const closeDetailsBtn = document.getElementById('closeDetailsPanel');
@@ -71,13 +72,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function fetchAndDisplayOrders() {
         try {
             const response = await fetch(API_ENDPOINT + `?t=${Date.now()}`); 
-            if (!response.ok) throw new Error(`Error de red: ${response.status}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `Error de red: ${response.status}`);
             const data = await response.json();
             if (data.error || !data.success) throw new Error(data.error || 'Fallo en la API.');
             renderOrders(data.orders_summary, data.server_time); 
         } catch (error) {
             console.error('Error al cargar órdenes:', error);
-            ordersGrid.innerHTML = `<p class="error-msg">No se pudieron cargar las órdenes.</p>`;
+            ordersGrid.innerHTML = `<p class="error-msg">${esc(error.message)}</p>`;
         }
     }
 
@@ -146,9 +147,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         detailFooter.innerHTML = '';
 
         try {
-            const url = `${API_DETAIL}?order_id=${orderId}&batch_id=${batchId}`;
+            const url = `${API_DETAIL.replace('{order_id}', encodeURIComponent(orderId)).replace('{batch_id}', encodeURIComponent(batchId))}?order_id=${orderId}&batch_id=${batchId}`;
             const response = await fetch(url);
-            if (!response.ok) throw new Error(`Error de red: ${response.status}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `Error de red: ${response.status}`);
             const data = await response.json();
 
             if (data.success) {
@@ -177,7 +178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         } catch (error) {
             console.error('Error al obtener detalles:', error);
-            detailItemsList.innerHTML = `<p class="error-msg">Error de conexión al obtener detalles.</p>`;
+            detailItemsList.innerHTML = `<p class="error-msg">${esc(error.message)}</p>`;
         }
     }
     

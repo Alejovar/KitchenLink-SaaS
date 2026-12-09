@@ -507,10 +507,10 @@ resource "aws_cloudfront_distribution" "frontend" {
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
-  # Mismo origen para el API: /config.json, /v1/*, /src/api/* y el sondeo de notificaciones van
+  # Mismo origen para el API: /config.json, /v1/* van
   # al HTTP API sin caché y con Authorization. Así no hace falta CORS (la PWA usa api_base "").
   dynamic "ordered_cache_behavior" {
-    for_each = ["config.json", "v1/*", "src/api/*", "src/php/ajax_check_notifications.php"]
+    for_each = ["config.json", "v1/*"]
     content {
       path_pattern             = ordered_cache_behavior.value
       target_origin_id         = "directory-api"
@@ -546,7 +546,7 @@ resource "aws_cloudfront_distribution" "frontend" {
       function_arn = aws_cloudfront_function.rewrite.arn
     }
   }
-  # Sin custom_error_response: aplica a TODA la distribución (también /v1/* y /src/api/*) y
+  # Sin custom_error_response: aplica a TODA la distribución (también /v1/*) y
   # convertía los 403/404 del API en index.html con 200, ocultando errores de autorización.
   # El frontend no necesita respaldo SPA (router con hash + función rewrite para .php/.html).
   restrictions {

@@ -8,31 +8,17 @@ export function saveSession(data) {
   session = { id_token: data.id_token, refresh_token: data.refresh_token, expires_at: Date.now() + (data.expires_in || 3600) * 1000, user: data.user, redirect: data.redirect };
   sessionStorage.setItem(KEY, JSON.stringify(session));
   window.KL.user = data.user;
-  syncBridgeCookie();
   return session;
-}
-// Convivencia con el PHP (strangler): las navegaciones a páginas que aún sirve el PHP no llevan
-// cabecera Authorization, así que legacy-bridge/kl_bridge.php lee el ID token de esta cookie.
-// Solo se activa con `legacy_bridge: true` en config.json; se elimina al retirar el PHP.
-function syncBridgeCookie() {
-  config().then(c => {
-    if (!c.legacy_bridge) return;
-    const secure = location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = session
-      ? `kl_id_token=${session.id_token}; Path=/; Max-Age=${Math.max(0, Math.floor((session.expires_at - Date.now()) / 1000))}; SameSite=Strict${secure}`
-      : `kl_id_token=; Path=/; Max-Age=0; SameSite=Strict${secure}`;
-  }).catch(() => {});
 }
 export function expire(redirect = true) {
   session = null;
   sessionStorage.removeItem(KEY);
-  syncBridgeCookie();
   const p = location.pathname;
   // La consola de plataforma tiene su propio acceso en /admin/.
   if (!redirect) return;
   if (p.startsWith('/admin/')) { location.replace('/admin/?error=session_expired'); return; }
-  const isPublic = p === '/' || /^\/(index|login)\.(html|php)$/.test(p);
-  if (!isPublic) location.replace('/index.html?error=session_expired');
+  const isPublic = p === '/' || /^\/(index|login)(\.(html|php))?$/.test(p);
+  if (!isPublic) location.replace('/?error=session_expired');
 }
 export async function login(tenant, username, password) {
   const c = await config();
@@ -52,5 +38,5 @@ export async function refresh() {
   return data;
 }
 export async function logout() {
-  try { const c = await config(); await fetch(`${c.local_agent_url || c.api_base}/v1/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } }); } finally { expire(false); location.replace(location.pathname.startsWith('/admin/') ? '/admin/' : '/index.html'); }
+  try { const c = await config(); await fetch(`${c.local_agent_url || c.api_base}/v1/auth/logout`, { method: 'POST', headers: { Authorization: `Bearer ${getToken()}` } }); } finally { expire(false); location.replace(location.pathname.startsWith('/admin/') ? '/admin/' : '/'); }
 }

@@ -1,7 +1,7 @@
 //! Opciones avanzadas: autorización de gerente, cambio de comensales/mesero/número de mesa,
 //! cancelar y mover productos.
 //!
-//! Corrección de seguridad respecto al PHP: `verify_manager.php` solo respondía "ok" al navegador
+//! Corrección de seguridad respecto al PHP: el verificador anterior solo respondía "ok" al navegador
 //! y las operaciones avanzadas no volvían a verificar nada (un mesero podía llamarlas directo).
 //! Aquí la verificación crea una autorización temporal (5 min) en DynamoDB para ese mesero, y
 //! cada operación avanzada la exige (o rol gerente). Todo queda en la auditoría.

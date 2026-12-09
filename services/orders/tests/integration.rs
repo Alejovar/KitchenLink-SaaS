@@ -360,7 +360,7 @@ async fn table_lock_semantics() {
         &e,
         w1(),
         "POST",
-        "/src/api/orders/renew_lock.php",
+        "/v1/orders/tables/704/renew-lock",
         json!({"table_number": 704}),
         &[],
     )
@@ -370,7 +370,7 @@ async fn table_lock_semantics() {
         &e,
         mgr(),
         "POST",
-        "/src/api/orders/renew_lock.php",
+        "/v1/orders/tables/704/renew-lock",
         json!({"table_number": 704}),
         &[],
     )
@@ -381,7 +381,7 @@ async fn table_lock_semantics() {
             &e,
             w1(),
             "POST",
-            "/src/api/orders/unlock_table.php",
+            "/v1/orders/tables/704/unlock",
             json!({"table_number": 704}),
             &[]
         )
@@ -476,7 +476,7 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
         &e,
         w1(),
         "GET",
-        "/src/api/orders/get_active_order_id.php?table_number=706",
+        "/v1/orders/tables/706/active-order?table_number=706",
         Value::Null,
         &[],
     )
@@ -492,10 +492,26 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
     let ok = json!({"table_number": 706, "times": [
         {"service_time": 1, "items": [{"id": 136, "quantity": 2, "modifier_id": 26}, {"id": 155, "quantity": 1, "comment": "sin azúcar"}]}]});
     let k2 = key(2);
-    let key = [("idempotency-key", k2.as_str())];
-    let a = call(&e, w1(), "POST", "/v1/orders/send", ok.clone(), &key).await;
+    let idem_headers = [("idempotency-key", k2.as_str())];
+    let a = call(
+        &e,
+        w1(),
+        "POST",
+        "/v1/orders/send",
+        ok.clone(),
+        &idem_headers,
+    )
+    .await;
     assert_eq!(a.status, 200, "{}", a.body);
-    let b = call(&e, w1(), "POST", "/v1/orders/send", ok.clone(), &key).await;
+    let b = call(
+        &e,
+        w1(),
+        "POST",
+        "/v1/orders/send",
+        ok.clone(),
+        &idem_headers,
+    )
+    .await;
     assert_eq!(b.body, a.body, "la repetición devuelve la misma respuesta");
     assert_eq!(stock(&e, 136).await, Some(3));
 
@@ -506,7 +522,7 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
         "POST",
         "/v1/orders/send",
         json!({"table_number": 706, "times": [{"service_time": 1, "items": [{"id": 115}]}]}),
-        &key,
+        &idem_headers,
     )
     .await;
     assert_eq!(reused.json()["code"], "IDEMPOTENCY_KEY_REUSED");
@@ -515,7 +531,7 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
         &e,
         w1(),
         "GET",
-        "/src/api/orders/get_active_order_id.php?table_number=706",
+        "/v1/orders/tables/706/active-order?table_number=706",
         Value::Null,
         &[],
     )
@@ -538,17 +554,17 @@ async fn send_order_stock_aggregation_atomicity_and_idempotency() {
     assert_eq!(detail["total"], 319.0);
     assert!(items.iter().any(|i| i["name"] == "La regia (Picadillo)"));
 
-    // Producto 86 → error; por el alias legado el error llega con HTTP 200 (contrato PHP).
+    // Producto 86 → conflicto en la ruta canónica.
     let legacy = call(
         &e,
         w1(),
         "POST",
-        "/src/api/orders/tpv/send_order.php",
+        "/v1/orders/send",
         json!({"table_number": 706, "times": [{"service_time": 1, "items": [{"id": 117}]}]}),
-        &[],
+        &[("idempotency-key", key(86).as_str())],
     )
     .await;
-    assert_eq!(legacy.status, 200);
+    assert_eq!(legacy.status, 409);
     assert_eq!(legacy.json()["success"], false);
     assert_eq!(legacy.json()["message"], "El producto está AGOTADO (86).");
 
@@ -605,7 +621,7 @@ async fn advanced_options_require_manager_and_move_keeps_state() {
         &e,
         w1(),
         "POST",
-        "/src/api/orders/advanced_options/change_guest_count.php",
+        "/v1/orders/tables/guest-count",
         json!({"table_number": 708, "new_guest_count": 4}),
         &[],
     )
@@ -615,7 +631,7 @@ async fn advanced_options_require_manager_and_move_keeps_state() {
         &e,
         mgr(),
         "POST",
-        "/src/api/orders/advanced_options/change_guest_count.php",
+        "/v1/orders/tables/guest-count",
         json!({"table_number": 708, "new_guest_count": 4}),
         &[],
     )
@@ -630,7 +646,7 @@ async fn advanced_options_require_manager_and_move_keeps_state() {
         &e,
         w1(),
         "POST",
-        "/src/api/orders/auth/verify_manager.php",
+        "/v1/orders/manager-verify",
         json!({"password": "nope"}),
         &[],
     )
@@ -643,7 +659,7 @@ async fn advanced_options_require_manager_and_move_keeps_state() {
         &e,
         w1(),
         "POST",
-        "/src/api/orders/auth/verify_manager.php",
+        "/v1/orders/manager-verify",
         json!({"password": "1234"}),
         &[],
     )
@@ -672,7 +688,7 @@ async fn advanced_options_require_manager_and_move_keeps_state() {
     let ctx = kl_db::TenantCtx::system(TENANT_A.parse().unwrap(), BranchId(1), "test");
     kl_db::scoped(&ctx, "UPDATE order_details SET item_status = 'LISTO' WHERE tenant_id = :tenant AND detail_id = ?")
         .unwrap().bind(first).execute(e.db.pool()).await.unwrap();
-    let mv = call(&e, mgr(), "POST", "/src/api/orders/advanced_options/execute_move.php",
+    let mv = call(&e, mgr(), "POST", "/v1/orders/move-items",
         json!({"source_order_id": src_order, "destination_table_number": 709, "items": [{"detail_id": first}]}), &[]).await;
     assert_eq!(mv.status, 200, "{}", mv.body);
     assert_eq!(
@@ -736,7 +752,7 @@ async fn menu_reads_are_tenant_scoped() {
         &e,
         who(TENANT_A, W1, Role::Waiter),
         "GET",
-        "/src/api/orders/tpv/get_products_by_category.php?category_id=1",
+        "/v1/orders/menu/categories/1/products?category_id=1",
         Value::Null,
         &[],
     )
@@ -754,7 +770,7 @@ async fn menu_reads_are_tenant_scoped() {
         &e,
         who(TENANT_B, 102, Role::Waiter),
         "GET",
-        "/src/api/orders/tpv/get_products_by_category.php?category_id=1",
+        "/v1/orders/menu/categories/1/products?category_id=1",
         Value::Null,
         &[],
     )
@@ -787,7 +803,7 @@ async fn menu_reads_are_tenant_scoped() {
         &e,
         who(TENANT_A, W1, Role::Waiter),
         "GET",
-        "/src/api/orders/tpv/get_product_modifiers.php?group_id=1",
+        "/v1/orders/menu/modifier-groups/1?group_id=1",
         Value::Null,
         &[],
     )

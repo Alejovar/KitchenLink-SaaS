@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnRunRotationReport = document.getElementById('btnRunRotationReport');
     
     // URL APIs
-    const API_ENDPOINT = '/src/api/manager/reports/reports_api.php';
-    const SERVERS_ENDPOINT = '/src/api/manager/get_active_servers.php'; 
+    const API_ENDPOINT = '/v1/reports';
+    const SERVERS_ENDPOINT = '/v1/cashier/servers'; 
     
     // Función para obtener fechas en formato YYYY-MM-DD
     const formatToDateInput = (dateObj) => {

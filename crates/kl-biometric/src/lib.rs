@@ -1,8 +1,8 @@
 //! Biometría del checador (datos personales sensibles — ver docs/architecture/privacidad-biometrica.md).
 //!
 //! Cambio de modelo respecto al PHP:
-//! - Antes: `get_descriptors.php` (público) enviaba TODOS los descriptores al navegador y el
-//!   navegador decidía quién era; `facial_login.php` creaba sesión para el `user_id` recibido.
+//! - Antes: la implementación anterior (público) enviaba TODOS los descriptores al navegador y el
+//!   navegador decidía quién era; el inicio facial anterior creaba sesión para el `user_id` recibido.
 //! - Ahora: el navegador calcula SOLO el descriptor de la cara que tiene enfrente y lo envía; el
 //!   servidor compara contra las plantillas del tenant (cifradas en reposo) y nunca devuelve
 //!   plantillas. El login facial exige además PIN.

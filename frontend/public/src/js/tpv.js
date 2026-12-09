@@ -1,14 +1,14 @@
 const esc = window.KL.esc;
 // tpv.js - VERSIÓN FINAL ESTABLE Y CORREGIDA
 
-// Rutas a los endpoints PHP (AJAX)
+// Rutas del API
 const API_ROUTES = {
-    API_PRODUCT_URL: '/src/api/orders/tpv/get_products_by_category.php',
-    API_MODIFIER_URL: '/src/api/orders/tpv/get_product_modifiers.php',
-    API_SEND_ORDER: '/src/api/orders/tpv/send_order.php',
-    API_SEARCH_PRODUCT: '/src/api/orders/tpv/search_products.php',
-    API_GET_ACTIVE_ORDER_ID: '/src/api/orders/get_active_order_id.php',
-    API_GET_ORDER_ITEMS: '/src/api/orders/tpv/get_current_order.php'
+    API_PRODUCT_URL: '/v1/orders/menu/categories/{category_id}/products',
+    API_MODIFIER_URL: '/v1/orders/menu/modifier-groups/{group_id}',
+    API_SEND_ORDER: '/v1/orders/send',
+    API_SEARCH_PRODUCT: '/v1/orders/menu/search',
+    API_GET_ACTIVE_ORDER_ID: '/v1/orders/tables/{table_number}/active-order',
+    API_GET_ORDER_ITEMS: '/v1/orders/{order_id}'
 };
 
 // Referencias del DOM y Variables de estado
@@ -39,9 +39,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // <<<--- INICIO DE LA VERIFICACIÓN DE TURNO --- >>>
     // 1. VERIFICACIÓN DE TURNO INICIAL
     try {
-        const response = await fetch('/src/api/cashier/history_reports/get_shift_status.php');
+        const response = await fetch('/v1/cashier/shift');
         const data = await response.json();
 
+        if (!response.ok) throw new Error(data.message || 'No se pudo verificar el turno.');
         if (!data.success || data.status === 'CLOSED') {
             window.appAlert("El turno de caja ha sido cerrado. La sesión se cerrará.");
             window.KL.ready.then(KL => KL.auth.logout());
@@ -49,7 +50,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
     } catch (error) {
-        document.body.innerHTML = "<h1>Error fatal al verificar el estado del turno.</h1>";
+        document.body.innerHTML = `<h1>${esc(error.message)}</h1>`;
         return; // Detenemos la carga
     }
     // --- 👆 FIN DE LA VERIFICACIÓN 👆 ---
@@ -187,7 +188,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         try {
-            const urlId = `${API_ROUTES.API_GET_ACTIVE_ORDER_ID}?table_number=${tableNumber}`;
+            const urlId = `${API_ROUTES.API_GET_ACTIVE_ORDER_ID.replace('{table_number}', encodeURIComponent(tableNumber))}?table_number=${tableNumber}`;
             const orderIdResponse = await fetch(urlId);
             const orderIdData = await orderIdResponse.json();
 
@@ -202,7 +203,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             activeOrderId = orderIdData.order_id;
 
-            const itemsResponse = await fetch(`${API_ROUTES.API_GET_ORDER_ITEMS}?order_id=${activeOrderId}`);
+            const itemsResponse = await fetch(`${API_ROUTES.API_GET_ORDER_ITEMS.replace('{order_id}', encodeURIComponent(activeOrderId))}?order_id=${activeOrderId}`);
             const data = await itemsResponse.json();
 
             if (!data.success) throw new Error(data.message || 'Error al obtener ítems de orden.');
@@ -529,7 +530,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (response.status === 410) { 
                 const errorData = await response.json();
                 window.appAlert(errorData.message + '\nRegresando a la lista de mesas.');
-                window.location.href = '/src/php/orders.php'; // Regresar a lista de mesas
+                window.location.href = '/app/orders'; // Regresar a lista de mesas
                 return;
             }
 
@@ -644,7 +645,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     async function loadProducts(categoryId) {
         try {
-            const response = await fetch(`${API_ROUTES.API_PRODUCT_URL}?category_id=${categoryId}`);
+            const response = await fetch(`${API_ROUTES.API_PRODUCT_URL.replace('{category_id}', encodeURIComponent(categoryId))}?category_id=${categoryId}`);
             const data = await response.json();
             if (data.success) {
                 renderProducts(data.products);
@@ -663,9 +664,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         modifierOptions.innerHTML = '<p>Cargando opciones...</p>';
         modifierModal.style.display = 'flex';
         try {
-            const url = `${API_ROUTES.API_MODIFIER_URL}?group_id=${groupId}`;
+            const url = `${API_ROUTES.API_MODIFIER_URL.replace('{group_id}', encodeURIComponent(groupId))}?group_id=${groupId}`;
             const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `HTTP ${response.status}`);
             const data = await response.json();
             if (data.success) {
                 modifierGroupName.textContent = data.group_name || 'Opción';
@@ -1106,7 +1107,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setInterval(() => {
         // Solo enviamos señal si hay una mesa válida y NO estamos bloqueados por la caja
         if (typeof tableNumber !== 'undefined' && tableNumber > 0 && !isInterfaceLocked) {
-            fetch('/src/api/orders/renew_lock.php', {
+            fetch(`/v1/orders/tables/${encodeURIComponent(tableNumber)}/renew-lock`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ table_number: tableNumber })
@@ -1126,7 +1127,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         if (typeof tableNumber !== 'undefined' && tableNumber > 0 && !isInterfaceLocked) {
             const data = JSON.stringify({ table_number: tableNumber });
-            fetch('/src/api/orders/unlock_table.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(console.error);
+            fetch(`/v1/orders/tables/${encodeURIComponent(tableNumber)}/unlock`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: data, keepalive: true }).catch(console.error);
         }
     });
 

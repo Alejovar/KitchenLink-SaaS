@@ -92,7 +92,7 @@ async fn checador_flow() {
         &r,
         mgr(),
         "POST",
-        "/src/api/attendance/record_attendance.php",
+        "/v1/attendance/record",
         json!({"user_id": 3, "type": "ENTRADA", "method": "FACIAL"}),
     )
     .await;
@@ -133,7 +133,7 @@ async fn checador_flow() {
         402
     );
     // Salida manual con usuario y contraseña.
-    let out = call(&r, mgr(), "POST", "/src/api/attendance/record_attendance.php",
+    let out = call(&r, mgr(), "POST", "/v1/attendance/record",
         json!({"type": "SALIDA", "method": "MANUAL", "username": "mesero2", "password": "test1234"})).await;
     assert_eq!(out.status, 200, "{}", out.body);
     assert!(out.json()["entry_timestamp"].is_string());

@@ -113,7 +113,7 @@ const escFaceLogin = window.KL.esc;
       while (video.srcObject && !isAuthenticating) {
         const pin = document.getElementById('facePin')?.value || '';
         // Primero el PIN: así el parpadeo no se desperdicia.
-        if (pin.length < 4) { setStatus('key', 'Escribe tu PIN y mira a la cámara', ''); await sleep(400); continue; }
+        if (!/^\d{4,8}$/.test(pin)) { setStatus('key', pin ? 'El PIN son de 4 a 8 números' : 'Escribe tu PIN y mira a la cámara', ''); await sleep(400); continue; }
         try {
           wrapper?.classList.add('scanning');
           const descriptors = await window.KLFace.capture(video, {

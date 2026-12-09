@@ -8,7 +8,7 @@ use kl_http::{Reply, Req};
 use serde_json::json;
 use std::sync::Arc;
 
-/// Categorías (antes renderizadas por `order_interface.php`).
+/// Categorías (antes renderizadas por la interfaz anterior).
 pub async fn categories(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let p = r.principal()?;
     p.require(Permission::MenuRead)?;
@@ -119,7 +119,7 @@ pub async fn search(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .bind(like_pattern(q))
     .fetch_json(s.db.pool())
     .await?;
-    // Mismo formato que search_products.php (id/price numéricos).
+    // Mismo formato que la búsqueda de productos (id/price numéricos).
     let products: Vec<_> = rows
         .iter()
         .map(|r| {

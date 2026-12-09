@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const clockContainer = document.getElementById('liveClockContainer');
     const historyGrid = document.getElementById('kitchenHistoryGrid');
     const datePicker = document.getElementById('historyDate');
-    const API_ENDPOINT = '/src/api/kitchen/get_kitchen_history.php';
+    const API_ENDPOINT = '/v1/kitchen/history';
 
     // ✅ SE AÑADE LA FUNCIÓN DE CONVERSIÓN DE HORA
     function parseUTCTimestamp(sqlTimestamp) {
@@ -37,14 +37,14 @@ document.addEventListener('DOMContentLoaded', () => {
         historyGrid.innerHTML = '<p class="loading-msg">Cargando historial...</p>';
         try {
             const response = await fetch(`${API_ENDPOINT}?date=${date}`);
-            if (!response.ok) throw new Error(`Error de red: ${response.status}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `Error de red: ${response.status}`);
             const data = await response.json();
             if (!data.success) throw new Error(data.message || 'Fallo en la API.');
             const groupedOrders = groupItemsByLote(data.production_items);
             renderHistoryItems(groupedOrders);
         } catch (error) {
             console.error('Error al cargar el historial:', error);
-            historyGrid.innerHTML = `<p class="error-msg">Error: No se pudo cargar el historial.</p>`;
+            historyGrid.innerHTML = `<p class="error-msg">${esc(error.message)}</p>`;
         }
     }
 

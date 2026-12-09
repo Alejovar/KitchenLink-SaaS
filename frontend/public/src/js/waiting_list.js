@@ -37,9 +37,9 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadWaitingList() {
         try {
             // Realiza una petición GET a la API para obtener la lista de clientes.
-            const response = await fetch('/src/api/get_waiting_list.php');
+            const response = await fetch('/v1/reservations/waitlist');
             // Si la respuesta del servidor no es exitosa (ej: error 500), lanza un error.
-            if (!response.ok) throw new Error('Error en la respuesta del servidor');
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || 'Error en la respuesta del servidor');
             // Convierte la respuesta JSON en un array de objetos JavaScript.
             const clients = await response.json();
             
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Si ocurre un error en el `try` (ej: fallo de red), lo muestra en la consola.
             console.error("Error al cargar la lista de espera:", error);
             // Muestra un mensaje de error al usuario en la interfaz.
-            waitingListContainer.innerHTML = '<div class="waitlist-empty waitlist-error"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><p>No se pudo cargar la lista.</p></div>';
+            waitingListContainer.innerHTML = `<div class="waitlist-empty waitlist-error"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><p>${esc(error.message)}</p></div>`;
         }
     }
 
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const formData = new FormData(waitlistForm);
         try {
             // Realiza una petición POST a la API, enviando los datos del formulario.
-            const response = await fetch('/src/api/add_to_waitlist.php', { method: 'POST', body: formData });
+            const response = await fetch('/v1/reservations/waitlist', { method: 'POST', body: formData });
             // Interpreta la respuesta JSON del servidor.
             const result = await response.json();
 
@@ -102,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!confirmed) return;
         try {
             // Realiza una petición POST a la API.
-            const response = await fetch('/src/api/archive_from_waitlist.php', {
+            const response = await fetch('/v1/reservations/waitlist/archive', {
                 method: 'POST',
                 // Define las cabeceras para indicar que se enviará contenido en formato JSON.
                 headers: { 'Content-Type': 'application/json' },
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Pide al servidor la lista de mesas con estado 'available'.
-            const response = await fetch('/src/api/get_current_available_tables.php');
+            const response = await fetch('/v1/reservations/tables/current-available');
             const data = await response.json();
             // Limpia el mensaje de "Cargando...".
             modalTableGrid.innerHTML = '';
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             // Envía los datos al servidor para actualizar la base de datos.
-            const response = await fetch('/src/api/seat_client.php', {
+            const response = await fetch('/v1/reservations/waitlist/seat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ client_id: currentClientId, table_ids: tableIds })

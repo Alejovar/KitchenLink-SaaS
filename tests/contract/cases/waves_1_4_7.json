@@ -4,7 +4,7 @@
     "wave": 1,
     "role": "manager",
     "method": "POST",
-    "path": "/src/php/login_handler.php",
+    "path": "/v1/auth/login",
     "query": {},
     "body": {
       "user": "gerente",
@@ -34,7 +34,7 @@
     "wave": 1,
     "role": "inactive",
     "method": "POST",
-    "path": "/src/php/login_handler.php",
+    "path": "/v1/auth/login",
     "query": {},
     "body": {
       "user": "inactivo",
@@ -65,7 +65,7 @@
     "wave": 1,
     "role": "manager",
     "method": "POST",
-    "path": "/src/php/login_handler.php",
+    "path": "/v1/auth/login",
     "query": {},
     "body": {
       "user": "nadie",
@@ -96,7 +96,7 @@
     "wave": 1,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -118,7 +118,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/search_products.php",
+    "path": "/v1/orders/menu/search",
     "query": {
       "query": ""
     },
@@ -135,7 +135,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/search_products.php",
+    "path": "/v1/orders/menu/search",
     "query": {
       "query": "Nativos"
     },
@@ -156,7 +156,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/search_products.php",
+    "path": "/v1/orders/menu/search",
     "query": {
       "query": "xyzzy-no-existe"
     },
@@ -173,7 +173,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "path": "/v1/orders/menu/categories/1/products",
     "query": {
       "category_id": 1
     },
@@ -194,7 +194,7 @@
     "wave": 2,
     "role": "manager",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "path": "/v1/orders/menu/categories/7/products",
     "query": {
       "category_id": 7
     },
@@ -215,7 +215,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_products_by_category.php",
+    "path": "/v1/orders/menu/categories/0/products",
     "query": {
       "category_id": 0
     },
@@ -238,7 +238,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_product_modifiers.php",
+    "path": "/v1/orders/menu/modifier-groups/1",
     "query": {
       "group_id": 1
     },
@@ -259,7 +259,7 @@
     "wave": 2,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_product_modifiers.php",
+    "path": "/v1/orders/menu/modifier-groups/0",
     "query": {
       "group_id": 0
     },
@@ -282,7 +282,7 @@
     "wave": 3,
     "role": "manager",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -297,7 +297,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -312,7 +312,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/create_table.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": {
       "table_number": 0,
@@ -336,7 +336,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/create_table.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": {
       "table_number": 10,
@@ -360,7 +360,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/create_table.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": {
       "table_number": 10,
@@ -378,7 +378,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/create_table.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": {
       "table_number": 10,
@@ -402,7 +402,7 @@
     "wave": 3,
     "role": "manager",
     "method": "POST",
-    "path": "/src/api/orders/create_table.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": {
       "table_number": 20,
@@ -421,7 +421,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -444,7 +444,7 @@
     "wave": 3,
     "role": "waiter2",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -467,7 +467,7 @@
     "wave": 3,
     "role": "manager",
     "method": "GET",
-    "path": "/src/api/orders/get_tables.php",
+    "path": "/v1/orders/tables",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -493,7 +493,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/lock_table.php",
+    "path": "/v1/orders/tables/10/lock",
     "query": {},
     "body": {
       "table_number": 10
@@ -516,7 +516,7 @@
     "wave": 3,
     "role": "manager",
     "method": "POST",
-    "path": "/src/api/orders/lock_table.php",
+    "path": "/v1/orders/tables/10/lock",
     "query": {},
     "body": {
       "table_number": 10
@@ -528,7 +528,7 @@
     },
     "target_path": "/v1/orders/tables/10/lock",
     "expected_differences": {
-      "reason": "BUG DEL PHP CORREGIDO: lock_table.php compara locked_at (sesión MySQL -05:00) contra time() de PHP; el lease siempre parece vencido y el segundo usuario \"roba\" el bloqueo. En Rust el bloqueo sí impide la entrada (409 TABLE_LOCKED).",
+      "reason": "BUG DEL PHP CORREGIDO: la ruta anterior compara locked_at (sesión MySQL -05:00) contra time() de PHP; el lease siempre parece vencido y el segundo usuario \"roba\" el bloqueo. En Rust el bloqueo sí impide la entrada (409 TABLE_LOCKED).",
       "status": true,
       "body": true,
       "success": true
@@ -539,7 +539,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/renew_lock.php",
+    "path": "/v1/orders/tables/10/renew-lock",
     "query": {},
     "body": {
       "table_number": 10
@@ -561,7 +561,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/renew_lock.php",
+    "path": "/v1/orders/tables/20/renew-lock",
     "query": {},
     "body": {
       "table_number": 20
@@ -578,7 +578,7 @@
     "wave": 3,
     "role": "manager",
     "method": "POST",
-    "path": "/src/api/orders/unlock_table.php",
+    "path": "/v1/orders/tables/10/unlock",
     "query": {},
     "body": {
       "table_number": 10
@@ -595,7 +595,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/unlock_table.php",
+    "path": "/v1/orders/tables/10/unlock",
     "query": {},
     "body": {
       "table_number": 10
@@ -612,7 +612,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/lock_table.php",
+    "path": "/v1/orders/tables/20/lock",
     "query": {},
     "body": {
       "table_number": 20
@@ -635,7 +635,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/tpv/send_order.php",
+    "path": "/v1/orders/send",
     "query": {},
     "body": {
       "table_number": 10,
@@ -659,7 +659,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/tpv/send_order.php",
+    "path": "/v1/orders/send",
     "query": {},
     "body": {
       "table_number": 10,
@@ -693,7 +693,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/tpv/send_order.php",
+    "path": "/v1/orders/send",
     "query": {},
     "body": {
       "table_number": 10,
@@ -728,7 +728,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/get_active_order_id.php",
+    "path": "/v1/orders/tables/10/active-order",
     "query": {
       "table_number": 10
     },
@@ -755,7 +755,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_current_order.php",
+    "path": "/v1/orders/${order_id}",
     "query": {
       "order_id": "${order_id}"
     },
@@ -776,7 +776,7 @@
     "wave": 4,
     "role": "waiter2",
     "method": "GET",
-    "path": "/src/api/orders/tpv/get_current_order.php",
+    "path": "/v1/orders/${order_id}",
     "query": {
       "order_id": "${order_id}"
     },
@@ -799,7 +799,7 @@
     "wave": 4,
     "role": "kitchen",
     "method": "GET",
-    "path": "/src/api/kitchen/get_kitchen_orders.php",
+    "path": "/v1/kitchen/orders",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -820,7 +820,7 @@
     "wave": 4,
     "role": "bar",
     "method": "GET",
-    "path": "/src/api/bar/get_bar_orders.php",
+    "path": "/v1/kitchen/orders",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -841,7 +841,7 @@
     "wave": 4,
     "role": "kitchen",
     "method": "POST",
-    "path": "/src/api/kitchen/update_item_status.php",
+    "path": "/v1/kitchen/items/${kitchen_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${kitchen_detail_id}",
@@ -863,7 +863,7 @@
     "wave": 4,
     "role": "kitchen",
     "method": "POST",
-    "path": "/src/api/kitchen/update_item_status.php",
+    "path": "/v1/kitchen/items/${kitchen_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${kitchen_detail_id}",
@@ -884,7 +884,7 @@
     "wave": 4,
     "role": "bar",
     "method": "POST",
-    "path": "/src/api/bar/update_item_status.php",
+    "path": "/v1/kitchen/items/${bar_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${bar_detail_id}",
@@ -905,7 +905,7 @@
     "wave": 4,
     "role": "kitchen",
     "method": "POST",
-    "path": "/src/api/kitchen/update_item_status.php",
+    "path": "/v1/kitchen/items/${kitchen_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${kitchen_detail_id}",
@@ -926,7 +926,7 @@
     "wave": 4,
     "role": "bar",
     "method": "POST",
-    "path": "/src/api/bar/update_item_status.php",
+    "path": "/v1/kitchen/items/${bar_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${bar_detail_id}",
@@ -947,7 +947,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/orders/pending_orders/get_pending_orders.php",
+    "path": "/v1/orders/pending",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -965,7 +965,7 @@
     "wave": 4,
     "role": "waiter2",
     "method": "GET",
-    "path": "/src/api/orders/pending_orders/get_pending_orders.php",
+    "path": "/v1/orders/pending",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -983,7 +983,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "GET",
-    "path": "/src/api/cashier/get_open_accounts.php",
+    "path": "/v1/cashier/accounts",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -1001,7 +1001,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "POST",
-    "path": "/src/api/cashier/set_prebill_requested.php",
+    "path": "/v1/cashier/prebill",
     "query": {},
     "body": {},
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -1020,7 +1020,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "POST",
-    "path": "/src/api/cashier/set_prebill_requested.php",
+    "path": "/v1/cashier/prebill",
     "query": {},
     "body": {
       "order_id": "${order_id}"
@@ -1040,7 +1040,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/tpv/send_order.php",
+    "path": "/v1/orders/send",
     "query": {},
     "body": {
       "table_number": 10,
@@ -1074,7 +1074,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "POST",
-    "path": "/src/api/cashier/process_payment.php",
+    "path": "/v1/cashier/pay",
     "query": {},
     "body": {
       "order_id": "${order_id}",
@@ -1097,7 +1097,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "POST",
-    "path": "/src/api/cashier/process_payment.php",
+    "path": "/v1/cashier/pay",
     "query": {},
     "body": {
       "order_id": "${order_id}",
@@ -1124,7 +1124,7 @@
     "wave": 7,
     "role": "cashier",
     "method": "GET",
-    "path": "/src/api/cashier/get_open_accounts.php",
+    "path": "/v1/cashier/accounts",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -1142,7 +1142,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/unlock_table.php",
+    "path": "/v1/orders/tables/999/unlock",
     "query": {},
     "body": {
       "table_number": 999
@@ -1159,7 +1159,7 @@
     "wave": 3,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/orders/lock_table.php",
+    "path": "/v1/orders/tables/999/lock",
     "query": {},
     "body": {
       "table_number": 999
@@ -1181,7 +1181,7 @@
     "wave": 7,
     "role": "waiter",
     "method": "GET",
-    "path": "/src/api/cashier/get_open_accounts.php",
+    "path": "/v1/cashier/accounts",
     "query": {},
     "body": null,
     "setup": "BD nueva con seed_test.sql; ejecutar en el orden del archivo",
@@ -1201,7 +1201,7 @@
     "wave": 4,
     "role": "waiter",
     "method": "POST",
-    "path": "/src/api/kitchen/update_item_status.php",
+    "path": "/v1/kitchen/items/${kitchen_detail_id}/status",
     "query": {},
     "body": {
       "detail_id": "${kitchen_detail_id}",

@@ -95,18 +95,18 @@ async fn menu_admin_86_and_waste() {
         .as_millis()
         % 1_000_000;
 
-    // Solo gerente (por alias legado: HTTP 200 + success:false como el PHP).
+    // Solo gerente: 403 con el sobre JSON {success:false, message, code}.
     let denied = call(
         &inv,
         who(A, 2, Role::Waiter),
         "GET",
-        "/src/api/manager/menu/get_categories.php",
+        "/v1/inventory/categories",
         Value::Null,
     )
     .await;
     assert_eq!(
         (denied.status, denied.json()["success"].clone()),
-        (200, json!(false))
+        (403, json!(false))
     );
 
     // Alta de categoría y producto con stock 2.
@@ -116,7 +116,7 @@ async fn menu_admin_86_and_waste() {
             &inv,
             m(),
             "POST",
-            "/src/api/manager/menu/save_category.php",
+            "/v1/inventory/categories",
             json!({"name": cat_name, "preparation_area": "COCINA"})
         )
         .await
@@ -205,7 +205,7 @@ async fn menu_admin_86_and_waste() {
             &inv,
             m(),
             "POST",
-            "/src/api/manager/menu/toggle_product_status.php",
+            "/v1/inventory/products/status",
             json!({"id": pid, "status": 0})
         )
         .await
@@ -275,7 +275,7 @@ async fn menu_admin_86_and_waste() {
         &inv,
         m(),
         "POST",
-        "/src/api/manager/waste/waste_api.php",
+        "/v1/inventory/waste",
         json!({"action": "get_open_orders"}),
     )
     .await
@@ -292,15 +292,15 @@ async fn menu_admin_86_and_waste() {
         &inv,
         m(),
         "POST",
-        "/src/api/manager/waste/waste_api.php",
+        "/v1/inventory/waste",
         json!({"action": "get_order_items", "order_id": order}),
     )
     .await
     .json();
     let did = items["items"][0]["detail_id"].as_i64().unwrap();
-    let bad = call(&inv, m(), "POST", "/src/api/manager/waste/waste_api.php", json!({"action": "register_waste", "order_id": order, "detail_ids": [did], "waste_reason": "robado"})).await;
+    let bad = call(&inv, m(), "POST", "/v1/inventory/waste", json!({"action": "register_waste", "order_id": order, "detail_ids": [did], "waste_reason": "robado"})).await;
     assert_eq!(bad.json()["message"], "Motivo no válido.");
-    let ok = call(&inv, m(), "POST", "/src/api/manager/waste/waste_api.php", json!({"action": "register_waste", "order_id": order, "detail_ids": [did], "waste_reason": "kitchen_error", "notes": "se quemó"})).await;
+    let ok = call(&inv, m(), "POST", "/v1/inventory/waste", json!({"action": "register_waste", "order_id": order, "detail_ids": [did], "waste_reason": "kitchen_error", "notes": "se quemó"})).await;
     assert_eq!(ok.json()["affected"], 1, "{}", ok.body);
     let today = kl_orders::current::format_utc(
         std::time::SystemTime::now()
@@ -313,7 +313,7 @@ async fn menu_admin_86_and_waste() {
         &inv,
         m(),
         "POST",
-        "/src/api/manager/waste/waste_api.php",
+        "/v1/inventory/waste",
         json!({"action": "get_waste_report", "start_date": today, "end_date": today}),
     )
     .await
@@ -330,7 +330,7 @@ async fn menu_admin_86_and_waste() {
         &inv,
         m(),
         "POST",
-        "/src/api/manager/waste/waste_api.php",
+        "/v1/inventory/waste",
         json!({"action": "borrar_todo"}),
     )
     .await;

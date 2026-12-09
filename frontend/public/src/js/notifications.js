@@ -22,21 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
-    // Función que llama al archivo PHP
+    // Consulta de notificaciones
     async function checkNotifications() {
         try {
-            // ==================================================================
-            // EXPLICACIÓN DE LA RUTA:
-            // La página que tienes abierta en el navegador es 'orders.php'.
-            // El navegador hace la llamada desde la ubicación de ESA página (/src/php/).
-            // Como 'ajax_check_notifications.php' también está en '/src/php/',
-            // esta ruta simple funciona porque están "juntos" desde la perspectiva
-            // del navegador.
-            const response = await fetch('ajax_check_notifications.php'); 
-            // ==================================================================
+            const response = await fetch('/v1/orders/notifications');
             
             if (!response.ok) {
-                console.error('Error al contactar el servidor de notificaciones. Código:', response.status);
+                const data = await response.json().catch(() => null);
+                console.error(data?.message || 'Error al contactar el servidor de notificaciones.', response.status);
                 return;
             }
 

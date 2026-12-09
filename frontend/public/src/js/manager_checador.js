@@ -23,7 +23,7 @@ const esc = window.KL.esc;
   // ── CARGAR LISTA DE EMPLEADOS ──────────────────
   async function loadEmployees() {
     try {
-      const res  = await fetch('/src/api/attendance/get_employees_list.php');
+      const res  = await fetch('/v1/attendance/employees');
       const data = await res.json();
       if (!data.success) return;
 
@@ -43,7 +43,7 @@ const esc = window.KL.esc;
     const dateFrom = document.getElementById('filterDateFrom')?.value || '';
     const dateTo   = document.getElementById('filterDateTo')?.value   || '';
 
-    let url = '/src/api/attendance/get_attendance.php?';
+    let url = '/v1/attendance?';
     if (userId)   url += `user_id=${encodeURIComponent(userId)}&`;
     if (dateFrom) url += `date_from=${encodeURIComponent(dateFrom)}&`;
     if (dateTo)   url += `date_to=${encodeURIComponent(dateTo)}&`;

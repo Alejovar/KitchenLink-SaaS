@@ -1,6 +1,6 @@
 //! Reportes de gerencia.
 //!
-//! - **Síncronos** (`reports_api.php`, multiplexado por `action`): solo rangos de hasta
+//! - **Síncronos** (multiplexado por `action`): solo rangos de hasta
 //!   [`MAX_SYNC_DAYS`] días, para no cargar la ruta transaccional en hora pico.
 //! - **Asíncronos** (exportes CSV): `POST /v1/reports/exports` crea un trabajo, lo encola (SQS en
 //!   AWS) y el worker escribe el CSV en `s3://kl-{env}-data/{tenant}/reports/{job}.csv` (SSE-KMS).
@@ -60,13 +60,7 @@ pub struct AppState {
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("reports", state)
-        .post(
-            "/v1/reports",
-            opts()
-                .alias("/src/api/manager/reports/reports_api.php")
-                .legacy_errors_200(),
-            sync_report,
-        )
+        .post("/v1/reports", opts(), sync_report)
         .post("/v1/reports/exports", opts(), create_export)
         .get("/v1/reports/exports/{job_id}", opts(), export_status)
         .get("/v1/reports/health", opts().public(), |_, _| async {

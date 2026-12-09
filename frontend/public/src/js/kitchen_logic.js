@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const clockContainer = document.getElementById('liveClockContainer');
     const kitchenGrid = document.getElementById('kitchenOrdersGrid');
     
-    const API_ENDPOINT = '/src/api/kitchen/get_kitchen_orders.php'; 
-    const API_ACTION_ENDPOINT = '/src/api/kitchen/update_item_status.php';
+    const API_ENDPOINT = '/v1/kitchen/orders'; 
+    const API_ACTION_ENDPOINT = '/v1/kitchen/items/{detail_id}/status';
 
     function parseUTCTimestamp(sqlTimestamp) {
         if (!sqlTimestamp) return new Date(NaN);
@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function updateItemStatus(detailId, newStatus) {
         try {
-            const response = await fetch(API_ACTION_ENDPOINT, {
+            const response = await fetch(API_ACTION_ENDPOINT.replace('{detail_id}', encodeURIComponent(detailId)), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ detail_id: detailId, new_status: newStatus })
@@ -55,14 +55,14 @@ document.addEventListener('DOMContentLoaded', () => {
     async function fetchAndDisplayProductionOrders() {
         try {
             const response = await fetch(API_ENDPOINT + `?t=${Date.now()}`);
-            if (!response.ok) throw new Error(`Error de red: ${response.status}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `Error de red: ${response.status}`);
             const data = await response.json();
             if (data.error || !data.success) throw new Error(data.error || 'Fallo en la API.');
             const groupedOrders = groupItemsByLote(data.production_items);
             renderProductionItems(groupedOrders); 
         } catch (error) {
             console.error('Error al cargar órdenes de producción:', error);
-            kitchenGrid.innerHTML = `<p class="error-msg">Error: No se pudieron cargar las órdenes.</p>`;
+            kitchenGrid.innerHTML = `<p class="error-msg">${esc(error.message)}</p>`;
         }
     }
 

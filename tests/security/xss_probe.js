@@ -30,14 +30,14 @@ function plant() {
 }
 
 const ROLES = {
-  gerente: ["/src/php/manager_dashboard.php", "/src/php/manager_menu.php", "/src/php/manager_users.php",
-    "/src/php/manager_reports.php", "/src/php/manager_waste.php", "/src/php/manager_checador.php",
-    "/src/php/sales_history.php", "/src/php/kitchen_history.php", "/src/php/bar_history.php"],
-  caja: ["/src/php/cashier.php", "/src/php/sales_history.php"],
-  hostess: ["/src/php/reservations.php", "/src/php/waiting_list.php"],
-  barra: ["/src/php/bar_orders.php", "/src/php/bar_history.php"],
-  cocina: ["/src/php/kitchen_orders.php", "/src/php/kitchen_history.php"],
-  mesero1: ["/src/php/orders.php", "/src/php/pending_orders.php", "/src/php/order_interface.php?table=1"],
+  gerente: ["/app/manager_dashboard", "/app/manager_menu", "/app/manager_users",
+    "/app/manager_reports", "/app/manager_waste", "/app/manager_checador",
+    "/app/sales_history", "/app/kitchen_history", "/app/bar_history"],
+  caja: ["/app/cashier", "/app/sales_history"],
+  hostess: ["/app/reservations", "/app/waiting_list"],
+  barra: ["/app/bar_orders", "/app/bar_history"],
+  cocina: ["/app/kitchen_orders", "/app/kitchen_history"],
+  mesero1: ["/app/orders", "/app/pending_orders", "/app/order_interface?table=1"],
 };
 
 (async () => {
@@ -50,7 +50,7 @@ const ROLES = {
     let violations = [];
     page.on("console", (m) => { if (/Content Security Policy/i.test(m.text())) violations.push(m.text().slice(0, 200)); });
     page.on("dialog", (d) => { executed++; d.dismiss(); });
-    await page.goto(BASE + "/login.php");
+    await page.goto(BASE + "/login");
     await page.waitForTimeout(700);
     if (await page.locator("#btnSwitchToPassword").isVisible()) await page.click("#btnSwitchToPassword");
     await page.fill("#user", user); await page.fill("#password", "test1234");

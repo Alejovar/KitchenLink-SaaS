@@ -68,10 +68,10 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {number} reservationId - El ID de la reservación a editar.
      */
     async function editReservation(reservationId) {
-        // 1. Obtener los detalles de la reservación por ID (Necesitas la API get_reservation_details.php)
+        // 1. Obtener los detalles de la reservación por ID (API de detalles)
         try {
-            const response = await fetch(`/src/api/get_reservation_details.php?id=${reservationId}`);
-            if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+            const response = await fetch(`/v1/reservations/${encodeURIComponent(reservationId)}?id=${reservationId}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `Error HTTP: ${response.status}`);
             
             const res = await response.json();
             if (!res.success || !res.reservation) {
@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     async function loadTableStatuses() {
         try {
-            const response = await fetch('/src/api/get_table_status.php');
+            const response = await fetch('/v1/reservations/tables/status');
             const tables = await response.json();
 
             tableGrid.innerHTML = ''; 
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!date || !time) return;
 
         try {
-            const response = await fetch(`/src/api/get_available_tables.php?date=${date}&time=${time}`);
+            const response = await fetch(`/v1/reservations/tables/available?date=${date}&time=${time}`);
             const tables = await response.json();
             tableSelectorContainer.innerHTML = '';
             
@@ -180,10 +180,10 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadReservations(date) {
         if (!date) return;
         try {
-            const response = await fetch(`/src/api/get_reservations.php?date=${date}`);
+            const response = await fetch(`/v1/reservations?date=${date}`);
             
             if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status} al cargar reservaciones.`);
+                throw new Error((await response.clone().json().catch(() => null))?.message || `Error HTTP: ${response.status} al cargar reservaciones.`);
             }
             
             const reservations = await response.json();
@@ -244,14 +244,14 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     async function archiveReservationAPI(reservationId, status) {
         try {
-            const response = await fetch('/src/api/archive_reservation.php', {
+            const response = await fetch('/v1/reservations/archive', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ reservation_id: reservationId, status: status })
             });
             
             if (!response.ok) {
-                 throw new Error(`Error HTTP: ${response.status}`);
+                 throw new Error((await response.clone().json().catch(() => null))?.message || `Error HTTP: ${response.status}`);
             }
 
             const result = await response.json();
@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // --- Lógica de Edición vs. Registro ---
         const isUpdating = currentEditingReservationId !== null;
-        const apiUrl = isUpdating ? '/src/api/update_reservation.php' : '/src/api/add_reservation.php';
+        const apiUrl = isUpdating ? '/v1/reservations/update' : '/v1/reservations';
         
         // Si estamos actualizando, añadimos el ID de la reservación al FormData
         if (isUpdating) {
@@ -340,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             
             if (!response.ok) {
-                 throw new Error(`Error HTTP: ${response.status}`);
+                 throw new Error((await response.clone().json().catch(() => null))?.message || `Error HTTP: ${response.status}`);
             }
 
             const rawText = await response.text();
@@ -391,14 +391,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!tableStatusConfirmed) return;
 
             try {
-                const response = await fetch('/src/api/update_table_status.php', { 
+                const response = await fetch('/v1/reservations/tables/toggle', { 
                     method: 'POST', 
                     headers: {'Content-Type': 'application/json'}, 
                     body: JSON.stringify({ table_id: tableId }) 
                 });
                 
                 if (!response.ok) {
-                     throw new Error(`Error HTTP: ${response.status}`);
+                     throw new Error((await response.clone().json().catch(() => null))?.message || `Error HTTP: ${response.status}`);
                 }
                 
                 const result = await response.json(); 

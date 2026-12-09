@@ -22,37 +22,20 @@ pub struct AppState {
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("kitchen", state)
-        .get(
-            "/v1/kitchen/orders",
-            opts()
-                .alias("/src/api/kitchen/get_kitchen_orders.php")
-                .alias("/src/api/bar/get_bar_orders.php"),
-            orders,
-        )
+        .get("/v1/kitchen/orders", opts(), orders)
         .post(
             "/v1/kitchen/items/{detail_id}/status",
-            opts()
-                .alias("/src/api/kitchen/update_item_status.php")
-                .alias("/src/api/bar/update_item_status.php"),
+            opts(),
             update_status,
         )
-        .get(
-            "/v1/kitchen/history",
-            opts()
-                .alias("/src/api/kitchen/get_kitchen_history.php")
-                .alias("/src/api/bar/get_bar_history.php"),
-            history,
-        )
+        .get("/v1/kitchen/history", opts(), history)
         .get("/v1/kitchen/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
         })
 }
 
-/// Área pedida: por ruta legada de barra, por query `area`, o la del rol.
+/// Área pedida por query `area` o la del rol.
 fn requested_area(r: &Req) -> Option<PreparationArea> {
-    if r.path.starts_with("/src/api/bar/") {
-        return Some(PreparationArea::Barra);
-    }
     r.str("area")
         .and_then(|a| a.to_ascii_uppercase().parse().ok())
 }

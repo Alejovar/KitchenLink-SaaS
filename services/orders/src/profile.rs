@@ -1,4 +1,4 @@
-//! Perfil operativo del mesero (`get_server_profile.php`).
+//! Perfil operativo del mesero.
 
 use crate::AppState;
 use kl_core::{AppError, Result, Role};

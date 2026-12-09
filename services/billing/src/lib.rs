@@ -337,11 +337,11 @@ pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
             ("metadata[tenant_id]", tenant),
             (
                 "success_url",
-                format!("{base}/src/php/manager_dashboard.html?billing=ok"),
+                format!("{base}/app/manager_dashboard?billing=ok"),
             ),
             (
                 "cancel_url",
-                format!("{base}/src/php/manager_dashboard.html?billing=cancel"),
+                format!("{base}/app/manager_dashboard?billing=cancel"),
             ),
         ],
     )
@@ -368,10 +368,7 @@ pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
             ("customer", customer),
             (
                 "return_url",
-                format!(
-                    "{}/src/php/manager_dashboard.html",
-                    s.stripe.public_base_url
-                ),
+                format!("{}/app/manager_dashboard", s.stripe.public_base_url),
             ),
         ],
     )

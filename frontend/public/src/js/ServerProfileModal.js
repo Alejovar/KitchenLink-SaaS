@@ -88,7 +88,7 @@ export class ServerProfileModal {
     async _fetchProfile() {
         this._showLoading();
         try {
-            const res  = await fetch('/src/api/orders/get_server_profile.php');
+            const res  = await fetch('/v1/orders/profile');
             const data = await res.json();
 
             if (!data.success) {

@@ -245,9 +245,15 @@ async fn static_file(State(app): State<Arc<App>>, uri: Uri) -> Response {
     if rel.is_empty() || rel.ends_with('/') {
         rel.push_str("index.html");
     }
-    // Mismo mapeo que la CloudFront Function: páginas .php → .html.
-    if rel.ends_with(".php") && !rel.starts_with("src/api/") {
-        rel = rel.trim_end_matches(".php").to_string() + ".html";
+    // Mismo mapeo que la CloudFront Function: rutas limpias → .html (ADR-0026).
+    if rel == "login" || rel == "dashboard" || rel == "logout" {
+        rel = if rel == "logout" {
+            "login.html".into()
+        } else {
+            format!("{rel}.html")
+        };
+    } else if rel.starts_with("app/") && !rel.contains('.') {
+        rel.push_str(".html");
     }
     if rel.contains("..") {
         return StatusCode::BAD_REQUEST.into_response();
@@ -336,13 +342,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let services = vec![
         svc(
-            &[
-                "/v1/auth/",
-                "/src/api/manager/users/get_all_users.php",
-                "/src/api/manager/users/get_roles.php",
-                "/src/api/manager/users/save_user.php",
-                "/src/api/manager/users/toggle_user_status.php",
-            ],
+            &["/v1/auth/"],
             kl_auth::router(kl_auth::AppState {
                 db: db.clone(),
                 sessions: sessions.clone(),
@@ -353,11 +353,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }),
         ),
         svc(
-            &[
-                "/v1/orders/",
-                "/src/api/orders/",
-                "/src/php/ajax_check_notifications.php",
-            ],
+            &["/v1/orders/"],
             kl_orders::router(kl_orders::AppState {
                 db: db.clone(),
                 events: events.clone(),
@@ -369,64 +365,35 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }),
         ),
         svc(
-            &["/v1/kitchen/", "/src/api/kitchen/", "/src/api/bar/"],
+            &["/v1/kitchen/"],
             kl_kitchen::router(kl_kitchen::AppState {
                 db: db.clone(),
                 events: events.clone(),
             }),
         ),
         svc(
-            &[
-                "/v1/cashier/",
-                "/src/api/cashier/",
-                "/src/api/manager/get_active_servers.php",
-            ],
+            &["/v1/cashier/"],
             kl_cashier::router(kl_cashier::AppState {
                 db: db.clone(),
                 events: events.clone(),
             }),
         ),
         svc(
-            &[
-                "/v1/inventory/",
-                "/src/api/manager/menu/",
-                "/src/api/manager/waste/",
-            ],
+            &["/v1/inventory/"],
             kl_inventory::router(kl_inventory::AppState {
                 db: db.clone(),
                 events: events.clone(),
             }),
         ),
         svc(
-            &[
-                "/v1/reservations/",
-                "/src/api/add_reservation.php",
-                "/src/api/get_reservations.php",
-                "/src/api/update_reservation.php",
-                "/src/api/archive_reservation.php",
-                "/src/api/get_reservation_details.php",
-                "/src/api/get_available_tables.php",
-                "/src/api/get_current_available_tables.php",
-                "/src/api/get_table_status.php",
-                "/src/api/update_table_status.php",
-                "/src/api/cleanup_tables.php",
-                "/src/api/get_waiting_list.php",
-                "/src/api/add_to_waitlist.php",
-                "/src/api/archive_from_waitlist.php",
-                "/src/api/seat_client.php",
-            ],
+            &["/v1/reservations/", "/v1/reservations"],
             kl_reservations::router(kl_reservations::AppState {
                 db: db.clone(),
                 events: events.clone(),
             }),
         ),
         svc(
-            &[
-                "/v1/attendance/",
-                "/src/api/attendance/",
-                "/src/attendance/",
-                "/src/api/manager/users/save_face.php",
-            ],
+            &["/v1/attendance/", "/v1/attendance"],
             kl_attendance::router(kl_attendance::AppState {
                 db: db.clone(),
                 faces: kl_biometric::store::FaceStore::new(
@@ -441,7 +408,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }),
         ),
         svc(
-            &["/v1/reports/", "/src/api/manager/reports/"],
+            &["/v1/reports/", "/v1/reports"],
             kl_reports::router(kl_reports::AppState {
                 db: db.clone(),
                 queue: reports_queue.clone(),
@@ -500,11 +467,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/config.json", get(config))
         .route("/ws", get(ws))
         .route("/v1/{*rest}", axum::routing::any(api))
-        .route("/src/api/{*rest}", axum::routing::any(api))
-        .route(
-            "/src/php/ajax_check_notifications.php",
-            axum::routing::any(api),
-        )
+        .route("/v1/orders/notifications", axum::routing::any(api))
         .fallback(static_file)
         .with_state(app);
     let addr = std::env::var("KL_DEV_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".into());

@@ -1,5 +1,7 @@
 # ADR 0014: Strangler
 
+> **Superada por ADR-0026 (2026-12-08):** el sistema PHP se retiró por completo; ya no hay puente, alias `.php` ni rutas legadas.
+
 ## Contexto
 
 El frontend legado necesita seguir usando rutas PHP mientras se migran dominios.

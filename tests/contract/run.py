@@ -69,8 +69,8 @@ def interpolate(value, variables):
 def login(opener, base, role, mode, args):
     user, uid, rid = ROLES[role]
     if mode == "capture":
-        result = request(opener, base, "POST", "/src/php/login_handler.php",
-                         body={"user": user, "password": args.password}, form=True)
+        result = request(opener, base, "POST", "/v1/auth/login",
+                         body={"tenant": args.tenant, "username": user, "password": args.password})
         if not result["body"].get("success"):
             raise RuntimeError(f"Login PHP de {role}: {result}")
         return {}
@@ -135,7 +135,7 @@ def main():
             payload = interpolate(raw_payload, variables)
             query = interpolate(case.get("query", {}), variables)
             path = interpolate(case.get("path") if args.mode == "capture" else case.get("target_path", case["path"]), variables)
-            if case.get("idempotency") and args.mode == "compare":
+            if case.get("idempotency"):
                 headers["Idempotency-Key"] = str(uuid.uuid5(uuid.NAMESPACE_URL, case["id"]))
             result = request(opener, args.base_url, case["method"], path, query, payload, headers,
                              form=case.get("form", False) if args.mode == "capture" else case.get("target_form", case.get("form", False)))

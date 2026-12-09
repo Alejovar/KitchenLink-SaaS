@@ -85,7 +85,7 @@
         datetime.style.opacity = '0';
         
         setTimeout(() => {
-            window.location.href = 'login.php';
+            window.location.href = '/login';
         }, 400);
     };
 

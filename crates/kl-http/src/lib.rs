@@ -2,7 +2,7 @@
 //!
 //! - Independiente de Lambda en su núcleo ([`HttpRequest`] → [`HttpResponse`]) para poder
 //!   probar los handlers sin AWS; [`run`] adapta `lambda_http`.
-//! - Cada ruta tiene un patrón `/v1/...` y alias legados del PHP (`/src/api/...php`) para el
+//! - Cada ruta tiene un patrón `/v1/...` para el
 //!   strangler (CONVENTIONS §5).
 //! - Sobre de respuesta `{success, message, ...}` compatible con el frontend existente.
 
@@ -58,7 +58,6 @@ pub struct Req {
     pub raw_body: Option<Vec<u8>>,
     pub request_id: String,
     pub source_ip: Option<String>,
-    pub via_legacy_alias: bool,
     principal: Option<Principal>,
 }
 
@@ -142,7 +141,6 @@ impl Req {
             raw_body: None,
             request_id: "test".into(),
             source_ip: None,
-            via_legacy_alias: false,
             principal,
         }
     }
@@ -230,7 +228,6 @@ struct Route<S> {
     pattern: Vec<Seg>,
     aliases: Vec<&'static str>,
     access: Access,
-    legacy_errors_200: bool,
     handler: Handler<S>,
 }
 
@@ -280,8 +277,6 @@ fn match_pattern(pattern: &[Seg], path: &str) -> Option<HashMap<String, String>>
 pub struct RouteOpts {
     pub aliases: Vec<&'static str>,
     pub access: Access,
-    /// Por el alias legado, los errores se devuelven con HTTP 200 (como hacía ese PHP).
-    pub legacy_errors_200: bool,
 }
 
 impl Default for RouteOpts {
@@ -289,7 +284,6 @@ impl Default for RouteOpts {
         Self {
             aliases: vec![],
             access: Access::Authenticated,
-            legacy_errors_200: false,
         }
     }
 }
@@ -301,10 +295,6 @@ impl RouteOpts {
     }
     pub fn public(mut self) -> Self {
         self.access = Access::Public;
-        self
-    }
-    pub fn legacy_errors_200(mut self) -> Self {
-        self.legacy_errors_200 = true;
         self
     }
 }
@@ -339,7 +329,6 @@ impl<S: Send + Sync + 'static> Router<S> {
             pattern: parse_pattern(pattern),
             aliases: o.aliases,
             access: o.access,
-            legacy_errors_200: o.legacy_errors_200,
             handler: Arc::new(move |s, r| Box::pin(f(s, r))),
         });
         self
@@ -453,7 +442,7 @@ impl<S: Send + Sync + 'static> Router<S> {
                 }
             }
         }
-        let Some((route, params, by_alias)) = found else {
+        let Some((route, params, _by_alias)) = found else {
             let e = if method_mismatch {
                 AppError::new(
                     kl_core::ErrorKind::BadRequest,
@@ -483,7 +472,7 @@ impl<S: Send + Sync + 'static> Router<S> {
 
         let body = match parse_body(&req) {
             Ok(b) => b,
-            Err(e) => return to_response(Err(e), by_alias && route.legacy_errors_200),
+            Err(e) => return to_response(Err(e), false),
         };
         let tenant = principal.as_ref().map(|p| p.tenant_id.to_string());
         let span = tracing::info_span!(
@@ -506,7 +495,6 @@ impl<S: Send + Sync + 'static> Router<S> {
             raw_body: req.body.clone(),
             request_id: req.request_id.clone(),
             source_ip: req.source_ip.clone(),
-            via_legacy_alias: by_alias,
             principal,
         };
         let result = {
@@ -540,7 +528,7 @@ impl<S: Send + Sync + 'static> Router<S> {
                 kl_obs::Unit::Count,
             );
         }
-        to_response(result, by_alias && route.legacy_errors_200)
+        to_response(result, false)
     }
 }
 
@@ -693,7 +681,7 @@ mod tests {
         Router::new("test", ())
             .get(
                 "/v1/orders/tables",
-                opts().alias("/src/api/orders/get_tables.php"),
+                opts().alias("/alternate/orders/tables"),
                 |_, r| async move {
                     let p = r.principal()?;
                     Ok(Reply::ok(json!({"tables": [], "user": p.user_id.0})))
@@ -701,9 +689,7 @@ mod tests {
             )
             .post(
                 "/v1/orders/tables/{number}/lock",
-                opts()
-                    .alias("/src/api/orders/lock_table.php")
-                    .legacy_errors_200(),
+                opts().alias("/alternate/orders/lock"),
                 |_, r| async move {
                     let n = r.int("number").or_else(|| r.int("table_number"));
                     match n {
@@ -741,7 +727,7 @@ mod tests {
         assert_eq!(a.json()["success"], true);
         assert_eq!(a.json()["user"], 7);
         let b = r
-            .handle(req("GET", "/src/api/orders/get_tables.php", None, true))
+            .handle(req("GET", "/alternate/orders/tables", None, true))
             .await;
         assert_eq!(a.body, b.body);
     }
@@ -756,7 +742,7 @@ mod tests {
         let b = r
             .handle(req(
                 "POST",
-                "/src/api/orders/lock_table.php",
+                "/alternate/orders/lock",
                 Some(json!({"table_number": "9"})),
                 true,
             ))
@@ -765,23 +751,23 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn legacy_errors_200_only_via_alias() {
+    async fn alias_errors_keep_http_status() {
         let r = router();
         let v1 = r
             .handle(req("POST", "/v1/orders/tables/5/lock", None, true))
             .await;
         assert_eq!(v1.status, 409);
         assert_eq!(v1.json()["code"], "TABLE_LOCKED");
-        let legacy = r
+        let alias = r
             .handle(req(
                 "POST",
-                "/src/api/orders/lock_table.php",
+                "/alternate/orders/lock",
                 Some(json!({"table_number": 5})),
                 true,
             ))
             .await;
-        assert_eq!(legacy.status, 200);
-        assert_eq!(legacy.json()["success"], false);
+        assert_eq!(alias.status, 409);
+        assert_eq!(alias.json()["success"], false);
     }
 
     #[tokio::test]

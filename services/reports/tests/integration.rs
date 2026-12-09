@@ -56,15 +56,15 @@ async fn sync_reports_and_async_export() {
     let denied = r
         .handle(post(
             who(Role::Waiter, Plan::Pro),
-            "/src/api/manager/reports/reports_api.php",
+            "/v1/reports",
             json!({"action": "get_product_mix"}),
         ))
         .await;
     assert_eq!(
         (denied.status, denied.json()["success"].clone()),
-        (200, json!(false))
+        (403, json!(false))
     );
-    let mix = r.handle(post(who(Role::Manager, Plan::Pro), "/src/api/manager/reports/reports_api.php",
+    let mix = r.handle(post(who(Role::Manager, Plan::Pro), "/v1/reports",
         json!({"action": "get_product_mix", "start_date": "2020-01-01", "end_date": "2020-02-01"}))).await;
     assert_eq!(mix.json()["success"], true, "{}", mix.body);
     let too_long = r.handle(post(who(Role::Manager, Plan::Pro), "/v1/reports",

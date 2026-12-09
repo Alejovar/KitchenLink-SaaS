@@ -1,12 +1,12 @@
 //! Servicio `attendance` (checador).
 //!
 //! Cambios de seguridad respecto al PHP:
-//! - `record_attendance.php` era público y aceptaba cualquier `user_id` en modo FACIAL: se podía
+//! - El registro facial anterior era público y aceptaba cualquier `user_id` en modo FACIAL: se podía
 //!   checar por otra persona. Ahora el registro facial solo ocurre tras identificar el rostro EN EL
 //!   SERVIDOR (`/v1/attendance/face/match`); el alias legado con `user_id` se rechaza.
 //! - La tablet del checador opera con una sesión del restaurante (autenticada); el tenant y la
 //!   sucursal salen de esa sesión, nunca del cliente.
-//! - `get_attendance.php` mostraba registros de cualquier empleado: ahora solo el gerente ve todos;
+//! - La consulta anterior mostraba registros de cualquier empleado: ahora solo el gerente ve todos;
 //!   los demás, los propios.
 //! - Enrolamiento facial con consentimiento explícito y versión del aviso de privacidad.
 
@@ -31,13 +31,7 @@ pub struct AppState {
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("attendance", state)
-        .post(
-            "/v1/attendance/record",
-            opts()
-                .alias("/src/api/attendance/record_attendance.php")
-                .alias("/src/attendance/record_attendance.php"),
-            record_manual,
-        )
+        .post("/v1/attendance/record", opts(), record_manual)
         .post("/v1/attendance/face/match", opts(), record_face)
         // Checador de la pantalla de login (sin sesión de usuario). Ver `kiosk`.
         .post(
@@ -58,28 +52,10 @@ pub fn router(state: AppState) -> Router<AppState> {
         )
         .post("/v1/attendance/kiosk/activate", opts(), kiosk::activate)
         .post("/v1/attendance/kiosk/revoke-all", opts(), kiosk::revoke_all)
-        .get(
-            "/v1/attendance",
-            opts()
-                .alias("/src/api/attendance/get_attendance.php")
-                .alias("/src/attendance/get_attendance.php"),
-            list,
-        )
-        .get(
-            "/v1/attendance/employees",
-            opts()
-                .alias("/src/api/attendance/get_employees_list.php")
-                .alias("/src/attendance/get_employees_list.php"),
-            employees,
-        )
+        .get("/v1/attendance", opts(), list)
+        .get("/v1/attendance/employees", opts(), employees)
         .post("/v1/attendance/face/enroll", opts(), enroll)
-        .post(
-            "/v1/attendance/face/legacy",
-            opts()
-                .alias("/src/api/manager/users/save_face.php")
-                .legacy_errors_200(),
-            legacy_save_face,
-        )
+        .post("/v1/attendance/face/legacy", opts(), legacy_save_face)
         .delete("/v1/attendance/face/{user_id}", opts(), delete_face)
         .get("/v1/attendance/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
@@ -399,7 +375,7 @@ pub async fn delete_face(s: Arc<AppState>, r: Req) -> Result<Reply> {
     Ok(Reply::message("Rostro eliminado correctamente"))
 }
 
-/// Alias de `manager/users/save_face.php`: `descriptor: null` borra; con descriptor exige
+/// Ruta de compatibilidad facial: `descriptor: null` borra; con descriptor exige
 /// consentimiento (el JS anterior no lo enviaba: el frontend nuevo usa /face/enroll).
 pub async fn legacy_save_face(s: Arc<AppState>, r: Req) -> Result<Reply> {
     if r.field("descriptor").is_none() {

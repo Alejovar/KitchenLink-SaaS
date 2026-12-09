@@ -1,4 +1,4 @@
-//! Envío de comanda (`send_order.php`), el núcleo transaccional.
+//! Envío de comanda, el núcleo transaccional.
 //!
 //! Diferencias con el PHP (todas por corrección; contrato JSON igual):
 //! 1. Atómico de verdad: InnoDB + una sola transacción (el PHP escribía en tablas MyISAM).
@@ -158,10 +158,9 @@ pub async fn send_order(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     let lines = plan_lines(&times)?;
 
-    // Idempotencia: obligatoria en /v1; opcional en el alias legado (el JS antiguo no la envía).
+    // Idempotencia obligatoria para el envío de comandas.
     let idem_key = match r.idempotency_key() {
         Some(k) => Some(k.to_string()),
-        None if r.via_legacy_alias => None,
         None => return Err(AppError::bad_request("Falta el header Idempotency-Key.")),
     };
 

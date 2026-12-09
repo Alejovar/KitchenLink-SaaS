@@ -1,6 +1,6 @@
 //! Login facial con segundo factor (PIN).
 //!
-//! Reemplaza `facial_login.php`, que creaba sesión para CUALQUIER `user_id` recibido (bypass
+//! Reemplaza el inicio facial anterior, que creaba sesión para CUALQUIER `user_id` recibido (bypass
 //! total de autenticación). Ahora: descriptor → identificación en servidor contra plantillas
 //! cifradas del tenant → PIN del empleado (bcrypt) → reglas comunes → sesión.
 

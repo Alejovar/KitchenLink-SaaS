@@ -1,4 +1,4 @@
-//! Avisos "platillo/bebida lista" para el mesero (`src/php/ajax_check_notifications.php`).
+//! Avisos "platillo/bebida lista" para el mesero.
 //! Contrato PHP: arreglo desnudo `[{"message": "..."}]` con HTML (nombres escapados) y marca los
 //! ítems como notificados. En la versión con WebSocket el aviso llega por `item.status_changed`;
 //! este endpoint queda para el modo de respaldo (polling) y para el alias legado.

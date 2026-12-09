@@ -1,6 +1,6 @@
 /**
  * manager_users_face.js
- * Maneja el modal de registro facial en manager_users.php.
+ * Maneja el modal de registro facial en usuarios.
  * Añade: columna de rostro en tabla, botón de registrar/actualizar rostro,
  * captura de descriptor, consentimiento y alta mediante /v1/attendance/face/enroll
  *

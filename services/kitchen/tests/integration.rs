@@ -117,7 +117,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(4, Role::Kitchen),
             "GET",
-            "/src/api/kitchen/get_kitchen_orders.php",
+            "/v1/kitchen/orders",
             Value::Null,
             None,
         ))
@@ -136,7 +136,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(5, Role::Bar),
             "GET",
-            "/src/api/bar/get_bar_orders.php",
+            "/v1/kitchen/orders",
             Value::Null,
             None,
         ))
@@ -172,7 +172,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(5, Role::Bar),
             "POST",
-            "/src/api/bar/update_item_status.php",
+            &format!("/v1/kitchen/items/{kitchen_item}/status"),
             json!({"detail_id": kitchen_item, "new_status": "LISTO"}),
             None,
         ))
@@ -183,7 +183,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(4, Role::Kitchen),
             "POST",
-            "/src/api/kitchen/update_item_status.php",
+            &format!("/v1/kitchen/items/{kitchen_item}/status"),
             json!({"detail_id": kitchen_item, "new_status": "EN_PREPARACION"}),
             None,
         ))
@@ -216,7 +216,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(5, Role::Bar),
             "POST",
-            "/src/api/bar/update_item_status.php",
+            &format!("/v1/kitchen/items/{bar_item}/status"),
             json!({"detail_id": bar_item, "new_status": "TERMINADO"}),
             None,
         ))
@@ -229,7 +229,7 @@ async fn station_flow_area_rls_transitions_and_history() {
         .handle(req(
             who(4, Role::Kitchen),
             "GET",
-            &format!("/src/api/kitchen/get_kitchen_history.php?date={today}"),
+            &format!("/v1/kitchen/history?date={today}"),
             Value::Null,
             None,
         ))

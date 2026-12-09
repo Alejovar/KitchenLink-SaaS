@@ -20,8 +20,8 @@ export class ProductsCanceler {
 
         // Endpoints de la API
         this.api = {
-            GET_PRODUCTS: '/src/api/orders/advanced_options/get_cancel_data.php',
-            EXECUTE_CANCEL: '/src/api/orders/advanced_options/execute_cancel.php'
+            GET_PRODUCTS: '/v1/orders/cancel-data',
+            EXECUTE_CANCEL: '/v1/orders/cancel-items'
         };
 
         // Enlaces (binds)

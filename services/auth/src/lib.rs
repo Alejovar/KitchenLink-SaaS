@@ -12,7 +12,7 @@
 //! trigger Pre Token Generation (solo tras validar la contraseña: nadie puede "tumbar" la
 //! sesión de otro con una contraseña incorrecta).
 //!
-//! Cambios respecto a `login_handler.php` (ver cambios-de-contrato.md):
+//! Cambios respecto a el inicio de sesión anterior (ver cambios-de-contrato.md):
 //! - Mensaje genérico "Usuario o contraseña incorrectos." (antes revelaba si el usuario existía).
 //! - Bloqueo por intentos por (tenant, usuario) e IP, no por cookie de dispositivo (que el
 //!   atacante podía borrar).
@@ -67,35 +67,11 @@ pub fn router(state: AppState) -> Router<AppState> {
         .post("/v1/auth/logout", opts(), logout)
         .get("/v1/auth/me", opts(), me)
         .post("/v1/auth/face-login", opts().public(), face::face_login)
-        // Administración de usuarios (gerente); alias de manager/users/*.php
-        .get(
-            "/v1/auth/users",
-            opts()
-                .alias("/src/api/manager/users/get_all_users.php")
-                .legacy_errors_200(),
-            users::list,
-        )
-        .get(
-            "/v1/auth/roles",
-            opts()
-                .alias("/src/api/manager/users/get_roles.php")
-                .legacy_errors_200(),
-            users::roles,
-        )
-        .post(
-            "/v1/auth/users",
-            opts()
-                .alias("/src/api/manager/users/save_user.php")
-                .legacy_errors_200(),
-            users::save,
-        )
-        .post(
-            "/v1/auth/users/status",
-            opts()
-                .alias("/src/api/manager/users/toggle_user_status.php")
-                .legacy_errors_200(),
-            users::toggle_status,
-        )
+        // Administración de usuarios (gerente); rutas canónicas de usuarios
+        .get("/v1/auth/users", opts(), users::list)
+        .get("/v1/auth/roles", opts(), users::roles)
+        .post("/v1/auth/users", opts(), users::save)
+        .post("/v1/auth/users/status", opts(), users::toggle_status)
         .post("/v1/auth/users/pin", opts(), users::set_pin)
         .get("/v1/auth/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
@@ -483,7 +459,7 @@ pub async fn logout(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .await?;
     kl_db::commit(tx).await?;
     Ok(Reply::ok(
-        json!({"message": "Sesión cerrada.", "redirect": "/index.php?status=logout"}),
+        json!({"message": "Sesión cerrada.", "redirect": "/?status=logout"}),
     ))
 }
 

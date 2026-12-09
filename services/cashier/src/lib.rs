@@ -28,78 +28,28 @@ pub struct AppState {
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("cashier", state)
-        .get(
-            "/v1/cashier/accounts",
-            opts().alias("/src/api/cashier/get_open_accounts.php"),
-            open_accounts,
-        )
-        .get(
-            "/v1/cashier/accounts/{order_id}",
-            opts().alias("/src/api/cashier/get_account_details.php"),
-            account_details,
-        )
+        .get("/v1/cashier/accounts", opts(), open_accounts)
+        .get("/v1/cashier/accounts/{order_id}", opts(), account_details)
         .get(
             "/v1/cashier/accounts/{order_id}/ticket",
-            opts().alias("/src/api/cashier/get_ticket_data.php"),
+            opts(),
             ticket_data,
         )
-        .post(
-            "/v1/cashier/prebill",
-            opts().alias("/src/api/cashier/set_prebill_requested.php"),
-            prebill_request,
-        )
-        .post(
-            "/v1/cashier/prebill/cancel",
-            opts().alias("/src/api/cashier/cancel_prebill.php"),
-            prebill_cancel,
-        )
-        .post(
-            "/v1/cashier/pay",
-            opts().alias("/src/api/cashier/process_payment.php"),
-            process_payment,
-        )
-        .get(
-            "/v1/cashier/sales/{sale_id}",
-            opts().alias("/src/api/cashier/get_sale_details.php"),
-            sale_details,
-        )
-        .get(
-            "/v1/cashier/shift",
-            opts().alias("/src/api/cashier/history_reports/get_shift_status.php"),
-            shift_status,
-        )
-        .post(
-            "/v1/cashier/shift/open",
-            opts().alias("/src/api/cashier/history_reports/open_shift.php"),
-            open_shift,
-        )
-        .post(
-            "/v1/cashier/shift/close",
-            opts().alias("/src/api/cashier/history_reports/close_shift.php"),
-            close_shift,
-        )
-        .get(
-            "/v1/cashier/shift/report",
-            opts().alias("/src/api/cashier/history_reports/get_current_shift_report.php"),
-            current_shift_report,
-        )
-        .get(
-            "/v1/cashier/servers",
-            opts()
-                .alias("/src/api/cashier/history_reports/get_servers_list.php")
-                .alias("/src/api/manager/get_active_servers.php"),
-            servers_list,
-        )
+        .post("/v1/cashier/prebill", opts(), prebill_request)
+        .post("/v1/cashier/prebill/cancel", opts(), prebill_cancel)
+        .post("/v1/cashier/pay", opts(), process_payment)
+        .get("/v1/cashier/sales/{sale_id}", opts(), sale_details)
+        .get("/v1/cashier/shift", opts(), shift_status)
+        .post("/v1/cashier/shift/open", opts(), open_shift)
+        .post("/v1/cashier/shift/close", opts(), close_shift)
+        .get("/v1/cashier/shift/report", opts(), current_shift_report)
+        .get("/v1/cashier/servers", opts(), servers_list)
         .get(
             "/v1/cashier/servers/{server_id}/report",
-            opts().alias("/src/api/cashier/history_reports/get_server_report.php"),
+            opts(),
             server_report,
         )
-        .get(
-            "/v1/cashier/tickets",
-            opts().alias("/src/api/cashier/history_reports/search_tickets.php"),
-            search_tickets,
-        )
+        .get("/v1/cashier/tickets", opts(), search_tickets)
         .get("/v1/cashier/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
         })
@@ -354,7 +304,6 @@ pub async fn process_payment(s: Arc<AppState>, r: Req) -> Result<Reply> {
     }
     let idem_key = match r.idempotency_key() {
         Some(k) => Some(k.to_string()),
-        None if r.via_legacy_alias => None,
         None => return Err(AppError::bad_request("Falta el header Idempotency-Key.")),
     };
 

@@ -1,6 +1,6 @@
 //! Servicio `orders`: operación del mesero.
 //!
-//! Rutas `/v1/orders/...` y alias legados `/src/api/orders/...php` (strangler).
+//! Rutas `/v1/orders/...`.
 //! Reglas preservadas del PHP + correcciones documentadas en docs/architecture/cambios-de-contrato.md.
 
 pub mod advanced;
@@ -43,140 +43,86 @@ impl AppState {
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("orders", state)
         // ── Mesas ──
-        .get(
-            "/v1/orders/tables",
-            opts().alias("/src/api/orders/get_tables.php"),
-            tables::list,
-        )
-        .post(
-            "/v1/orders/tables",
-            opts().alias("/src/api/orders/create_table.php"),
-            tables::create,
-        )
+        .get("/v1/orders/tables", opts(), tables::list)
+        .post("/v1/orders/tables", opts(), tables::create)
         .post(
             "/v1/orders/tables/{table_number}/lock",
-            opts().alias("/src/api/orders/lock_table.php"),
+            opts(),
             tables::lock,
         )
         .post(
             "/v1/orders/tables/{table_number}/renew-lock",
-            opts().alias("/src/api/orders/renew_lock.php"),
+            opts(),
             tables::renew,
         )
         .post(
             "/v1/orders/tables/{table_number}/unlock",
-            opts().alias("/src/api/orders/unlock_table.php"),
+            opts(),
             tables::unlock,
         )
         // ── Menú (TPV) ──
         .get("/v1/orders/menu/categories", opts(), menu::categories)
         .get(
             "/v1/orders/menu/categories/{category_id}/products",
-            opts().alias("/src/api/orders/tpv/get_products_by_category.php"),
+            opts(),
             menu::products_by_category,
         )
         .get(
             "/v1/orders/menu/modifier-groups/{group_id}",
-            opts().alias("/src/api/orders/tpv/get_product_modifiers.php"),
+            opts(),
             menu::modifiers,
         )
-        .get(
-            "/v1/orders/menu/search",
-            opts().alias("/src/api/orders/tpv/search_products.php"),
-            menu::search,
-        )
+        .get("/v1/orders/menu/search", opts(), menu::search)
         // ── Comanda ──
         .post("/v1/orders/holds", opts(), holds::sync)
-        .post(
-            "/v1/orders/send",
-            opts()
-                .alias("/src/api/orders/tpv/send_order.php")
-                .legacy_errors_200(),
-            send::send_order,
-        )
-        .get(
-            "/v1/orders/{order_id}",
-            opts().alias("/src/api/orders/tpv/get_current_order.php"),
-            current::get_current_order,
-        )
+        .post("/v1/orders/send", opts(), send::send_order)
+        .get("/v1/orders/{order_id}", opts(), current::get_current_order)
         .get(
             "/v1/orders/tables/{table_number}/active-order",
-            opts().alias("/src/api/orders/get_active_order_id.php"),
+            opts(),
             current::active_order_id,
         )
         // ── Órdenes pendientes del mesero ──
-        .get(
-            "/v1/orders/pending",
-            opts().alias("/src/api/orders/pending_orders/get_pending_orders.php"),
-            pending::list,
-        )
+        .get("/v1/orders/pending", opts(), pending::list)
         .get(
             "/v1/orders/pending/{order_id}/batches/{batch_id}",
-            opts().alias("/src/api/orders/pending_orders/get_order_details.php"),
+            opts(),
             pending::details,
         )
         .post(
             "/v1/orders/pending/complete",
-            opts().alias("/src/api/orders/pending_orders/mark_as_completed.php"),
+            opts(),
             pending::mark_completed,
         )
         // ── Perfil del mesero ──
-        .get(
-            "/v1/orders/profile",
-            opts().alias("/src/api/orders/get_server_profile.php"),
-            profile::server_profile,
-        )
+        .get("/v1/orders/profile", opts(), profile::server_profile)
         // ── Opciones avanzadas ──
         .post(
             "/v1/orders/manager-verify",
-            opts().alias("/src/api/orders/auth/verify_manager.php"),
+            opts(),
             advanced::verify_manager,
         )
-        .get(
-            "/v1/orders/servers",
-            opts().alias("/src/api/orders/advanced_options/get_server_list.php"),
-            advanced::server_list,
-        )
+        .get("/v1/orders/servers", opts(), advanced::server_list)
         .post(
             "/v1/orders/tables/guest-count",
-            opts().alias("/src/api/orders/advanced_options/change_guest_count.php"),
+            opts(),
             advanced::change_guest_count,
         )
         .post(
             "/v1/orders/tables/change-server",
-            opts().alias("/src/api/orders/advanced_options/change_server.php"),
+            opts(),
             advanced::change_server,
         )
         .post(
             "/v1/orders/tables/change-number",
-            opts().alias("/src/api/orders/advanced_options/change_table.php"),
+            opts(),
             advanced::change_table,
         )
-        .get(
-            "/v1/orders/cancel-data",
-            opts().alias("/src/api/orders/advanced_options/get_cancel_data.php"),
-            advanced::cancel_data,
-        )
-        .post(
-            "/v1/orders/cancel-items",
-            opts().alias("/src/api/orders/advanced_options/execute_cancel.php"),
-            advanced::execute_cancel,
-        )
-        .get(
-            "/v1/orders/move-data",
-            opts().alias("/src/api/orders/advanced_options/get_move_data.php"),
-            advanced::move_data,
-        )
-        .post(
-            "/v1/orders/move-items",
-            opts().alias("/src/api/orders/advanced_options/execute_move.php"),
-            advanced::execute_move,
-        )
-        .get(
-            "/v1/orders/notifications",
-            opts().alias("/src/php/ajax_check_notifications.php"),
-            notifications::check,
-        )
+        .get("/v1/orders/cancel-data", opts(), advanced::cancel_data)
+        .post("/v1/orders/cancel-items", opts(), advanced::execute_cancel)
+        .get("/v1/orders/move-data", opts(), advanced::move_data)
+        .post("/v1/orders/move-items", opts(), advanced::execute_move)
+        .get("/v1/orders/notifications", opts(), notifications::check)
         .get("/v1/orders/health", opts().public(), |_, _| async {
             Ok(kl_http::Reply::message("ok"))
         })

@@ -9,16 +9,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. VERIFICACIÓN DE TURNO (SOLO PARA MESEROS)
     if (typeof window.isManagerMode === 'undefined' || !window.isManagerMode) {
         try {
-            const response = await fetch('/src/api/cashier/history_reports/get_shift_status.php');
+            const response = await fetch('/v1/cashier/shift');
             const data = await response.json();
 
+            if (!response.ok) throw new Error(data.message || 'No se pudo verificar el turno.');
             if (!data.success || data.status === 'CLOSED') {
                 window.appAlert("El turno de caja ha sido cerrado. La sesión se cerrará.");
                 window.KL.ready.then(KL => KL.auth.logout());
                 return; 
             }
         } catch (error) {
-            document.body.innerHTML = "<h1>Error fatal al verificar el estado del turno.</h1>";
+            document.body.innerHTML = `<h1>${esc(error.message)}</h1>`;
             return; 
         }
     }
@@ -43,10 +44,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     let selectedTable = null;
 
     const API_ROUTES = {
-        GET_TABLES: '/src/api/orders/get_tables.php',
-        CREATE_TABLE: '/src/api/orders/create_table.php',
-        GET_SERVERS: '/src/api/manager/get_active_servers.php',
-        LOCK_TABLE: '/src/api/orders/lock_table.php' // 🔒 Ruta del semáforo
+        GET_TABLES: '/v1/orders/tables',
+        CREATE_TABLE: '/v1/orders/tables',
+        GET_SERVERS: '/v1/cashier/servers',
+        LOCK_TABLE: '/v1/orders/tables/{table_number}/lock' // 🔒 Ruta del semáforo
     };
 
     // --- FUNCIONES ---
@@ -107,7 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             const response = await fetch(API_ROUTES.GET_TABLES);
-            if (!response.ok) throw new Error('Error de red al cargar mesas.');
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || 'Error de red al cargar mesas.');
             const data = await response.json();
             
             tableGridContainer.innerHTML = '';
@@ -157,7 +158,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             updateControlButtons();
         } catch (error) {
             console.error('Error al cargar mesas:', error);
-            tableGridContainer.innerHTML = `<p class="error-msg">Error de conexión.</p>`;
+            tableGridContainer.innerHTML = `<p class="error-msg">${esc(error.message)}</p>`;
         }
     }
     
@@ -250,7 +251,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         try {
             // 1. Intentamos bloquear la mesa
-            const response = await fetch(API_ROUTES.LOCK_TABLE, {
+            const response = await fetch(API_ROUTES.LOCK_TABLE.replace('{table_number}', encodeURIComponent(tableNumber)), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ table_number: tableNumber })
@@ -259,7 +260,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (result.success) {
                 // 2. ÉXITO: Entramos
-                window.location.href = `order_interface.php?table=${encodeURIComponent(tableNumber)}`;
+                window.location.href = `/app/order_interface?table=${encodeURIComponent(tableNumber)}`;
             } else {
                 // 3. ERROR: Mesa ocupada
                 window.appAlert(result.message, "Acceso denegado");

@@ -17,7 +17,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:3000";
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     watch(page, user);
-    await page.goto(BASE + "/login.php");
+    await page.goto(BASE + "/login");
     await page.waitForTimeout(800);
     if (await page.locator("#btnSwitchToPassword").isVisible()) await page.click("#btnSwitchToPassword");
     await page.locator("#user").waitFor({ state: "visible" });
@@ -41,7 +41,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:3000";
   const sent = await waiter.evaluate(async (table) => {
     const headers = { "content-type": "application/json" };
     const r1 = await fetch("/v1/orders/tables", { method: "POST", headers, body: JSON.stringify({ table_number: table, client_count: 2 }) });
-    const r2 = await fetch("/src/api/orders/tpv/send_order.php", { method: "POST", headers,
+    const r2 = await fetch("/v1/orders/send", { method: "POST", headers,
       body: JSON.stringify({ table_number: table, times: [{ service_time: 1, items: [{ id: 116, quantity: 1, comment: "browser" }] }] }) });
     return { create: r1.status, send: r2.status, body: await r2.json() };
   }, table);

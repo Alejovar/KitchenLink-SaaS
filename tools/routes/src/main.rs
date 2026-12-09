@@ -2,7 +2,7 @@
 //!
 //! Construye cada router con estado inerte (BD perezosa, sin red) y emite:
 //! - `migrated_legacy_routes`: rutas protegidas (authorizer) → Lambda, incluidas las rutas `/v1`
-//!   exactas y los alias legados `ANY /src/api/...php` (el PHP aceptaba GET y POST).
+//!   exactas de cada servicio.
 //! - `extra_public_routes`: rutas sin authorizer (login, refresh, face-login, webhook, config).
 //!
 //! Así API Gateway y el código no pueden divergir (una prueba compara el archivo versionado).

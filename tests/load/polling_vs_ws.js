@@ -6,8 +6,8 @@ import { sleep } from 'k6';
 const base = (__ENV.BASE_URL || 'http://host.docker.internal:8081').replace(/\/$/, '');
 const station = __ENV.STATION || 'kitchen';
 const mode = __ENV.MODE || 'polling';
-const oldPath = station === 'bar' ? '/src/api/bar/get_bar_orders.php' :
-  station === 'cashier' ? '/src/api/cashier/get_open_accounts.php' : '/src/api/kitchen/get_kitchen_orders.php';
+const oldPath = station === 'bar' ? '/v1/kitchen/orders' :
+  station === 'cashier' ? '/v1/cashier/accounts' : '/v1/kitchen/orders';
 const newPath = station === 'bar' ? '/v1/kitchen/orders?area=BARRA' :
   station === 'cashier' ? '/v1/cashier/accounts' : '/v1/kitchen/orders';
 const requests = new Counter('comparison_requests');
@@ -37,19 +37,11 @@ function fetch(path, headers, variant) {
   bytes.add((r.body || '').length, { variant });
 }
 export function polling() {
-  // Contra el PHP: sesión por cookie. Contra Rust: ID_TOKEN en Authorization (mismos alias legados).
-  let headers = {};
-  if (__ENV.ID_TOKEN) {
-    headers = { Authorization: `Bearer ${__ENV.ID_TOKEN}` };
-  } else {
-    const user = station === 'bar' ? 'barra' : station === 'cashier' ? 'caja' : 'cocina';
-    const auth = http.post(`${base}/src/php/login_handler.php`, { user, password: __ENV.PASSWORD || 'test1234' });
-    if (auth.json('success') !== true) throw new Error(`Login PHP falló: ${auth.status}`);
-  }
+  const headers = { Authorization: `Bearer ${__ENV.ID_TOKEN || ''}` };
   // Ventana de 35 s: siete consultas de estación y cinco de notificaciones.
   for (let sec = 0; sec < 35; sec++) {
     if (sec % 5 === 0) fetch(oldPath, headers, 'polling');
-    if (sec % 7 === 0 && !__ENV.ID_TOKEN) fetch('/src/php/ajax_check_notifications.php', {}, 'polling');
+    if (sec % 7 === 0 && !__ENV.ID_TOKEN) fetch('/v1/orders/notifications', {}, 'polling');
     sleep(1);
   }
 }

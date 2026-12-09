@@ -1,5 +1,5 @@
 // Registro público (prueba gratis). Flujo: validar → POST /v1/tenants/signup → sondear
-// /v1/tenants/signup/status hasta ACTIVE → enlace a https://<slug>.<dominio>/login.php.
+// /v1/tenants/signup/status hasta ACTIVE → enlace a https://<slug>.<dominio>/login.
 const $ = (id) => document.getElementById(id);
 const RESERVED = new Set(['www', 'api', 'admin', 'platform', 'ws', 'app', 'static', 'docs', 'status', 'mail', 'auth']);
 
@@ -125,7 +125,7 @@ async function submit(ev) {
     f.hidden = true;
     $('progress').hidden = false;
     const ok = await waitReady(j.slug);
-    const url = `https://${j.slug}.${baseDomain()}/login.php`;
+    const url = `https://${j.slug}.${baseDomain()}/login`;
     $('progress').hidden = true;
     $('ready').hidden = false;
     $('readyUrl').textContent = `${j.slug}.${baseDomain()}`;

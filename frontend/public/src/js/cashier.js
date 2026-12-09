@@ -9,10 +9,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 1. VERIFICACIÓN DE TURNO
     // Primero, verificamos si el turno está abierto antes de cargar esta pantalla.
     try {
-        const response = await fetch('/src/api/cashier/history_reports/get_shift_status.php');
+        const response = await fetch('/v1/cashier/shift');
         
         if (!response.ok) {
-            throw new Error(`Error de red: ${response.status}`);
+            throw new Error((await response.clone().json().catch(() => null))?.message || `Error de red: ${response.status}`);
         }
 
         const data = await response.json();
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Bloqueamos la carga de esta página y redirigimos.
             window.appAlert("El turno está cerrado. Debes abrir un nuevo turno desde 'Historial y Reportes' para continuar.");
             // Redirigimos a la pantalla de administración
-            window.location.href = '/src/php/sales_history.php';
+            window.location.href = '/app/sales_history';
             return; // Detenemos la ejecución de este script
         }
 
@@ -87,8 +87,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function fetchOpenAccounts() {
         try {
             // Nota: Esta API debe incluir 'pre_bill_status' de restaurant_tables en su respuesta
-            const response = await fetch('/src/api/cashier/get_open_accounts.php');
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const response = await fetch('/v1/cashier/accounts');
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `HTTP error! status: ${response.status}`);
             const result = await response.json();
             if (result.success) {
                 renderOpenAccounts(result.data);
@@ -105,8 +105,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         accountDetailsContent.innerHTML = '<p>Cargando detalles...</p>';
         discountAmount = 0;
         try {
-            const response = await fetch(`/src/api/cashier/get_account_details.php?order_id=${encodeURIComponent(orderId)}`);
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            const response = await fetch(`/v1/cashier/accounts/${encodeURIComponent(orderId)}?order_id=${encodeURIComponent(orderId)}`);
+            if (!response.ok) throw new Error((await response.clone().json().catch(() => null))?.message || `HTTP error! status: ${response.status}`);
             const result = await response.json();
             if (result.success) {
                 currentAccountDetails = result.data;
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
 
         try {
-            const response = await fetch('/src/api/cashier/process_payment.php', {
+            const response = await fetch('/v1/cashier/pay', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -446,7 +446,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
         try {
-            const response = await fetch('/src/api/cashier/cancel_prebill.php', {
+            const response = await fetch('/v1/cashier/prebill/cancel', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ order_id: orderId })
@@ -474,7 +474,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // 1. 💥 Notificar al servidor que el pre-ticket fue solicitado (Bloqueo de Mesero)
         try {
-            const response = await fetch('/src/api/cashier/set_prebill_requested.php', {
+            const response = await fetch('/v1/cashier/prebill', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ order_id: selectedOrderId })

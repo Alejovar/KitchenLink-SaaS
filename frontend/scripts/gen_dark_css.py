@@ -199,7 +199,7 @@ def convert(css, indent=""):
     return "\n".join(out)
 
 
-PAGES = ROOT.parent / "php"
+PAGES = ROOT.parents[1] / "app"
 INLINE = {  # valor en línea → token del tema (se aplica con !important: el estilo en línea gana si no)
     "background": {"#fff": "var(--kl-surface)", "#ffffff": "var(--kl-surface)", "white": "var(--kl-surface)",
                    "#fafafa": "var(--kl-surface-2)", "#f9fafb": "var(--kl-surface-2)", "#f8f9fa": "var(--kl-surface-2)",

@@ -2,7 +2,7 @@ import { config } from './config.js';
 import { getToken, expire } from './auth.js';
 import { allowed, enqueue, replay, notifyCount } from './outbox.js';
 const nativeFetch = window.__klNativeFetch || window.fetch.bind(window);
-const IDEMPOTENT = /\/(send_order|process_payment|open_shift|close_shift)\.php$|\/v1\/orders\/send$|\/v1\/cashier\//;
+const IDEMPOTENT = /^\/v1\/(orders\/send|cashier\/(pay|shift\/(open|close)))$/;
 const PAYMENT = /process_payment|\/v1\/cashier\/(payments|pay|process_payment)/;
 let installed = false;
 export function installApi() {
@@ -11,7 +11,7 @@ export function installApi() {
   window.fetch = async (input, init = {}) => {
     const original = input instanceof Request ? input.url : String(input);
     const url = new URL(original, location.href); // relativas se resuelven contra la página, como el navegador
-    if (url.origin !== location.origin || !/^\/(src\/api\/|v1\/|src\/php\/ajax_check_notifications\.php)/.test(url.pathname)) return nativeFetch(input, init);
+    if (url.origin !== location.origin || !url.pathname.startsWith('/v1/')) return nativeFetch(input, init);
     const c = await config();
     const base = (c.local_agent_url || c.api_base || location.origin).replace(/\/$/, '');
     const target = new URL(url.pathname + url.search, base);

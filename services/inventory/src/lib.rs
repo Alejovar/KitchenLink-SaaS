@@ -1,6 +1,6 @@
 //! Servicio `inventory`: menú, 85/86 y mermas (solo gerente).
 //!
-//! Alias legados: `manager/menu/*.php` y `manager/waste/waste_api.php` (multiplexado por
+//! Rutas de menú y mermas (multiplexado por
 //! `action`). Esos PHP respondían errores con HTTP 200 + `success:false`; el alias lo conserva.
 
 use kl_authz::Permission;
@@ -19,68 +19,28 @@ pub struct AppState {
 }
 
 pub fn router(state: AppState) -> Router<AppState> {
-    let l = || opts().legacy_errors_200();
+    let l = || opts();
     Router::new("inventory", state)
-        .get(
-            "/v1/inventory/categories",
-            l().alias("/src/api/manager/menu/get_categories.php"),
-            categories,
-        )
-        .post(
-            "/v1/inventory/categories",
-            l().alias("/src/api/manager/menu/save_category.php"),
-            save_category,
-        )
+        .get("/v1/inventory/categories", l(), categories)
+        .post("/v1/inventory/categories", l(), save_category)
         .get(
             "/v1/inventory/categories/{category_id}/products",
-            l().alias("/src/api/manager/menu/get_products_by_category.php"),
+            l(),
             products_by_category,
         )
-        .get(
-            "/v1/inventory/products",
-            l().alias("/src/api/manager/menu/get_all_products_flat.php"),
-            all_products,
-        )
-        .post(
-            "/v1/inventory/products",
-            l().alias("/src/api/manager/menu/save_product.php"),
-            save_product,
-        )
-        .post(
-            "/v1/inventory/products/status",
-            l().alias("/src/api/manager/menu/toggle_product_status.php"),
-            toggle_product,
-        )
-        .get(
-            "/v1/inventory/modifier-groups",
-            l().alias("/src/api/manager/menu/get_modifier_groups.php"),
-            modifier_groups,
-        )
-        .post(
-            "/v1/inventory/modifier-groups",
-            l().alias("/src/api/manager/menu/save_modifier_group.php"),
-            save_modifier_group,
-        )
+        .get("/v1/inventory/products", l(), all_products)
+        .post("/v1/inventory/products", l(), save_product)
+        .post("/v1/inventory/products/status", l(), toggle_product)
+        .get("/v1/inventory/modifier-groups", l(), modifier_groups)
+        .post("/v1/inventory/modifier-groups", l(), save_modifier_group)
         .get(
             "/v1/inventory/modifier-groups/{group_id}/modifiers",
-            l().alias("/src/api/manager/menu/get_modifiers_by_group.php"),
+            l(),
             modifiers_by_group,
         )
-        .post(
-            "/v1/inventory/modifiers",
-            l().alias("/src/api/manager/menu/save_modifier.php"),
-            save_modifier,
-        )
-        .post(
-            "/v1/inventory/modifiers/status",
-            l().alias("/src/api/manager/menu/toggle_modifier_status.php"),
-            toggle_modifier,
-        )
-        .post(
-            "/v1/inventory/waste",
-            l().alias("/src/api/manager/waste/waste_api.php"),
-            waste_api,
-        )
+        .post("/v1/inventory/modifiers", l(), save_modifier)
+        .post("/v1/inventory/modifiers/status", l(), toggle_modifier)
+        .post("/v1/inventory/waste", l(), waste_api)
         .get("/v1/inventory/waste/open-orders", l(), |s, r| {
             waste_dispatch(s, r, "get_open_orders".to_string())
         })
@@ -396,7 +356,7 @@ pub const WASTE_REASONS: [&str; 5] = [
     "other",
 ];
 
-/// `waste_api.php` multiplexado por `action`.
+/// La ruta de mermas multiplexado por `action`.
 pub async fn waste_api(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let action = r.str("action").unwrap_or_default();
     waste_dispatch(s, r, action).await

@@ -9,10 +9,10 @@ try {
   else if (kind === 'server') data = JSON.parse(localStorage.getItem('currentServerReportData') || 'null');
   else {
     const key = kind === 'final' ? 'sale_id' : 'order_id';
-    const endpoint = kind === 'final' ? 'get_sale_details.php' : 'get_ticket_data.php';
+    const endpoint = kind === 'final' ? `/v1/cashier/sales/${encodeURIComponent(params.get('sale_id'))}` : `/v1/cashier/accounts/${encodeURIComponent(params.get('order_id'))}/ticket`;
     const id = params.get(key);
     if (!id) throw new Error('Falta el folio');
-    const response = await fetch(`/src/api/cashier/${endpoint}?${key}=${encodeURIComponent(id)}`);
+    const response = await fetch(`${endpoint}?${key}=${encodeURIComponent(id)}`);
     data = await response.json();
   }
   if (!data || data.success === false) throw new Error(data?.message || 'No hay datos del ticket');

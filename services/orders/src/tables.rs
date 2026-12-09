@@ -1,6 +1,6 @@
 //! Mesas activas (`restaurant_tables`) y bloqueo de concurrencia por mesa.
 //!
-//! El bloqueo del PHP (`lock_table.php`) leía y luego escribía: dos usuarios podían entrar a la
+//! El bloqueo del PHP leía y luego escribía: dos usuarios podían entrar a la
 //! vez. Aquí se adquiere con UNA actualización condicional (ADR-0008):
 //! `UPDATE ... WHERE (locked_by IS NULL OR locked_by = yo OR lease vencido)`.
 //! Se conservan las columnas `locked_by/locked_at` para que el PHP vea el mismo bloqueo.

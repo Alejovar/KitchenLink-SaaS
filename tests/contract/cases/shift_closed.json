@@ -5,7 +5,7 @@
     "fixture": "shift-closed",
     "role": "manager",
     "method": "POST",
-    "path": "/src/api/orders/tpv/send_order.php",
+    "path": "/v1/orders/send",
     "target_path": "/v1/orders/send",
     "query": {},
     "body": {"table_number": 10, "times": [{"service_time": 1, "items": [{"id": 116, "quantity": 1}]}]},

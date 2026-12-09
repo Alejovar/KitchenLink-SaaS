@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/src/css/modal_advanced_options.css?v=20261208c">
     <link rel="stylesheet" href="/src/css/server_profile_modal.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha384-5e2ESR8Ycmos6g3gAKr1Jvwye8sW4U1u/cAKulfVJnkakCcMqhOudbtPnvJ+nbv7" crossorigin="anonymous">
-<link rel="stylesheet" href="/src/css/dark/orders.css?v=20261208g"><link rel="stylesheet" href="/src/css/dark/modal_advanced_options.css?v=20261208g"><link rel="stylesheet" href="/src/css/dark/server_profile_modal.css?v=20261208g"><link rel="stylesheet" href="/src/css/dark/_inline.css?v=20261208g"><link rel="stylesheet" href="/src/css/kl-ui.css?v=20261208g"><script src="/src/js/kl/theme.js?v=20261208g"></script>
+<link rel="stylesheet" href="/src/css/dark/orders.css?v=20261208h"><link rel="stylesheet" href="/src/css/dark/modal_advanced_options.css?v=20261208h"><link rel="stylesheet" href="/src/css/dark/server_profile_modal.css?v=20261208h"><link rel="stylesheet" href="/src/css/dark/_inline.css?v=20261208h"><link rel="stylesheet" href="/src/css/kl-ui.css?v=20261208h"><script src="/src/js/kl/theme.js?v=20261208h"></script>
 <link rel="manifest" href="/manifest.webmanifest"></head>
 <body>
 
@@ -19,7 +19,7 @@
             <h2>Restaurante</h2>
             <ul>
                 <li><a href="#" class="active"><i class="fas fa-utensils"></i> Mesas</a></li>
-                <li><a href="/src/php/pending_orders.php"><i class="fas fa-bell"></i> Órdenes Pendientes</a></li>
+                <li><a href="/app/pending_orders"><i class="fas fa-bell"></i> Órdenes Pendientes</a></li>
             </ul>
         </div>
         
@@ -33,7 +33,7 @@
                 </div>
             </div>
             
-            <a href="/src/php/logout.php" class="logout-btn" title="Cerrar Sesión">
+            <a href="/logout" class="logout-btn" title="Cerrar Sesión">
                 <i class="fas fa-sign-out-alt"></i>
             </a>
         </div>
@@ -96,8 +96,8 @@
     </div>
 </div>
 
-<!-- /src/components/server_profile_modal.php -->
-<!-- Modal flotante de perfil del mesero. Se activa desde .user-details en orders.php -->
+
+<!-- Modal flotante de perfil del mesero. Se activa desde .user-details en la página de órdenes -->
 
 <div id="serverProfileModal" class="sp-overlay" role="dialog" aria-modal="true" aria-labelledby="sp-title">
     <div class="sp-card">
@@ -388,5 +388,5 @@
 <script src="/src/js/kl/bootstrap.js"></script><script src="/src/js/session_interceptor.js"></script>
 <script type="module" src="/src/js/orders.js"></script>
 <script type="module" src="/src/js/notifications.js"></script>
-<script src="/src/js/kl/page.js?v=20261208g"></script></body>
+<script src="/src/js/kl/page.js?v=20261208h"></script></body>
 </html>

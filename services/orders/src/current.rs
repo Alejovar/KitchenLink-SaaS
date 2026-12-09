@@ -1,4 +1,4 @@
-//! Orden actual de una mesa (`get_current_order.php`, `get_active_order_id.php`).
+//! Orden actual de una mesa.
 
 use crate::AppState;
 use kl_authz::Permission;

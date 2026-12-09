@@ -2,7 +2,7 @@
 //!
 //! El navegador entra por `https://{slug}.{dominio}`; CloudFront sirve los estáticos y
 //! `/config.json` llega aquí. Se resuelve el tenant en el directorio (DynamoDB) y se devuelve su
-//! célula. El API REST es del mismo origen (CloudFront enruta `/v1/*` y `/src/api/*`, sin CORS);
+//! célula. El API REST es del mismo origen (CloudFront enruta `/v1/*`, sin CORS);
 //! el WebSocket va a `ws-{cell}.{dominio}`. Hoy la distribución apunta a UNA célula; con varias
 //! células, la selección de origen por tenant en CloudFront queda pendiente (runbook de células).
 
@@ -66,16 +66,13 @@ pub async fn config(s: Arc<AppState>, r: Req) -> Result<Reply> {
         200,
         json!({
             "tenant_slug": e.slug,
-            // Mismo origen: CloudFront enruta /v1/* y /src/api/* al API de la celda (sin CORS).
+            // Mismo origen: CloudFront enruta /v1/* al API de la celda (sin CORS).
             "api_base": "",
             "ws_url": format!("wss://ws-{}.{}", e.cell, s.domain),
             "cell": e.cell,
             "env": s.env,
             "status": e.status,
             "operational": e.is_operational(),
-            // Strangler: solo el tenant piloto convive con el PHP (cookie para legacy-bridge).
-            "legacy_bridge": std::env::var("KL_LEGACY_BRIDGE_TENANT")
-                .is_ok_and(|t| t == e.tenant_id.to_string()),
         }),
     )
     .header("cache-control", "public, max-age=60"))

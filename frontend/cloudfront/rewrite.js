@@ -1,9 +1,11 @@
 // CloudFront Function (viewer-request, cloudfront-js-2.0) del origen estático.
 // - Dominio raíz (dos etiquetas, p. ej. kitchenlink.site): `/` sirve la landing pública.
 // - `www.<dominio>` redirige 301 al dominio raíz conservando ruta y query.
-// - Las páginas legadas `.php` se sirven desde su `.html` convertido.
+// - Rutas limpias (ADR-0026): `/login`, `/dashboard` y `/app/<pantalla>` sirven su `.html`.
+// - Las direcciones viejas (`/login.php`, `/src/php/<pantalla>.php|.html`, `/index.php`) redirigen 301
+//   a la ruta limpia conservando la query (favoritos, PWA instaladas y sesiones guardadas).
 // - Los directorios sirven su index.html (`/admin/` → `/admin/index.html`); `/admin` redirige a `/admin/`.
-// `/src/api/*`, `/v1/*` y `/config.json` no pasan por aquí: tienen su propio comportamiento hacia el API.
+// `/v1/*` y `/config.json` no pasan por aquí: tienen su propio comportamiento hacia el API.
 function qs(q) {
   var parts = [];
   for (var k in q) {
@@ -25,7 +27,6 @@ function handler(event) {
       headers: { location: { value: 'https://' + host.slice(4) + uri + qs(request.querystring) } },
     };
   }
-  if (uri.indexOf('/src/api/') === 0) return request;
   var apex = host.split('.').length === 2;
   if (apex && uri === '/') {
     request.uri = '/landing/index.html';
@@ -34,8 +35,17 @@ function handler(event) {
   if (uri === '/admin' || uri === '/registro' || uri === '/equipo') {
     return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: uri + '/' } } };
   }
+  var legacy = null;
+  if (uri === '/index.php' || uri === '/index.html') legacy = '/';
+  else if (/^\/(login|dashboard)\.(php|html)$/.test(uri)) legacy = uri.replace(/\.(php|html)$/, '');
+  else if (uri === '/src/php/logout.php') legacy = '/login';
+  else if (/^\/src\/php\/[a-z_]+\.(php|html)$/.test(uri)) legacy = uri.replace(/^\/src\/php\//, '/app/').replace(/\.(php|html)$/, '');
+  else if (/^\/app\/[a-z_]+\.html$/.test(uri)) legacy = uri.replace(/\.html$/, '');
+  if (legacy) {
+    return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: legacy + qs(request.querystring) } } };
+  }
   if (uri.charAt(uri.length - 1) === '/') request.uri = uri + 'index.html';
-  else if (/^\/(index|login|dashboard)\.php$/.test(uri)) request.uri = uri.replace(/\.php$/, '.html');
-  else if (/^\/src\/php\/[a-z_]+\.php$/.test(uri)) request.uri = uri.replace(/\.php$/, '.html');
+  else if (uri === '/login' || uri === '/dashboard' || uri === '/logout') request.uri = (uri === '/logout' ? '/login' : uri) + '.html';
+  else if (/^\/app\/[a-z_]+$/.test(uri)) request.uri = uri + '.html';
   return request;
 }

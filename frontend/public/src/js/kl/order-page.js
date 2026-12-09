@@ -1,6 +1,6 @@
 window.KL.ready.then(async KL => {
   const number = Number(new URLSearchParams(location.search).get('table'));
-  if (!Number.isInteger(number) || number < 1) { location.replace('/src/php/orders.php'); return; }
+  if (!Number.isInteger(number) || number < 1) { location.replace('/app/orders'); return; }
   document.querySelectorAll('[data-table-number]').forEach(el => el.textContent = number);
   document.title = `Ordenando Mesa #${number} | KitchenLink`;
   const target = document.getElementById('categoryList');

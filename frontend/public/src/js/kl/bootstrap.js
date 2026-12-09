@@ -20,7 +20,7 @@
   // interceptor real (api.js) esté instalado, para que lleven el JWT.
   const nativeFetch = window.fetch.bind(window);
   window.__klNativeFetch = nativeFetch; // api.js lo usa para no llamarse a sí mismo
-  const API_PATH = /^\/(src\/api\/|v1\/|src\/php\/ajax_check_notifications\.php)/;
+  const API_PATH = /^\/v1\//;
   const provisional = function (input, init) {
     const url = new URL(input instanceof Request ? input.url : String(input), location.href);
     if (url.origin !== location.origin || !API_PATH.test(url.pathname)) return nativeFetch(input, init);

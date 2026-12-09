@@ -1,4 +1,4 @@
-//! Administración de usuarios del restaurante (gerente). Alias `manager/users/*.php`.
+//! Administración de usuarios del restaurante (gerente)..
 //!
 //! En AWS cada usuario existe también en Cognito (`{slug}#{usuario}`) con sus atributos de tenant
 //! y rol; aquí se mantienen sincronizados. En local solo se usa la tabla `users`.

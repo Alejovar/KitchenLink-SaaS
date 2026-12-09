@@ -2,7 +2,7 @@
 
 const esc = window.KL.esc;
 
-const API = '/src/api/manager/waste/waste_api.php';
+const API = '/v1/inventory/waste';
 
 let selectedOrderId = null;
 

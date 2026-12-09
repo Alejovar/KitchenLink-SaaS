@@ -16,7 +16,7 @@ async function operation(mode, run) {
     tx.oncomplete = () => db.close();
   });
 }
-export function allowed(url, method) { return method === 'POST' && (/\/send_order\.php$/.test(url) || /\/v1\/orders\/send$/.test(url) || /\/src\/api\/(kitchen|bar)\/update_item_status\.php$/.test(url)); }
+export function allowed(url, method) { return method === 'POST' && (/^\/v1\/orders\/send$/.test(url) || /^\/v1\/kitchen\/items\/[^/]+\/status$/.test(url)); }
 export async function count() { return operation('readonly', (store, done) => { const r = store.count(); r.onsuccess = () => done(r.result); }); }
 export async function notifyCount() { const n = await count(); document.querySelectorAll('[data-kl-pending]').forEach(el => el.textContent = String(n)); }
 export async function enqueue(request) {

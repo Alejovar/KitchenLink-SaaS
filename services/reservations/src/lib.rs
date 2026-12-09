@@ -23,76 +23,32 @@ pub struct AppState {
 
 pub fn router(state: AppState) -> Router<AppState> {
     Router::new("reservations", state)
-        .post(
-            "/v1/reservations",
-            opts().alias("/src/api/add_reservation.php"),
-            add_reservation,
-        )
-        .get(
-            "/v1/reservations",
-            opts().alias("/src/api/get_reservations.php"),
-            list_reservations,
-        )
-        .post(
-            "/v1/reservations/update",
-            opts().alias("/src/api/update_reservation.php"),
-            update_reservation,
-        )
-        .post(
-            "/v1/reservations/archive",
-            opts().alias("/src/api/archive_reservation.php"),
-            archive_reservation,
-        )
-        .get(
-            "/v1/reservations/{id}",
-            opts().alias("/src/api/get_reservation_details.php"),
-            reservation_details,
-        )
+        .post("/v1/reservations", opts(), add_reservation)
+        .get("/v1/reservations", opts(), list_reservations)
+        .post("/v1/reservations/update", opts(), update_reservation)
+        .post("/v1/reservations/archive", opts(), archive_reservation)
+        .get("/v1/reservations/{id}", opts(), reservation_details)
         .get(
             "/v1/reservations/tables/available",
-            opts().alias("/src/api/get_available_tables.php"),
+            opts(),
             available_tables,
         )
         .get(
             "/v1/reservations/tables/current-available",
-            opts().alias("/src/api/get_current_available_tables.php"),
+            opts(),
             current_available,
         )
-        .get(
-            "/v1/reservations/tables/status",
-            opts().alias("/src/api/get_table_status.php"),
-            table_status,
-        )
-        .post(
-            "/v1/reservations/tables/toggle",
-            opts().alias("/src/api/update_table_status.php"),
-            toggle_table,
-        )
-        .post(
-            "/v1/reservations/tables/cleanup",
-            opts().alias("/src/api/cleanup_tables.php"),
-            cleanup_tables,
-        )
-        .get(
-            "/v1/reservations/waitlist",
-            opts().alias("/src/api/get_waiting_list.php"),
-            waitlist,
-        )
-        .post(
-            "/v1/reservations/waitlist",
-            opts().alias("/src/api/add_to_waitlist.php"),
-            add_waitlist,
-        )
+        .get("/v1/reservations/tables/status", opts(), table_status)
+        .post("/v1/reservations/tables/toggle", opts(), toggle_table)
+        .post("/v1/reservations/tables/cleanup", opts(), cleanup_tables)
+        .get("/v1/reservations/waitlist", opts(), waitlist)
+        .post("/v1/reservations/waitlist", opts(), add_waitlist)
         .post(
             "/v1/reservations/waitlist/archive",
-            opts().alias("/src/api/archive_from_waitlist.php"),
+            opts(),
             archive_waitlist,
         )
-        .post(
-            "/v1/reservations/waitlist/seat",
-            opts().alias("/src/api/seat_client.php"),
-            seat_client,
-        )
+        .post("/v1/reservations/waitlist/seat", opts(), seat_client)
         .get("/v1/reservations/health", opts().public(), |_, _| async {
             Ok(Reply::message("ok"))
         })

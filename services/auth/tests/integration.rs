@@ -98,7 +98,7 @@ async fn login_single_session_logout_refresh() {
     assert_eq!(r1.status, 200, "{}", r1.body);
     let b1 = r1.json();
     assert_eq!(b1["user"]["role"], "cashier");
-    assert_eq!(b1["redirect"], "/src/php/cashier.php");
+    assert_eq!(b1["redirect"], "/app/cashier");
     let t1 = b1["id_token"].as_str().unwrap().to_string();
     assert!(allowed(&e, &t1).await);
 
@@ -371,7 +371,7 @@ async fn users_admin_create_deactivate_revokes_session() {
     let weak = e
         .auth
         .handle(admin(
-            "/src/api/manager/users/save_user.php",
+            "/v1/auth/users",
             json!({"name": "Temporal", "user": uname, "role_id": 6, "password": "123"}),
         ))
         .await;
@@ -379,7 +379,7 @@ async fn users_admin_create_deactivate_revokes_session() {
     let created = e
         .auth
         .handle(admin(
-            "/src/api/manager/users/save_user.php",
+            "/v1/auth/users",
             json!({"name": "Temporal", "user": uname, "role_id": 6, "password": "segura123"}),
         ))
         .await;
@@ -409,7 +409,7 @@ async fn users_admin_create_deactivate_revokes_session() {
     let off = e
         .auth
         .handle(admin(
-            "/src/api/manager/users/toggle_user_status.php",
+            "/v1/auth/users/status",
             json!({"id": id, "status": "INACTIVO"}),
         ))
         .await;
@@ -432,7 +432,7 @@ async fn users_admin_create_deactivate_revokes_session() {
         .auth
         .handle(HttpRequest {
             method: "GET".into(),
-            path: "/src/api/manager/users/get_all_users.php".into(),
+            path: "/v1/auth/users".into(),
             authorizer: mgr_ctx.clone(),
             ..Default::default()
         })

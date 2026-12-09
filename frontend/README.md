@@ -2,7 +2,7 @@
 
 ## Estructura y despliegue
 
-`public/` es el origen de S3/CloudFront. Conserva `src/js`, `src/css`, `src/images` y `src/face-models` del sistema PHP. Las páginas convertidas viven en `public/src/php/*.html`. `public/src/js/kl/` contiene configuración, sesión, cliente HTTP, WebSocket, outbox y tickets. `cloudfront/rewrite.js` es una CloudFront Function de **viewer-request**; transforma las rutas PHP de páginas a HTML y deja intacto `/src/api/*`. `_redirects.json` enumera los alias para la infraestructura. El origen API debe atender `/src/api/*` y `/v1/*`; el origen estático atiende el resto.
+`public/` es el origen de S3/CloudFront. Conserva `src/js`, `src/css`, `src/images` y `src/face-models`. Las pantallas del sistema viven en `public/app/*.html` y se sirven con rutas limpias (`/app/orders`, ADR-0026). `public/src/js/kl/` contiene configuración, sesión, cliente HTTP, WebSocket, outbox y tickets. `cloudfront/rewrite.js` es una CloudFront Function de **viewer-request**: sirve `/login`, `/dashboard` y `/app/<pantalla>` desde su `.html` y redirige 301 las direcciones viejas (`/login.php`, `/src/php/*.php`). El origen API atiende `/v1/*`; el origen estático atiende el resto.
 
 En el despliegue se genera `public/config.json` a partir de `config.json.example`, con `tenant_slug`, `api_base`, `ws_url`, `cell`, `env` y, si aplica, `local_agent_url`. No incluir secretos. Para desarrollo local:
 
@@ -14,13 +14,13 @@ npx serve public
 cd public && python3 -m http.server 8000
 ```
 
-Los servidores estáticos locales simples no ejecutan la CloudFront Function: visitar directamente las rutas `.html`. En producción, `/src/php/orders.php` y las demás rutas legadas se reescriben al HTML correspondiente. El JWT se guarda solo en memoria y `sessionStorage`; `api.js` agrega `Authorization: Bearer` e `Idempotency-Key` a los POST indicados en el contrato. El outbox guarda únicamente envío de órdenes y cambios de estado de cocina/barra. Los cobros requieren conexión, salvo cuando `local_agent_url` dirige las API al agente local. El indicador fijo muestra el estado WebSocket y los pendientes.
+Para servir en local con las rutas limpias usar `tools/devserver` (aplica el mismo mapeo que la CloudFront Function). El JWT se guarda solo en memoria y `sessionStorage`; `api.js` agrega `Authorization: Bearer` e `Idempotency-Key` a los POST indicados en el contrato. El outbox guarda únicamente envío de órdenes y cambios de estado de cocina/barra. Los cobros requieren conexión, salvo cuando `local_agent_url` dirige las API al agente local. El indicador de conexión vive en el sidebar.
 
 La PWA precarga HTML, CSS, JS e imágenes, y guarda los modelos faciales al primer uso. `config.json` siempre va a red; menú y catálogos GET admiten caché si falla la red. Auth, pagos y biometría no se cachean. La instalación requiere HTTPS o localhost.
 
 ## Páginas convertidas
 
-Raíz: `index.html`, `login.html`, `dashboard.html`. En `src/php/`: `orders`, `order_interface`, `kitchen_orders`, `bar_orders`, `cashier`, `pending_orders`, `reservations`, `waiting_list`, `manager_dashboard`, `manager_menu`, `manager_users`, `manager_reports`, `manager_waste`, `manager_checador`, `sales_history`, `kitchen_history`, `bar_history` (todas con extensión `.html`). `admin/index.html` es el panel de plataforma. Los modales PHP usados por mesas y gerente se incorporaron al HTML. La categoría del TPV ahora se carga desde `/v1/orders/menu/categories`.
+Raíz: `index.html` (bloqueo, `/`), `login.html` (`/login`), `dashboard.html` (`/dashboard`). En `app/`: `orders`, `order_interface`, `kitchen_orders`, `bar_orders`, `cashier`, `pending_orders`, `reservations`, `waiting_list`, `manager_dashboard`, `manager_menu`, `manager_users`, `manager_reports`, `manager_waste`, `manager_checador`, `sales_history`, `kitchen_history`, `bar_history` (archivos `.html`, URL sin extensión). `admin/index.html` es el panel de plataforma. La categoría del TPV se carga desde `/v1/orders/menu/categories`.
 
 ## Sitios de sondeo sustituidos
 

@@ -96,11 +96,11 @@ async fn reservations_and_waitlist_flow() {
     let body = format!(
         "table_ids%5B%5D=1&table_ids%5B%5D=2&customer_name=Mar%C3%ADa+Pe%C3%B1a&reservation_date={date}&reservation_time={time}&number_of_people=4&customer_phone=6641234567"
     );
-    let ok = call(&r, h(), "POST", "/src/api/add_reservation.php", form(&body)).await;
+    let ok = call(&r, h(), "POST", "/v1/reservations", form(&body)).await;
     assert_eq!(ok.status, 200, "{}", ok.body);
     let rid = ok.json()["id"].as_i64().unwrap();
     // Mismas mesas, mismo horario → conflicto.
-    let dup = call(&r, h(), "POST", "/src/api/add_reservation.php", form(&body)).await;
+    let dup = call(&r, h(), "POST", "/v1/reservations", form(&body)).await;
     assert_eq!(dup.json()["code"], "TABLE_RESERVED");
     // Mesa de otro tenant → rechazo.
     let foreign = call(
@@ -142,7 +142,7 @@ async fn reservations_and_waitlist_flow() {
         &r,
         h(),
         "GET",
-        &format!("/src/api/get_reservations.php?date={date}"),
+        &format!("/v1/reservations?date={date}"),
         None,
     )
     .await
@@ -172,14 +172,14 @@ async fn reservations_and_waitlist_flow() {
             &r,
             h(),
             "POST",
-            "/src/api/archive_reservation.php",
+            "/v1/reservations/archive",
             js(json!({"reservation_id": rid, "status": "completada"}))
         )
         .await
         .json()["success"],
         true
     );
-    let st = call(&r, h(), "GET", "/src/api/get_table_status.php", None)
+    let st = call(&r, h(), "GET", "/v1/reservations/tables/status", None)
         .await
         .json();
     assert_eq!(
@@ -196,7 +196,7 @@ async fn reservations_and_waitlist_flow() {
             &r,
             h(),
             "POST",
-            "/src/api/update_table_status.php",
+            "/v1/reservations/tables/toggle",
             js(json!({"table_id": id})),
         )
         .await;
@@ -207,12 +207,12 @@ async fn reservations_and_waitlist_flow() {
         &r,
         h(),
         "POST",
-        "/src/api/add_to_waitlist.php",
+        "/v1/reservations/waitlist",
         form("customer_name=Jos%C3%A9&number_of_people=2"),
     )
     .await;
     let wid = w.json()["id"].as_i64().unwrap();
-    let wl = call(&r, h(), "GET", "/src/api/get_waiting_list.php", None)
+    let wl = call(&r, h(), "GET", "/v1/reservations/waitlist", None)
         .await
         .json();
     assert!(wl.as_array().unwrap().iter().any(|c| c["id"] == wid));
@@ -220,7 +220,7 @@ async fn reservations_and_waitlist_flow() {
         &r,
         h(),
         "POST",
-        "/src/api/seat_client.php",
+        "/v1/reservations/waitlist/seat",
         js(json!({"client_id": wid, "table_ids": [3]})),
     )
     .await;
@@ -229,7 +229,7 @@ async fn reservations_and_waitlist_flow() {
         &r,
         h(),
         "POST",
-        "/src/api/seat_client.php",
+        "/v1/reservations/waitlist/seat",
         js(json!({"client_id": wid, "table_ids": [3]})),
     )
     .await;
@@ -238,7 +238,7 @@ async fn reservations_and_waitlist_flow() {
         &r,
         h(),
         "POST",
-        "/src/api/update_table_status.php",
+        "/v1/reservations/tables/toggle",
         js(json!({"table_id": 3})),
     )
     .await;

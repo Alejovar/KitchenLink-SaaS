@@ -20,8 +20,8 @@ export class ProductsMover {
 
         // Endpoints de la API
         this.api = {
-            GET_DATA: '/src/api/orders/advanced_options/get_move_data.php',
-            EXECUTE_MOVE: '/src/api/orders/advanced_options/execute_move.php'
+            GET_DATA: '/v1/orders/move-data',
+            EXECUTE_MOVE: '/v1/orders/move-items'
         };
         
         this._handleSubmitBound = this._handleSubmit.bind(this);

@@ -84,7 +84,7 @@ await step(`abrir mesa ${TABLE} y enviar comanda (idempotente)`, async () => {
 let detailId;
 await step("cocina recibe order.sent en tiempo real y ve el ítem", async () => {
   await kitchen.waitFor((e) => e.event === "order.sent" && e.data.table_number === TABLE);
-  const list = await api("/src/api/kitchen/get_kitchen_orders.php", { token: kitchenTok });
+  const list = await api("/v1/kitchen/orders", { token: kitchenTok });
   const items = list.json.production_items.filter((i) => i.table_number === TABLE);
   assert.equal(items.length, 1, "una sola línea pese al reintento");
   detailId = items[0].detail_id;
@@ -115,7 +115,7 @@ await step("sesión única: un nuevo login invalida el token anterior", async ()
 await step("config.json y frontend estático disponibles", async () => {
   const c = await api("/config.json");
   assert.equal(c.json.tenant_slug, "demo");
-  const page = await fetch(BASE + "/index.php");
+  const page = await fetch(BASE + "/");
   assert.equal(page.status, 200);
 });
 

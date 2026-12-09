@@ -46,17 +46,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Rutas API
     const API = {
-        GET_CATS: '/src/api/manager/menu/get_categories.php',
-        GET_PRODS: '/src/api/manager/menu/get_products_by_category.php',
-        SAVE_CAT: '/src/api/manager/menu/save_category.php',
-        SAVE_PROD: '/src/api/manager/menu/save_product.php',
-        TOGGLE_PROD: '/src/api/manager/menu/toggle_product_status.php',
-        GET_MODIFIERS: '/src/api/manager/menu/get_modifier_groups.php',
-        SAVE_MOD_GROUP: '/src/api/manager/menu/save_modifier_group.php',
-        GET_MODS_BY_GROUP: '/src/api/manager/menu/get_modifiers_by_group.php',
-        SAVE_MOD: '/src/api/manager/menu/save_modifier.php',
-        TOGGLE_MOD: '/src/api/manager/menu/toggle_modifier_status.php',
-        GET_ALL_PRODS_FLAT: '/src/api/manager/menu/get_all_products_flat.php' // Para el buscador global
+        GET_CATS: '/v1/inventory/categories',
+        GET_PRODS: '/v1/inventory/categories/{category_id}/products',
+        SAVE_CAT: '/v1/inventory/categories',
+        SAVE_PROD: '/v1/inventory/products',
+        TOGGLE_PROD: '/v1/inventory/products/status',
+        GET_MODIFIERS: '/v1/inventory/modifier-groups',
+        SAVE_MOD_GROUP: '/v1/inventory/modifier-groups',
+        GET_MODS_BY_GROUP: '/v1/inventory/modifier-groups/{group_id}/modifiers',
+        SAVE_MOD: '/v1/inventory/modifiers',
+        TOGGLE_MOD: '/v1/inventory/modifiers/status',
+        GET_ALL_PRODS_FLAT: '/v1/inventory/products' // Para el buscador global
     };
 
     // --- RELOJ ---
@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadProducts(categoryId) {
         productsGrid.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Cargando productos...</p></div>';
         try {
-            const res = await fetch(`${API.GET_PRODS}?category_id=${categoryId}`);
+            const res = await fetch(`${API.GET_PRODS.replace('{category_id}', encodeURIComponent(categoryId))}?category_id=${categoryId}`);
             const data = await res.json();
             if (data.success) {
                 allProductsCache = data.products; 
@@ -262,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadModOptions(groupId) {
         modOptionsList.innerHTML = '<p style="padding:20px;">Cargando opciones...</p>';
         try {
-            const res = await fetch(`${API.GET_MODS_BY_GROUP}?group_id=${groupId}`);
+            const res = await fetch(`${API.GET_MODS_BY_GROUP.replace('{group_id}', encodeURIComponent(groupId))}?group_id=${groupId}`);
             const data = await res.json();
             if(data.success && data.modifiers.length > 0) {
                 modOptionsList.innerHTML = '';

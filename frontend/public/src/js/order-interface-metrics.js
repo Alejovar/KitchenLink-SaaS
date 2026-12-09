@@ -16,21 +16,9 @@
             
             console.log(`[Métrica] Navegación: ${elapsedSeconds} segundos`);
 
-            let formData = new FormData();
-            formData.append('version', version);
-            formData.append('time', elapsedSeconds);
-
-            // Enviamos la data al archivo PHP para guardarlo (por si sigues recolectando métricas)
-            fetch('/test/save_metric.php', {
-                method: 'POST',
-                body: formData
-            }).then(() => {
-                window.location.href = targetUrl;
-            }).catch(() => {
-                window.location.href = targetUrl;
-            });
+            window.location.href = targetUrl;
         }
 
 document.getElementById('btn-back-tables').addEventListener('click', () =>
-    registerABClick('B', window.KL.user?.role === 'manager' ? '/src/php/manager_dashboard.php' : '/src/php/orders.php')
+    registerABClick('B', window.KL.user?.role === 'manager' ? '/app/manager_dashboard' : '/app/orders')
 );

@@ -37,7 +37,8 @@ locals {
   lambda_names = toset([
     "kl-authorizer", "kl-auth", "kl-auth-triggers", "kl-tenants", "kl-orders", "kl-kitchen", "kl-cashier",
     "kl-inventory", "kl-reservations", "kl-attendance", "kl-billing", "kl-realtime-ws",
-    "kl-realtime-fanout", "kl-outbox-sweeper", "kl-reports-api", "kl-reports-worker", "kl-directory"
+    "kl-realtime-fanout", "kl-outbox-sweeper", "kl-reports-api", "kl-reports-worker", "kl-directory",
+    "kl-stripe-egress"
   ])
   lambda_arns   = { for name in local.lambda_names : name => "arn:${data.aws_partition.current.partition}:lambda:${var.region}:${local.account}:function:${local.prefix}-${trimprefix(name, "kl-")}:live" }
   vpc_lambdas   = toset(["kl-auth", "kl-auth-triggers", "kl-tenants", "kl-orders", "kl-kitchen", "kl-cashier", "kl-inventory", "kl-reservations", "kl-attendance", "kl-billing", "kl-outbox-sweeper", "kl-reports-api", "kl-reports-worker"])
@@ -69,6 +70,7 @@ locals {
     KL_STRIPE_SECRET_ARN        = aws_secretsmanager_secret.stripe.arn
     KL_STRIPE_PRICES            = jsonencode(var.stripe_prices)
     KL_PUBLIC_BASE_URL          = var.domain == "" ? "" : "https://${var.domain}"
+    KL_STRIPE_EGRESS_FN         = "${local.prefix}-stripe-egress:live"
     KL_TENANT_PROVISION_SFN_ARN = module.cell.provision_arn
     KL_TENANT_OFFBOARD_SFN_ARN  = module.cell.offboard_arn
     RUST_LOG                    = "info"
@@ -93,17 +95,19 @@ locals {
     kl-inventory       = concat(local.db_policy, local.event_policy)
     kl-reservations    = concat(local.db_policy, local.event_policy)
     kl-attendance      = concat(local.db_policy, local.sessions_policy, local.directory_read, [{ Effect = "Allow", Action = ["kms:Decrypt", "kms:GenerateDataKey"], Resource = module.cell.biometric_kms_arn }, { Effect = "Allow", Action = "dynamodb:UpdateItem", Resource = module.cell.table_arns.usage }])
-    kl-billing         = concat(local.db_policy, local.directory_read, [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.stripe.arn }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"], Resource = module.cell.table_arns.idempotency }])
+    kl-billing         = concat(local.db_policy, local.directory_read, [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.stripe.arn }, { Effect = "Allow", Action = "lambda:InvokeFunction", Resource = "arn:${data.aws_partition.current.partition}:lambda:${var.region}:${local.account}:function:${local.prefix}-stripe-egress:live" }, { Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"], Resource = module.cell.table_arns.idempotency }])
     kl-realtime-ws     = concat(local.connections_policy, local.sessions_policy, local.ws_policy)
     kl-realtime-fanout = concat(local.connections_policy, local.ws_policy, local.sqs_fanout)
     kl-outbox-sweeper  = concat(local.db_policy, local.event_policy)
     kl-reports-api     = concat(local.db_policy, [{ Effect = "Allow", Action = "sqs:SendMessage", Resource = module.cell.reports_queue_arn }])
     kl-reports-worker  = concat(local.db_policy, local.sqs_reports, local.event_policy, [{ Effect = "Allow", Action = ["s3:PutObject", "s3:GetObject"], Resource = "${module.cell.bucket_arn}/*/reports/*" }, { Effect = "Allow", Action = ["kms:GenerateDataKey", "kms:Decrypt"], Resource = module.cell.data_kms_arn }])
     kl-directory       = local.directory_read
+    # Fuera de la VPC: única salida a api.stripe.com; solo lee el secreto de Stripe (ADR-0027).
+    kl-stripe-egress = [{ Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = aws_secretsmanager_secret.stripe.arn }]
   }
   functions = { for name in local.lambda_names : name => {
     memory_size          = contains(["kl-reports-worker", "kl-attendance"], name) ? 1024 : 512
-    timeout              = contains(["kl-reports-worker", "kl-tenants", "kl-outbox-sweeper"], name) ? 120 : 30
+    timeout              = contains(["kl-reports-worker", "kl-tenants", "kl-outbox-sweeper"], name) ? 120 : (name == "kl-stripe-egress" ? 15 : 30)
     environment          = local.common_env
     vpc_subnet_ids       = contains(local.vpc_lambdas, name) ? module.network.private_subnet_ids : []
     vpc_security_groups  = contains(local.vpc_lambdas, name) ? [aws_security_group.lambda.id] : []

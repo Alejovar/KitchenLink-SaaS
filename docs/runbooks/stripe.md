@@ -33,7 +33,8 @@ stripe_prices = { starter_monthly = "price_…", starter_annual = "price_…", p
 ```
 
 `terraform plan` / `apply` exporta `KL_STRIPE_PRICES` y `KL_PUBLIC_BASE_URL` a las Lambdas. `kl-billing`
-lee el secreto al arrancar: tras cambiar el secreto, publicar una versión nueva o esperar a que se recicle.
+y `kl-stripe-egress` leen el secreto al arrancar: tras cambiarlo, publicar una versión nueva de ambas o esperar a
+que se reciclen. Las llamadas a Stripe salen por `kl-stripe-egress` (fuera de la VPC, ADR-0027).
 
 ## 3. Prueba
 

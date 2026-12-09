@@ -62,6 +62,7 @@ aws-sdk-s3 = { version = "1", default-features = false, features = ["rt-tokio", 
 aws-sdk-cognitoidentityprovider = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
 aws-sdk-kms = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
 aws-sdk-sfn = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
+aws-sdk-lambda = { version = "1", default-features = false, features = ["rt-tokio", "default-https-client"] }
 
 # Auth
 jsonwebtoken = { version = "12", default-features = false, features = ["use_pem", "rust_crypto"] }

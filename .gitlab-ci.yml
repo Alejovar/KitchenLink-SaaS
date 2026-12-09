@@ -140,7 +140,7 @@ build_lambdas:
       cargo lambda build --release --arm64 --output-format zip
       -p kl-authorizer -p kl-auth -p kl-orders -p kl-kitchen -p kl-cashier -p kl-inventory
       -p kl-reservations -p kl-attendance -p kl-reports -p kl-tenants -p kl-billing
-      -p kl-directory -p kl-realtime
+      -p kl-directory -p kl-realtime -p kl-stripe-egress
     - test -f target/lambda/kl-auth/bootstrap.zip
     - test -f target/lambda/kl-outbox-sweeper/bootstrap.zip
   artifacts:

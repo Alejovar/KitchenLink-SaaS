@@ -41,7 +41,7 @@ variable "enable_rds_proxy" {
 }
 variable "interface_endpoints" {
   type    = set(string)
-  default = ["secretsmanager", "kms"]
+  default = ["secretsmanager", "kms", "lambda"]
 }
 variable "lambda_artifacts_dir" {
   type    = string

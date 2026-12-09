@@ -33,6 +33,15 @@ pub struct StripeConfig {
     /// Los precios son por sucursal (`quantity` = sucursales activas).
     pub prices: HashMap<String, String>,
     pub public_base_url: String,
+    /// Producción: `kl-stripe-egress` (fuera de la VPC) hace la llamada a Stripe. Sin esto
+    /// (desarrollo local) se llama a la API directamente con `api_key`.
+    pub egress: Option<(aws_sdk_lambda::Client, String)>,
+}
+
+impl StripeConfig {
+    pub fn configured(&self) -> bool {
+        self.egress.is_some() || !self.api_key.is_empty()
+    }
 }
 
 pub struct AppState {
@@ -359,38 +368,67 @@ pub async fn subscription(s: Arc<AppState>, r: Req) -> Result<Reply> {
     Ok(Reply::ok(json!({
         "subscription": sub, "plan": p.plan.as_str(), "limits": p.plan.limits(),
         "usage_this_month": sales, "branches": branches, "available": available,
-        "configured": !s.stripe.api_key.is_empty()
+        "configured": s.stripe.configured()
     })))
 }
 
-async fn stripe_post(s: &AppState, path: &str, form: &[(&str, String)]) -> Result<Value> {
-    if s.stripe.api_key.is_empty() {
-        return Err(AppError::new(
+async fn stripe_post(
+    s: &AppState,
+    op: kl_stripe_egress::Op,
+    form: &[(&str, String)],
+) -> Result<Value> {
+    let not_configured = || {
+        AppError::new(
             kl_core::ErrorKind::Internal,
             "NOT_CONFIGURED",
             "Stripe no configurado.",
-        ));
+        )
+    };
+    let req = kl_stripe_egress::Request {
+        op,
+        form: form
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.clone()))
+            .collect(),
+    };
+    let res = if let Some((lambda, function)) = &s.stripe.egress {
+        let out = lambda
+            .invoke()
+            .function_name(function)
+            .payload(aws_sdk_lambda::primitives::Blob::new(serde_json::to_vec(
+                &req,
+            )?))
+            .send()
+            .await
+            .map_err(|e| AppError::internal(format!("stripe-egress: {e}")))?;
+        if let Some(err) = out.function_error() {
+            return Err(AppError::internal(format!("stripe-egress: {err}")));
+        }
+        serde_json::from_slice::<kl_stripe_egress::Response>(
+            out.payload().map(|p| p.as_ref()).unwrap_or(b"{}"),
+        )
+        .map_err(|e| AppError::internal(format!("stripe-egress json: {e}")))?
+    } else if !s.stripe.api_key.is_empty() {
+        kl_stripe_egress::call(&s.http, &s.stripe.api_key, &req).await
+    } else {
+        return Err(not_configured());
+    };
+    match res.status {
+        200..=299 => Ok(res.body),
+        503 => Err(not_configured()),
+        504 => Err(AppError::new(
+            kl_core::ErrorKind::Internal,
+            "STRIPE_UNAVAILABLE",
+            "Stripe no respondió. Intenta de nuevo en un momento.",
+        )),
+        st => {
+            tracing::warn!(status = st, error = %res.body["error"]["message"], "Stripe rechazó la solicitud");
+            Err(AppError::internal(format!(
+                "stripe {st}: {}",
+                res.body["error"]["message"]
+            )))
+        }
     }
-    let resp = s
-        .http
-        .post(format!("https://api.stripe.com/v1/{path}"))
-        .basic_auth(&s.stripe.api_key, Some(""))
-        .form(form)
-        .send()
-        .await
-        .map_err(|e| AppError::internal(format!("stripe: {e}")))?;
-    let status = resp.status();
-    let v: Value = resp
-        .json()
-        .await
-        .map_err(|e| AppError::internal(format!("stripe json: {e}")))?;
-    if !status.is_success() {
-        return Err(AppError::internal(format!(
-            "stripe {status}: {}",
-            v["error"]["message"]
-        )));
-    }
-    Ok(v)
 }
 
 pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
@@ -460,7 +498,7 @@ pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
     {
         form.push(("customer", customer.to_string()));
     }
-    let v = stripe_post(&s, "checkout/sessions", &form).await?;
+    let v = stripe_post(&s, kl_stripe_egress::Op::CheckoutSession, &form).await?;
     Ok(Reply::ok(json!({"url": v["url"], "quantity": quantity})))
 }
 
@@ -478,7 +516,7 @@ pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .ok_or_else(|| AppError::not_found("Aún no hay una suscripción de pago."))?;
     let v = stripe_post(
         &s,
-        "billing_portal/sessions",
+        kl_stripe_egress::Op::PortalSession,
         &[
             ("customer", customer),
             (

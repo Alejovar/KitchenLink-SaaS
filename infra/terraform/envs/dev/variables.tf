@@ -49,7 +49,7 @@ variable "interface_endpoints" {
   type = set(string)
   # Servicios que llaman las Lambdas dentro de la VPC (no hay NAT): secretos/KMS (kl-db, biometría),
   # EventBridge (outbox), SQS (reportes), Cognito (auth/tenants) y Step Functions (tenants).
-  default = ["secretsmanager", "kms", "events", "sqs", "cognito-idp", "states"]
+  default = ["secretsmanager", "kms", "events", "sqs", "cognito-idp", "states", "lambda"]
 }
 variable "lambda_artifacts_dir" {
   type    = string

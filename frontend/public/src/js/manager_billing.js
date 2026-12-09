@@ -37,7 +37,8 @@
   function render() {
     const branches = state?.branches || 1;
     const current = state?.plan;
-    const subActive = ['active', 'trialing', 'past_due'].includes(state?.subscription?.status);
+    // Solo cuenta como pagada si existe en Stripe (las altas manuales o de la demo no bloquean el pago).
+    const subActive = Boolean(Number(state?.subscription?.has_stripe_subscription)) && ['active', 'trialing', 'past_due'].includes(state?.subscription?.status);
     const box = $('plans');
     box.replaceChildren(...PLANS.map(p => {
       const qty = Math.max(branches, p.min);

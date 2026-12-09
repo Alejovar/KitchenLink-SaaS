@@ -337,7 +337,7 @@ pub async fn subscription(s: Arc<AppState>, r: Req) -> Result<Reply> {
     let p = r.principal()?;
     p.require(Permission::BillingManage)?;
     let ctx = TenantCtx::from_principal(p);
-    let sub = scoped(&ctx, "SELECT status, plan, current_period_end, grace_until, stripe_customer_id IS NOT NULL AS has_payment FROM subscriptions WHERE tenant_id = :tenant")?
+    let sub = scoped(&ctx, "SELECT status, plan, current_period_end, grace_until, stripe_customer_id IS NOT NULL AS has_payment, stripe_subscription_id IS NOT NULL AS has_stripe_subscription FROM subscriptions WHERE tenant_id = :tenant")?
         .fetch_one_json(s.db.pool()).await?;
     let sales = scoped(
         &ctx,

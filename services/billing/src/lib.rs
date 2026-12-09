@@ -269,8 +269,10 @@ pub async fn webhook(s: Arc<AppState>, r: Req) -> Result<Reply> {
         | "customer.subscription.updated" => {
             let sub_status = obj["status"].as_str().unwrap_or("active");
             let plan = plan_for_subscription(&s.stripe, obj);
+            // Desde la API 2025-03-31 el periodo vive en cada item de la suscripción.
             let period_end = obj["current_period_end"]
                 .as_i64()
+                .or_else(|| obj.pointer("/items/data/0/current_period_end")?.as_i64())
                 .and_then(|e| chrono::DateTime::from_timestamp(e, 0))
                 .map(|d| d.naive_utc());
             scoped(&ctx,

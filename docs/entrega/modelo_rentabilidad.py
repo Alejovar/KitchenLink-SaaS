@@ -1,0 +1,89 @@
+import math
+import json
+FX=18.5  # MXN por USD (supuesto)
+H=730
+# --- AWS producción (precios mx-central-1 consultados 2026-12-08) ---
+prod={
+ "Endpoints privados (6 servicios × 2 zonas)": 6*2*0.0105*H,
+ "Aurora Serverless v2 escritor (1 ACU promedio)": 1*0.126*H,
+ "Aurora réplica de lectura (0.5 ACU)": 0.5*0.126*H,
+ "Almacenamiento y respaldos de Aurora (20 GB)": 20*0.105+2,
+ "CloudWatch (44 alarmas) y logs": 44*0.10+3,
+ "KMS (3 llaves) y Secrets Manager (2)": 3*1+2*0.40,
+ "CloudFront, S3 y transferencia": 3,
+}
+fixed_usd=sum(prod.values())
+# variable por restaurante (10 terminales, 12 h, 30 días; ver costos.md)
+d,T,h,C,P,E=30,10,12,300,150,1
+Hreq=d*(C*4+P*6+T*h*60*E+50)
+M=d*T*h*60*(E+2+1); Cmin=d*T*h*60
+var={
+ "Lambda": Hreq*(0.21/1e6+0.2*0.5*0.0000140),
+ "HTTP API": Hreq*1.05/1e6,
+ "WebSocket": M*1.05/1e6+Cmin*0.25/1e6,
+ "DynamoDB": 0.5, "Logs": 0.5,
+ "Aurora adicional (0.5 ACU por cada 25 restaurantes)": 0.5*0.126*H/25,
+}
+var_usd=sum(var.values())
+fixed=fixed_usd*FX; varmx=var_usd*FX
+def stripe(p): return (0.036*p*1.16+3)*1.16
+prices={"Esencial":699,"Pro":1499}
+mix_price=(699+2*1499)/3
+mix_stripe=(stripe(699)+2*stripe(1499))/3
+sup_B=250
+contrib_B=mix_price-mix_stripe-varmx-sup_B
+# --- modelo anterior (A) ---
+licencia=18000; poliza=900; visita=700
+rev_A=poliza+licencia/36
+emerg=visita/3
+cost_A=visita+emerg
+contrib_A=rev_A-cost_A
+cross_sin_emerg=fixed/(contrib_B-(rev_A-visita))
+hw=(14000+2500+1000)/36; luz=150
+rest_A=poliza+licencia/36+hw+luz
+be_B=fixed/contrib_B
+cross=fixed/(contrib_B-contrib_A)
+rows=[]
+for n in (6,12,25,35,50):
+    rows.append(dict(n=n,A=contrib_A*n,B=contrib_B*n-fixed,aws_por_rest=(fixed+varmx*n)/n))
+out=dict(FX=FX,prod={k:round(v,2) for k,v in prod.items()},fixed_usd=round(fixed_usd,2),fixed_mxn=round(fixed),
+ var={k:round(v,2) for k,v in var.items()},var_usd=round(var_usd,2),var_mxn=round(varmx),Hreq=Hreq,M=M,Cmin=Cmin,
+ stripe={k:round(stripe(v),1) for k,v in prices.items()},mix_price=round(mix_price,2),mix_stripe=round(mix_stripe,1),
+ contrib_B=round(contrib_B),rev_A=round(rev_A),contrib_A=round(contrib_A),hw=round(hw),rest_A=round(rest_A),
+ be_B=round(be_B,1),cross=round(cross,1),cost_A=round(cost_A),cross_sin_emerg=round(cross_sin_emerg,1),rows=[{k:round(v) for k,v in r.items()} for r in rows])
+json.dump(out,open("model.json","w"),ensure_ascii=False,indent=1); print(json.dumps(out,ensure_ascii=False,indent=1))
+# --- gráfica SVG ---
+W,Hh=1200,680; L,R,Tp,B=120,190,90,90
+xs=range(0,61); xmax=60
+ya=[contrib_A*n for n in xs]; yb=[contrib_B*n-fixed for n in xs]
+ymin=-6000; ymax=50000
+X=lambda n:L+(W-L-R)*n/xmax
+Y=lambda v:Tp+(Hh-Tp-B)*(1-(v-ymin)/(ymax-ymin))
+s=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{Hh}" font-family="DejaVu Sans, sans-serif">',
+ f'<rect width="{W}" height="{Hh}" fill="#ffffff"/>',
+ f'<text x="{L}" y="40" font-size="26" font-weight="bold" fill="#191919">Utilidad mensual del proveedor según número de restaurantes</text>',
+ f'<text x="{L}" y="70" font-size="18" fill="#666666">MXN al mes, antes de sueldos. Cifras supuestas (ver tabla de supuestos).</text>']
+for v in range(0,50001,10000):
+    s.append(f'<line x1="{L}" x2="{W-R}" y1="{Y(v)}" y2="{Y(v)}" stroke="#e6e6e6" stroke-width="1"/>')
+    s.append(f'<text x="{L-12}" y="{Y(v)+6}" font-size="17" text-anchor="end" fill="#666666">${v:,.0f}</text>')
+s.append(f'<line x1="{L}" x2="{W-R}" y1="{Y(0)}" y2="{Y(0)}" stroke="#999999" stroke-width="1.5"/>')
+for n in range(0,61,10):
+    s.append(f'<text x="{X(n)}" y="{Hh-B+30}" font-size="17" text-anchor="middle" fill="#666666">{n}</text>')
+s.append(f'<text x="{(L+W-R)/2}" y="{Hh-25}" font-size="18" text-anchor="middle" fill="#666666">Restaurantes clientes</text>')
+def path(ys): return "M"+" L".join(f"{X(n):.1f},{Y(v):.1f}" for n,v in zip(xs,ys))
+s.append(f'<path d="{path(ya)}" fill="none" stroke="#f47230" stroke-width="3"/>')
+s.append(f'<path d="{path(yb)}" fill="none" stroke="#257de0" stroke-width="3"/>')
+s.append(f'<text x="{X(60)+10}" y="{Y(ya[-1])+6}" font-size="18" fill="#191919">A. Instalado en</text><text x="{X(60)+10}" y="{Y(ya[-1])+28}" font-size="18" fill="#191919">cada local</text>')
+s.append(f'<text x="{X(60)+10}" y="{Y(yb[-1])+6}" font-size="18" font-weight="bold" fill="#191919">B. SaaS en AWS</text>')
+for n,lab,dy in ((be_B,f"Equilibrio SaaS: {be_B:.0f} restaurantes",-18),(cross,f"El SaaS supera al modelo actual: {cross:.0f}",-18)):
+    v=contrib_B*n-fixed
+    s.append(f'<circle cx="{X(n)}" cy="{Y(v)}" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/>')
+for n,lab in ((12,"Hoy: 12 clientes"),):
+    s.append(f'<line x1="{X(n)}" x2="{X(n)}" y1="{Tp}" y2="{Hh-B}" stroke="#999999" stroke-dasharray="5,5"/>')
+    s.append(f'<text x="{X(n)+8}" y="{Tp+20}" font-size="17" fill="#666666">{lab}</text>')
+v=contrib_B*be_B-fixed
+s.append(f'<text x="{X(be_B)+12}" y="{Y(v)+28}" font-size="17" fill="#191919">Equilibrio del SaaS: {math.ceil(be_B)} restaurantes</text>')
+v=contrib_B*cross-fixed
+s.append(f'<text x="{X(cross)+14}" y="{Y(v)+30}" font-size="17" text-anchor="start" fill="#191919">El SaaS supera al actual desde {math.ceil(cross)}</text>')
+s.append('</svg>')
+open("rentabilidad.svg","w").write("\n".join(s))

@@ -68,11 +68,14 @@ const SETUP = { starter: 3500, pro: 6500 };
 
 function setupNote(p, annual) {
   const fee = SETUP[p.plan];
-  if (!fee) return null;
-  const extra = p.plan === 'pro' ? ` + ${money(2500)} por sucursal adicional` : '';
-  return el('div', { class: 'price-note', text: annual
-    ? `Implementación: ${money(fee / 2)}${extra} + IVA (50 % menos por pago anual)`
-    : `Implementación única: ${money(fee)}${extra} + IVA` });
+  if (p.plan === 'trial') return null;
+  if (!fee) return el('div', { class: 'setup' }, el('span', { class: 'setup-label', text: 'Implementación' }), el('b', { text: 'Se cotiza' }), el('small', { text: 'En sitio, según tus sucursales' }));
+  const amount = annual ? fee / 2 : fee;
+  return el('div', { class: 'setup' },
+    el('span', { class: 'setup-label', text: 'Implementación · pago único' }),
+    el('b', { text: `${money(amount)} + IVA` }),
+    annual ? el('small', { class: 'setup-off', text: `50 % menos con el plan anual (antes ${money(fee)})` }) : null,
+    p.plan === 'pro' ? el('small', { text: `+ ${money(2500)} por cada sucursal adicional` }) : null);
 }
 
 function priceBlock(p, annual) {
@@ -88,8 +91,7 @@ function priceBlock(p, annual) {
   return [
     el('div', { class: 'price' }, el('small', { text: prefix }), el('b', { text: money(monthly) }), el('small', { text: unit })),
     el('div', { class: 'price-note', text: note }),
-    setupNote(p, annual),
-  ].filter(Boolean);
+  ];
 }
 
 function renderPlans(catalog, annual) {
@@ -105,6 +107,7 @@ function renderPlans(catalog, annual) {
       el('h3', { text: c.name }),
       el('p', { class: 'tagline', text: c.tagline }),
       ...priceBlock(p, annual),
+      setupNote(p, annual),
       el('ul', {}, ...features(p, catalog.trial_days).map(([on, t]) => el('li', { class: on ? '' : 'off' }, tick(!on), el('span', { text: t })))),
       el('a', { class: `btn ${c.featured ? 'btn-primary' : 'btn-ghost'} btn-block`, href, text: c.cta }),
     );

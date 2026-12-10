@@ -173,3 +173,21 @@ variable "stripe_prices" {
   type        = map(string)
   default     = {}
 }
+
+variable "stripe_setup_prices" {
+  description = "Implementación (pago único con el primer cobro): {starter, pro, branch} → price_… de Stripe. branch = cada sucursal adicional de Pro. No son secretos."
+  type        = map(string)
+  default     = {}
+}
+
+variable "stripe_setup_coupon" {
+  description = "Cupón de Stripe (50 %, una vez, solo productos de implementación) que se aplica al contratar el plan anual. Vacío = sin descuento."
+  type        = string
+  default     = ""
+}
+
+variable "setup_fee_since" {
+  description = "Los restaurantes dados de alta antes de esta fecha (AAAA-MM-DD) no pagan implementación. Vacío = todos los nuevos pagan."
+  type        = string
+  default     = ""
+}

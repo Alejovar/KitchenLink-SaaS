@@ -21,6 +21,7 @@ Precio de lista mensual en MXN **+ IVA**, cobrado **por sucursal activa**. Fuent
 | Cadena (`enterprise`) | Desde $1,199 por sucursal, mínimo 4 | 4+ | Cadenas; contrato y precio negociado |
 
 - **Plan anual:** se pagan 10 meses por 12 (~17 % de descuento).
+- **Implementación** (pago único con el primer cobro, + IVA): Esencial $3,500 (remota); Pro $6,500 la primera sucursal y $2,500 cada adicional (incluye visita); Cadena se cotiza. 50 % de descuento en Esencial y en la primera sucursal de Pro si se contrata el plan anual. Los clientes existentes migran sin costo. Referencia: Wansoft cobra $7,672 a $16,000 de instalación; Soft Restaurant la cotiza aparte (actualización del 9 de diciembre de 2026).
 - **Pro** queda entre los POS básicos y Parrot: incluye KDS, tiempo real, inventario, asistencia facial y modo offline.
 - **Cadena** es el plan personalizado. Baja el precio por sucursal a cambio de volumen y contrato anual, e incluye SLA, soporte prioritario, onboarding y facturación CFDI.
 

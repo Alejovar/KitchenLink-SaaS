@@ -8,9 +8,25 @@ Precios **por sucursal**, MXN + IVA (ADR-0018). Anual = 10 meses (2 gratis).
 | `pro` | Pro | $1,499 | $14,990 | 1–3 (las activas) |
 | `enterprise` | Cadena | $1,199 | $11,990 | las activas, mínimo 4 |
 
+### Implementación (pago único con el primer cobro)
+
+| Clave (`stripe_setup_prices`) | Producto | Precio |
+|---|---|---|
+| `starter` | Implementación – Plan Esencial | $3,500 |
+| `pro` | Implementación – Plan Pro (primera sucursal) | $6,500 |
+| `branch` | Implementación – Sucursal adicional (Pro, por cada una después de la primera) | $2,500 |
+
+- Se agrega como línea extra en el mismo Checkout de la suscripción: un solo cargo a la tarjeta.
+- Solo se cobra si el restaurante **nunca ha pagado** (no tiene `stripe_customer_id`) y se dio
+  de alta a partir de `setup_fee_since`; los anteriores quedan exentos. Cadena se cotiza.
+- Plan anual: si `stripe_setup_coupon` tiene un cupón (50 %, duración *una vez*, limitado a los
+  productos de implementación Esencial y Pro), se aplica en el Checkout. La sucursal adicional
+  no lleva descuento.
+
 ## 1. En Stripe (modo de prueba / sandbox)
 
 1. Un producto por plan con dos precios recurrentes en MXN (mensual y anual), *per unit*, impuesto *exclusive*.
+1. Tres productos de implementación con precio **único** en MXN (tabla de arriba) y, opcional, el cupón del plan anual.
 2. Webhook a `https://<dominio>/v1/billing/stripe/webhook` con los eventos
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
    `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`.

@@ -63,6 +63,18 @@ function features(p, trialDays) {
   return out;
 }
 
+// Implementación: pago único con el primer cobro (50 % menos con el plan anual). Cadena se cotiza.
+const SETUP = { starter: 3500, pro: 6500 };
+
+function setupNote(p, annual) {
+  const fee = SETUP[p.plan];
+  if (!fee) return null;
+  const extra = p.plan === 'pro' ? ` + ${money(2500)} por sucursal adicional` : '';
+  return el('div', { class: 'price-note', text: annual
+    ? `Implementación: ${money(fee / 2)}${extra} + IVA (50 % menos por pago anual)`
+    : `Implementación única: ${money(fee)}${extra} + IVA` });
+}
+
 function priceBlock(p, annual) {
   const pr = p.price;
   const per = pr.per_branch_mxn;
@@ -76,7 +88,8 @@ function priceBlock(p, annual) {
   return [
     el('div', { class: 'price' }, el('small', { text: prefix }), el('b', { text: money(monthly) }), el('small', { text: unit })),
     el('div', { class: 'price-note', text: note }),
-  ];
+    setupNote(p, annual),
+  ].filter(Boolean);
 }
 
 function renderPlans(catalog, annual) {

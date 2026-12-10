@@ -37,3 +37,7 @@
 .bill-custom { background: var(--kl-surface-2); border-style: dashed; }
 .bill-custom .bill-price { font-size: 1.5rem; }
 a.bill-btn { display: block; text-align: center; text-decoration: none; }
+
+.bill-setup { margin: 0 0 .75rem; font-size: .85rem; font-weight: 600; color: var(--text, inherit); }
+.bill-setup span { font-weight: 500; color: #15803d; }
+.bill-setup small { display: block; margin-top: .2rem; font-weight: 400; opacity: .75; }

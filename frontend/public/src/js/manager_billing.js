@@ -1,11 +1,11 @@
 // Suscripción del gerente: muestra el plan actual y abre Stripe Checkout o el portal de cliente.
 (function () {
   const PLANS = [
-    { id: 'starter', name: 'Esencial', who: 'Un restaurante con una sucursal.', monthly: 699, min: 1, max: 1,
+    { id: 'starter', name: 'Esencial', who: 'Un restaurante con una sucursal.', monthly: 699, min: 1, max: 1, setup: 3500, setupBranch: 0,
       features: ['Comandas, cocina, barra y caja', 'Hasta 15 usuarios', 'Reportes básicos'] },
-    { id: 'pro', name: 'Pro', who: 'De 1 a 3 sucursales.', monthly: 1499, min: 1, max: 3,
+    { id: 'pro', name: 'Pro', who: 'De 1 a 3 sucursales.', monthly: 1499, min: 1, max: 3, setup: 6500, setupBranch: 2500,
       features: ['Todo lo de Esencial', 'Hasta 60 usuarios', 'Checador con reconocimiento facial', 'Modo sin internet'] },
-    { id: 'enterprise', name: 'Cadena', who: '4 sucursales o más, con precio por volumen.', monthly: 1199, min: 4, max: null,
+    { id: 'enterprise', name: 'Cadena', who: '4 sucursales o más, con precio por volumen.', monthly: 1199, min: 4, max: null, setup: null, setupBranch: 0,
       features: ['Todo lo de Pro', 'Usuarios y mesas sin límite', 'Exportaciones sin límite'] },
   ];
   const NAMES = { trial: 'Prueba gratuita', starter: 'Esencial', pro: 'Pro', enterprise: 'Cadena' };
@@ -53,6 +53,7 @@
       price.append(per);
       const total = document.createElement('p'); total.className = 'bill-total';
       total.textContent = `${qty} ${qty === 1 ? 'sucursal' : 'sucursales'}: ${mxn(unit * qty)} + IVA` + (interval === 'annual' ? ` (equivale a ${mxn(Math.round(unit * qty / 12))} al mes)` : '');
+      const setup = setupLine(p, qty);
       const ul = document.createElement('ul');
       p.features.forEach(f => { const li = document.createElement('li'); li.textContent = f; ul.append(li); });
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'bill-btn';
@@ -69,9 +70,25 @@
         try { goStripe((await call('POST', '/v1/billing/checkout', { plan: p.id, interval })).url); }
         catch (e) { notice(e.message, 'error'); btn.disabled = false; btn.textContent = `Elegir ${p.name}`; }
       });
-      card.append(h, who, price, total, ul, btn, why);
+      card.append(h, who, price, total, ...setup, ul, btn, why);
       return card;
     }), customCard(branches, current, subActive));
+  }
+
+  // Implementación: pago único con el primer cobro, solo para restaurantes que nunca han pagado.
+  function setupLine(p, qty) {
+    if (!state?.setup_applies) return [];
+    const el = document.createElement('p'); el.className = 'bill-setup';
+    if (p.setup == null) { el.textContent = 'Implementación: se acuerda con ventas.'; return [el]; }
+    const half = interval === 'annual' && state.setup_annual_discount;
+    const base = p.setup * (half ? 0.5 : 1);
+    const extra = p.setupBranch * Math.max(0, qty - 1);
+    el.textContent = `+ Implementación, pago único: ${mxn(base + extra)} + IVA`;
+    if (half) { const s = document.createElement('span'); s.textContent = ` (50 % de descuento por plan anual)`; el.append(s); }
+    const info = document.createElement('small');
+    info.textContent = 'Configuración, carga del menú, usuarios y capacitación' + (p.setupBranch ? `; ${mxn(p.setupBranch)} por cada sucursal adicional.` : '.');
+    el.append(info);
+    return [el];
   }
 
   // Plan personalizado: se negocia con ventas y se da de alta en Stripe con metadata kl_plan.

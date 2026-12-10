@@ -27,6 +27,13 @@ async fn main() -> Result<(), Error> {
         .and_then(|p| serde_json::from_str(&p).ok())
         .unwrap_or_default();
     stripe.public_base_url = std::env::var("KL_PUBLIC_BASE_URL").unwrap_or_default();
+    stripe.setup_prices = std::env::var("KL_STRIPE_SETUP_PRICES")
+        .ok()
+        .and_then(|p| serde_json::from_str(&p).ok())
+        .unwrap_or_default();
+    let non_empty = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
+    stripe.setup_coupon = non_empty("KL_STRIPE_SETUP_COUPON");
+    stripe.setup_since = non_empty("KL_SETUP_FEE_SINCE");
     // Las Lambdas de la VPC no tienen salida a internet: la llamada a Stripe la hace kl-stripe-egress.
     if let Ok(function) = std::env::var("KL_STRIPE_EGRESS_FN").map(|f| f.trim().to_string())
         && !function.is_empty()

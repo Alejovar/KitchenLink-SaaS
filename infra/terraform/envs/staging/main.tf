@@ -67,6 +67,9 @@ locals {
     KL_KMS_BIOMETRIC_KEY_ID     = module.cell.biometric_kms_arn
     KL_STRIPE_SECRET_ARN        = aws_secretsmanager_secret.stripe.arn
     KL_STRIPE_PRICES            = jsonencode(var.stripe_prices)
+    KL_STRIPE_SETUP_PRICES      = jsonencode(var.stripe_setup_prices)
+    KL_STRIPE_SETUP_COUPON      = var.stripe_setup_coupon
+    KL_SETUP_FEE_SINCE          = var.setup_fee_since
     KL_PUBLIC_BASE_URL          = var.domain == "" ? "" : "https://${var.domain}"
     KL_STRIPE_EGRESS_FN         = "${local.prefix}-stripe-egress:live"
     KL_TENANT_PROVISION_SFN_ARN = module.cell.provision_arn

@@ -33,6 +33,13 @@ pub struct StripeConfig {
     /// Los precios son por sucursal (`quantity` = sucursales activas).
     pub prices: HashMap<String, String>,
     pub public_base_url: String,
+    /// Implementación (pago único con el primer cobro): `starter`, `pro` y `branch`
+    /// (cada sucursal adicional de Pro) → price id. Cadena se cotiza aparte.
+    pub setup_prices: HashMap<String, String>,
+    /// Cupón de Stripe (50 %, una vez, limitado a la implementación) para el plan anual.
+    pub setup_coupon: Option<String>,
+    /// Los restaurantes creados antes de esta fecha (`AAAA-MM-DD`) no pagan implementación.
+    pub setup_since: Option<String>,
     /// Producción: `kl-stripe-egress` (fuera de la VPC) hace la llamada a Stripe. Sin esto
     /// (desarrollo local) se llama a la API directamente con `api_key`.
     pub egress: Option<(aws_sdk_lambda::Client, String)>,
@@ -133,6 +140,23 @@ fn plan_for_price(cfg: &StripeConfig, price: &str) -> Option<Plan> {
         .iter()
         .find(|(_, p)| p.as_str() == price)
         .and_then(|(k, _)| k.split('_').next()?.parse().ok())
+}
+
+/// Cargos únicos de implementación para un plan con `quantity` sucursales.
+pub fn setup_items(cfg: &StripeConfig, plan: Plan, quantity: u32) -> Vec<(String, u32)> {
+    let price = |k: &str| cfg.setup_prices.get(k).cloned();
+    let mut items = Vec::new();
+    match plan {
+        Plan::Starter => items.extend(price("starter").map(|p| (p, 1))),
+        Plan::Pro => {
+            items.extend(price("pro").map(|p| (p, 1)));
+            if quantity > 1 {
+                items.extend(price("branch").map(|p| (p, quantity - 1)));
+            }
+        }
+        _ => {}
+    }
+    items
 }
 
 /// Restaurante al que pertenece un objeto de Stripe. Suscripciones y sesiones de Checkout lo
@@ -400,9 +424,11 @@ pub async fn subscription(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .unwrap_or(1);
     let mut available: Vec<&String> = s.stripe.prices.keys().collect();
     available.sort();
+    let setup = setup_applies(&s, &p.tenant_id.to_string(), sub.as_ref()).await?;
     Ok(Reply::ok(json!({
         "subscription": sub, "plan": p.plan.as_str(), "limits": p.plan.limits(),
         "usage_this_month": sales, "branches": branches, "available": available,
+        "setup_applies": setup, "setup_annual_discount": s.stripe.setup_coupon.is_some(),
         "configured": s.stripe.configured()
     })))
 }
@@ -506,6 +532,11 @@ pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
     .unwrap_or(1) as u32;
     let quantity = billable_quantity(plan, branches)?;
     let tenant = p.tenant_id.to_string();
+    let setup = if setup_applies(&s, &tenant, current.as_ref()).await? {
+        setup_items(&s.stripe, plan, quantity)
+    } else {
+        Vec::new()
+    };
     let base = return_base(
         r.headers.get("origin").map(String::as_str),
         &s.stripe.public_base_url,
@@ -533,8 +564,51 @@ pub async fn checkout(s: Arc<AppState>, r: Req) -> Result<Reply> {
     {
         form.push(("customer", customer.to_string()));
     }
+    const ITEM_KEYS: [(&str, &str); 2] = [
+        ("line_items[1][price]", "line_items[1][quantity]"),
+        ("line_items[2][price]", "line_items[2][quantity]"),
+    ];
+    for ((price, qty), (kp, kq)) in setup.iter().zip(ITEM_KEYS) {
+        form.push((kp, price.clone()));
+        form.push((kq, qty.to_string()));
+    }
+    if !setup.is_empty()
+        && interval == "annual"
+        && let Some(coupon) = &s.stripe.setup_coupon
+    {
+        form.push(("discounts[0][coupon]", coupon.clone()));
+    }
     let v = stripe_post(&s, kl_stripe_egress::Op::CheckoutSession, &form).await?;
-    Ok(Reply::ok(json!({"url": v["url"], "quantity": quantity})))
+    Ok(Reply::ok(
+        json!({"url": v["url"], "quantity": quantity, "setup": !setup.is_empty()}),
+    ))
+}
+
+/// La implementación se cobra una sola vez: solo si el restaurante nunca ha pagado (no tiene
+/// cliente en Stripe) y se dio de alta después de `setup_since`.
+async fn setup_applies(s: &AppState, tenant: &str, current: Option<&Value>) -> Result<bool> {
+    if s.stripe.setup_prices.is_empty()
+        || current.is_some_and(|c| c["stripe_customer_id"].is_string() || truthy(&c["has_payment"]))
+    {
+        return Ok(false);
+    }
+    let Some(since) = &s.stripe.setup_since else {
+        return Ok(true);
+    };
+    let t = PlatformToken::system("setup fee");
+    Ok(PlatformQuery::new(
+        &t,
+        "SELECT created_at >= ? AS nuevo FROM tenants WHERE tenant_id = ?",
+    )
+    .bind(since.clone())
+    .bind(tenant.to_string())
+    .fetch_one_json(s.db.pool())
+    .await?
+    .is_some_and(|r| truthy(&r["nuevo"])))
+}
+
+fn truthy(v: &Value) -> bool {
+    v.as_bool().unwrap_or(false) || v.as_i64().is_some_and(|n| n != 0)
 }
 
 pub async fn portal(s: Arc<AppState>, r: Req) -> Result<Reply> {
@@ -613,6 +687,26 @@ mod tests {
         assert_eq!(billable_quantity(Plan::Enterprise, 2).unwrap(), 4);
         assert_eq!(billable_quantity(Plan::Enterprise, 9).unwrap(), 9);
         assert!(billable_quantity(Plan::Trial, 1).is_err());
+    }
+
+    #[test]
+    fn implementacion_por_plan() {
+        let cfg = StripeConfig {
+            setup_prices: [("starter", "imp_e"), ("pro", "imp_p"), ("branch", "imp_s")]
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+            ..Default::default()
+        };
+        let items = |plan, q| setup_items(&cfg, plan, q);
+        assert_eq!(items(Plan::Starter, 1), vec![("imp_e".into(), 1)]);
+        assert_eq!(items(Plan::Pro, 1), vec![("imp_p".into(), 1)]);
+        assert_eq!(
+            items(Plan::Pro, 3),
+            vec![("imp_p".into(), 1), ("imp_s".into(), 2)]
+        );
+        assert!(items(Plan::Enterprise, 5).is_empty(), "Cadena se cotiza");
+        assert!(setup_items(&StripeConfig::default(), Plan::Pro, 2).is_empty());
     }
 
     #[test]

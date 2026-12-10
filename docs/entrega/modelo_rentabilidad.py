@@ -4,11 +4,11 @@ FX=18.5  # MXN por USD (supuesto)
 H=730
 # --- AWS producción (precios mx-central-1 consultados 2026-12-08) ---
 prod={
- "Endpoints privados (6 servicios × 2 zonas)": 6*2*0.0105*H,
+ "Endpoints privados (7 servicios × 2 zonas)": 7*2*0.0105*H,
  "Aurora Serverless v2 escritor (1 ACU promedio)": 1*0.126*H,
  "Aurora réplica de lectura (0.5 ACU)": 0.5*0.126*H,
  "Almacenamiento y respaldos de Aurora (20 GB)": 20*0.105+2,
- "CloudWatch (44 alarmas) y logs": 44*0.10+3,
+ "CloudWatch (46 alarmas) y logs": 46*0.10+3,
  "KMS (3 llaves) y Secrets Manager (2)": 3*1+2*0.40,
  "CloudFront, S3 y transferencia": 3,
 }

@@ -37,6 +37,10 @@ variable "enable_rds_proxy" {
 variable "deletion_protection" {
   type = bool
 }
+variable "backup_retention_days" {
+  type    = number
+  default = 7
+}
 variable "force_destroy" {
   type = bool
 }
@@ -115,6 +119,7 @@ module "data" {
   max_acu                 = var.max_acu
   enable_rds_proxy        = var.enable_rds_proxy
   deletion_protection     = var.deletion_protection
+  backup_retention_days   = var.backup_retention_days
   force_destroy           = var.force_destroy
   attendance_role_arn     = var.attendance_role_arn
   audit_lock_mode         = var.audit_lock_mode

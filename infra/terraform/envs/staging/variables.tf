@@ -173,3 +173,9 @@ variable "setup_fee_since" {
   type        = string
   default     = ""
 }
+
+variable "backup_retention_days" {
+  description = "Días de respaldo continuo de Aurora (recuperación a un punto en el tiempo)."
+  type        = number
+  default     = 7
+}

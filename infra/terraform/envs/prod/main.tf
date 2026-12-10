@@ -183,6 +183,7 @@ module "cell" {
   max_acu                   = var.max_acu
   enable_rds_proxy          = var.enable_rds_proxy
   deletion_protection       = var.deletion_protection
+  backup_retention_days     = var.backup_retention_days
   force_destroy             = local.env != "prod"
   attendance_role_arn       = "arn:${data.aws_partition.current.partition}:iam::${local.account}:role/${local.prefix}-attendance"
   tags                      = local.tags

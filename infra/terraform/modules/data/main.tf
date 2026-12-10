@@ -43,6 +43,11 @@ variable "enable_rds_proxy" {
 variable "deletion_protection" {
   type = bool
 }
+variable "backup_retention_days" {
+  description = "Días de respaldo continuo de Aurora (recuperación a un punto en el tiempo, 1 a 35)."
+  type        = number
+  default     = 7
+}
 variable "force_destroy" {
   type = bool
 }
@@ -154,6 +159,8 @@ resource "aws_rds_cluster" "main" {
   db_subnet_group_name        = aws_db_subnet_group.main.name
   vpc_security_group_ids      = [aws_security_group.database.id]
   deletion_protection         = var.deletion_protection
+  backup_retention_period     = var.backup_retention_days
+  preferred_backup_window     = "08:00-09:00"
   skip_final_snapshot         = !var.deletion_protection
   final_snapshot_identifier   = var.deletion_protection ? "${local.name}-final" : null
   serverlessv2_scaling_configuration {

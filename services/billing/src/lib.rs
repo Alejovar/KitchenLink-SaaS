@@ -261,7 +261,21 @@ pub async fn webhook(s: Arc<AppState>, r: Req) -> Result<Reply> {
         "INSERT IGNORE INTO billing_events (stripe_event_id, type, target_tenant_id, received_at, payload_hash) VALUES (?, ?, ?, UTC_TIMESTAMP(), ?)")
         .bind(id).bind(kind).bind(tenant.map(|x| x.to_string())).bind(hash).execute(s.db.pool()).await?;
     if inserted == 0 {
-        return Ok(Reply::ok(json!({"duplicate": true})));
+        // Ya registrado: solo es duplicado si se terminó de procesar. Si un intento anterior
+        // falló (p. ej. error de base de datos), el reintento de Stripe lo vuelve a procesar;
+        // los manejadores son idempotentes (upserts y cambios de estado).
+        let done = PlatformQuery::new(
+            &t,
+            "SELECT processed_at IS NOT NULL AS done FROM billing_events WHERE stripe_event_id = ?",
+        )
+        .bind(id)
+        .fetch_one_json(s.db.pool())
+        .await?
+        .and_then(|r| r["done"].as_i64())
+        .unwrap_or(1);
+        if done != 0 {
+            return Ok(Reply::ok(json!({"duplicate": true})));
+        }
     }
     let Some(tenant) = tenant else {
         tracing::warn!(
@@ -284,15 +298,36 @@ pub async fn webhook(s: Arc<AppState>, r: Req) -> Result<Reply> {
                 .or_else(|| obj.pointer("/items/data/0/current_period_end")?.as_i64())
                 .and_then(|e| chrono::DateTime::from_timestamp(e, 0))
                 .map(|d| d.naive_utc());
-            scoped(&ctx,
-                "INSERT INTO subscriptions (tenant_id, stripe_customer_id, stripe_subscription_id, status, plan, current_period_end) \
+            // `checkout.session.completed` no trae precio: sin plan conocido se usa el actual del
+            // restaurante (la columna no admite NULL y un INSERT con NULL falla aunque sea upsert).
+            const UPSERT_WITH_PLAN: &str = "INSERT INTO subscriptions (tenant_id, stripe_customer_id, stripe_subscription_id, status, plan, current_period_end) \
                  VALUES (:tenant, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE stripe_customer_id = COALESCE(VALUES(stripe_customer_id), stripe_customer_id), \
                  stripe_subscription_id = COALESCE(VALUES(stripe_subscription_id), stripe_subscription_id), status = VALUES(status), \
-                 plan = COALESCE(VALUES(plan), plan), current_period_end = COALESCE(VALUES(current_period_end), current_period_end)")?
-                .bind(obj["customer"].as_str().map(str::to_string))
-                .bind(obj["subscription"].as_str().or(obj["id"].as_str().filter(|_| kind.starts_with("customer.subscription"))).map(str::to_string))
-                .bind(sub_status).bind(plan.map(|p| p.as_str().to_string())).bind(period_end)
-                .execute(s.db.pool()).await?;
+                 plan = VALUES(plan), current_period_end = COALESCE(VALUES(current_period_end), current_period_end)";
+            let customer = obj["customer"].as_str().map(str::to_string);
+            let sub_id = obj["subscription"]
+                .as_str()
+                .or(obj["id"]
+                    .as_str()
+                    .filter(|_| kind.starts_with("customer.subscription")))
+                .map(str::to_string);
+            let plan_value = match plan {
+                Some(p) => p.as_str().to_string(),
+                None => PlatformQuery::new(&t, "SELECT plan FROM tenants WHERE tenant_id = ?")
+                    .bind(tenant.to_string())
+                    .fetch_one_json(s.db.pool())
+                    .await?
+                    .and_then(|r| r["plan"].as_str().map(str::to_string))
+                    .unwrap_or_else(|| Plan::Trial.as_str().to_string()),
+            };
+            scoped(&ctx, UPSERT_WITH_PLAN)?
+                .bind(customer)
+                .bind(sub_id)
+                .bind(sub_status)
+                .bind(plan_value)
+                .bind(period_end)
+                .execute(s.db.pool())
+                .await?;
             set_tenant_status(&s, &t, tenant, tenant_status_for(sub_status), plan).await?;
         }
         "invoice.payment_failed" => {

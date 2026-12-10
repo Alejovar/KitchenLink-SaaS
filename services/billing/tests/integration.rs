@@ -108,6 +108,47 @@ async fn webhooks_idempotent_grace_and_recovery() {
     assert_eq!(r.handle(hook(paid, "whsec_local")).await.status, 200);
     let e = status(d.clone()).await;
     assert_eq!((e.status.as_str(), e.plan), ("ACTIVE", kl_core::Plan::Pro));
+    // checkout.session.completed no trae precio: conserva el plan y no falla (antes: plan NULL → 500).
+    let ctx_b = kl_db::TenantCtx::system(B.parse().unwrap(), kl_core::BranchId(1), "test");
+    kl_db::scoped(
+        &ctx_b,
+        "DELETE FROM subscriptions WHERE tenant_id = :tenant",
+    )
+    .unwrap()
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let session = json!({"id": format!("evt_cs_{run}"), "type": "checkout.session.completed", "data": {"object": {
+        "id": "cs_1", "customer": "cus_123", "subscription": "sub_123", "status": "complete", "client_reference_id": B, "metadata": {}}}});
+    assert_eq!(r.handle(hook(session, "whsec_local")).await.status, 200);
+    let row = kl_db::scoped(
+        &ctx_b,
+        "SELECT plan, stripe_subscription_id FROM subscriptions WHERE tenant_id = :tenant",
+    )
+    .unwrap()
+    .fetch_one_json(db.pool())
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(
+        (row["plan"].as_str(), row["stripe_subscription_id"].as_str()),
+        (Some("pro"), Some("sub_123"))
+    );
+    // Un evento registrado pero sin procesar (falló antes) se vuelve a procesar en el reintento.
+    let retry = json!({"id": format!("evt_retry_{run}"), "type": "invoice.payment_failed", "data": {"object": {
+        "metadata": {}, "parent": {"subscription_details": {"metadata": {"tenant_id": B}}}}}});
+    kl_db::PlatformQuery::new(&kl_db::PlatformToken::system("test"),
+        "INSERT INTO billing_events (stripe_event_id, type, target_tenant_id, received_at, payload_hash) VALUES (?, 'invoice.payment_failed', ?, UTC_TIMESTAMP(), 'x')")
+        .bind(format!("evt_retry_{run}")).bind(B).execute(db.pool()).await.unwrap();
+    let again = r.handle(hook(retry.clone(), "whsec_local")).await;
+    assert_eq!(again.status, 200);
+    assert_ne!(again.json()["duplicate"], true);
+    assert_eq!(status(d.clone()).await.status, "GRACE");
+    // Ya procesado: ahora sí es duplicado.
+    assert_eq!(
+        r.handle(hook(retry, "whsec_local")).await.json()["duplicate"],
+        true
+    );
     // Restaurar el seed (plan starter) para otras pruebas.
     let t = kl_db::PlatformToken::system("test");
     kl_tenants::apply_plan(
